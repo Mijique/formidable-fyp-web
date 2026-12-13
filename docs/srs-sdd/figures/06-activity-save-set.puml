@@ -1,0 +1,24 @@
+@startuml
+' Figure 3.5.1.4: Save Set Activity Diagram
+|User|
+start
+:Review Set Summary;
+:Tap "Save set";
+|System|
+:Validate set data (zod);
+if (Valid?) then (yes)
+  :Begin transaction;
+  if (Session already started in this workout?) then (yes)
+    :Check session ownership;
+  else (no)
+    :Create workout session;
+  endif
+  :Insert set, reps and mistakes;
+  :Commit transaction;
+  :Suggest next weight;
+  :Show rest timer;
+else (no)
+  :Return error 400;
+endif
+stop
+@enduml

@@ -1,0 +1,60 @@
+@import '@fontsource-variable/inter';
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --color-bg: #0b0c0f;
+  --color-surface: #14161b;
+  --color-surface-2: #1c1f26;
+  --color-line: #272b34;
+  --color-ink: #f3f5f8;
+  --color-muted: #8b92a1;
+  --color-lime: #c6ff3d;
+  --color-lime-soft: rgb(198 255 61 / 0.12);
+  --color-orange: #ff8a3d;
+  --color-danger: #ff4d5e;
+  --color-danger-soft: rgb(255 77 94 / 0.14);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background: var(--color-bg);
+    color: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: 'cv11', 'ss01';
+    overscroll-behavior-y: none;
+  }
+  input[type='number']::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+  }
+}
+
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 0.75rem);
+}
+.pt-safe {
+  padding-top: max(env(safe-area-inset-top), 1rem);
+}
+.glow-lime {
+  box-shadow: 0 0 0 1px rgb(198 255 61 / 0.35), 0 8px 30px -6px rgb(198 255 61 / 0.45);
+}
+.bg-hero {
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgb(198 255 61 / 0.18), transparent 55%),
+    radial-gradient(80% 60% at 0% 100%, rgb(255 138 61 / 0.1), transparent 60%),
+    var(--color-surface);
+}
+@keyframes pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.animate-pop {
+  animation: pop 0.45s ease-out;
+}

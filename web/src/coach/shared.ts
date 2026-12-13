@@ -1,0 +1,96 @@
+import { CoachSession, type RepResult } from '@/ai/coachSession';
+import { FeedbackManager } from '@/ai/feedback';
+import { RuleEngine, rulesFor } from '@/ai/rules';
+import { MIN_VISIBILITY } from '@/ai/geometry';
+import { SKELETON, type CameraPosition, type PosePoint } from '@/ai/types';
+import type { Exercise, Profile } from '@/lib/api';
+
+/** Everything the summary screen needs about a finished set. */
+export interface SetOutcome {
+  source: 'LIVE' | 'VIDEO';
+  exercise: Exercise;
+  camera: CameraPosition;
+  weight: number;
+  reps: RepResult[];
+  setScore: number | null;
+  topMistake: string | null;
+  /** Video file name, so exported reps can be traced back to a participant. */
+  fileName?: string;
+}
+
+/** One row per rep for labelling and model training in Colab. `label` is left empty for a human to fill. */
+export function repsCsv(o: SetOutcome): string {
+  const rows = [['file', 'exercise', 'camera', 'weight', 'rep_no', 'min_elbow', 'max_elbow', 'eccentric_sec', 'max_flare', 'rule_score', 'rule_mistakes', 'label']];
+  for (const r of o.reps) {
+    const m = r.metrics;
+    rows.push([o.fileName ?? '', o.exercise.exerciseId, o.camera, String(o.weight), String(r.repNo), m.minElbowAngle.toFixed(1),
+      m.maxElbowAngle.toFixed(1), m.eccentricSec.toFixed(2), m.maxFlareAngle == null ? '' : m.maxFlareAngle.toFixed(1),
+      r.score.toFixed(1), r.mistakes.join('|'), '']);
+  }
+  // Quote every cell: file names may contain commas.
+  return rows.map((row) => row.map((c) => `"${c.replace(/"/g, '""')}"`).join(',')).join('\n') + '\n';
+}
+
+export function buildSession(exercise: Exercise, camera: CameraPosition, profile: Profile, feedback: FeedbackManager) {
+  feedback.voiceEnabled = profile.voiceOn;
+  const engine = new RuleEngine(rulesFor(exercise.rules, camera), profile.level === 'BEGINNER');
+  return new CoachSession(exercise, camera, engine, feedback);
+}
+
+export function outcomeOf(session: CoachSession, source: SetOutcome['source'], exercise: Exercise, weight: number): SetOutcome {
+  const reps = session.finish();
+  return { source, exercise, camera: session.camera, weight, reps, setScore: session.setScore(), topMistake: session.topMistake() };
+}
+
+export function sizeCanvas(canvas: HTMLCanvasElement, width: number, height: number) {
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+  }
+}
+
+/** Draws arms and torso. Lime when the form is fine, red right after a mistake. */
+export function drawSkeleton(ctx: CanvasRenderingContext2D, points: PosePoint[], mistake: boolean) {
+  if (points.length === 0) return;
+  const color = mistake ? '#FF4D5E' : '#C6FF3D';
+  const scale = Math.max(ctx.canvas.width, ctx.canvas.height);
+  const seen = (i: number) => points[i] && points[i].visibility >= MIN_VISIBILITY;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = color;
+  ctx.lineWidth = Math.max(3, scale / 180);
+  ctx.shadowColor = color;
+  ctx.shadowBlur = scale / 60;
+  for (const [a, b] of SKELETON) {
+    if (!seen(a) || !seen(b)) continue;
+    ctx.beginPath();
+    ctx.moveTo(points[a].x, points[a].y);
+    ctx.lineTo(points[b].x, points[b].y);
+    ctx.stroke();
+  }
+  ctx.shadowBlur = 0;
+  const joints = new Set(SKELETON.flat());
+  for (const i of joints) {
+    if (!seen(i)) continue;
+    ctx.beginPath();
+    ctx.fillStyle = '#0B0C0F';
+    ctx.arc(points[i].x, points[i].y, Math.max(5, scale / 110), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = Math.max(2, scale / 300);
+    ctx.stroke();
+  }
+}
+
+export class CoachError extends Error {}
+
+export function cameraErrorMessage(e: unknown): string {
+  if (e instanceof CoachError) return e.message;
+  const name = (e as { name?: string }).name;
+  if (name === 'NotAllowedError') return 'Camera access was blocked. Allow the camera for this site in your browser settings, then try again.';
+  if (name === 'NotFoundError' || name === 'OverconstrainedError') return 'No camera was found on this device.';
+  if (name === 'NotReadableError') return 'The camera is being used by another app. Close that app and try again.';
+  console.error(e);
+  return 'Could not start the camera or the AI model. Reload the page and try again.';
+}
+
+export const unitLabel = (p: Profile | undefined) => (p?.unit === 'LB' ? 'lb' : 'kg');
+export const weightStep = (p: Profile | undefined) => (p?.unit === 'LB' ? 5 : 2);

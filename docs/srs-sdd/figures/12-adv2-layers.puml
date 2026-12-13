@@ -1,0 +1,18 @@
+@startuml
+' SDD Figure 2: ADV2 Formidable (Layered architecture)
+package "Presentation Layer (React, Tailwind)" {
+  [Home] [Workouts] [Coach] [Progress] [Profile] [Login]
+}
+package "Business Layer" {
+  [AI Engine (client): pose, angles, reps, rules, score, feedback]
+  [REST API (Express): validation, ownership, statistics]
+}
+package "Data Layer" {
+  database "PostgreSQL (11 tables)"
+  [Firebase Auth]
+  [Pose model file]
+}
+[Coach] --> [AI Engine (client): pose, angles, reps, rules, score, feedback]
+[Progress] --> [REST API (Express): validation, ownership, statistics]
+[REST API (Express): validation, ownership, statistics] --> "PostgreSQL (11 tables)"
+@enduml

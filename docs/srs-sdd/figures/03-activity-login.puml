@@ -1,0 +1,27 @@
+@startuml
+' Figure 3.5.1.1: Login Activity Diagram
+|User|
+start
+:Open Formidable URL;
+|System|
+:Display Login page;
+|User|
+if (Sign-in method?) then (Email)
+  :Enter email and password;
+  :Tap "Sign in";
+else (Google)
+  :Tap "Continue with Google";
+  :Choose Google account;
+endif
+|System|
+:Send credentials to Firebase Auth;
+if (Valid?) then (yes)
+  :Receive ID token;
+  :Create or update user record;
+  :Display Home dashboard;
+else (no)
+  :Display error message;
+  stop
+endif
+stop
+@enduml

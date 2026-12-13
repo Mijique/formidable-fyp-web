@@ -1,0 +1,20 @@
+@startuml
+' Figure 3.5.1.6: Edit Profile Activity Diagram
+|User|
+start
+:Open Profile tab;
+|System|
+:Show current profile and settings;
+|User|
+:Edit name, height, body weight, level,\nvoice, rest time or unit;
+:Tap "Save changes";
+|System|
+:Validate input;
+if (Valid?) then (yes)
+  :Update user record;
+  :Show "Saved";
+else (no)
+  :Show validation error;
+endif
+stop
+@enduml

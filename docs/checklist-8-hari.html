@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checklist Formidable 8 hari</title>
+<meta name="claude:search" content="Checklist tugasan interaktif untuk pelan pembangunan 8 hari app web Formidable, jurulatih bentuk bench press berasaskan AI. Setiap hari ada ikon, senarai tugasan yang boleh ditanda, dan bar kemajuan. Tema gelap dengan aksen hijau lime, seperti papan tugasan atau to-do list projek.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0d0a;--card:#151913;--line:#262c22;--ink:#eef2e8;--mute:#9aa392;--lime:#c6ff3d;--amber:#ffb547;--sky:#6cc8ff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header{background:radial-gradient(120% 140% at 100% 0%,#1d2a10 0%,var(--bg) 60%);border-bottom:1px solid var(--line)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0;max-width:60ch}
+.ring{position:relative;width:clamp(120px,22vw,170px);aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:clamp(28px,5vw,40px);font-weight:800}
+.ring b small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
+.days{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:28px}
+.days a{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;font-size:13px}
+.days a:focus-visible,button:focus-visible,input:focus-visible+span{outline:2px solid var(--lime);outline-offset:2px}
+.days i{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}
+.days i span{display:block;height:100%;background:var(--lime)}
+.days a.full{border-color:var(--lime)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:20px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button[aria-pressed=true]{background:var(--lime);color:#0b0d0a;border-color:var(--lime);font-weight:600}
+.legend{margin-left:auto;display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
+article{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+article.full{border-color:#4d6a1a}
+.head{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+.ico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:#1f2a14;color:var(--lime)}
+.ico svg{width:24px;height:24px}
+h2{font-size:19px;line-height:1.2;margin:0}
+.day{font-size:13px;color:var(--mute)}
+.count{margin-left:auto;font-weight:700;font-size:15px;white-space:nowrap}
+.note{font-size:13px;color:var(--mute);margin:6px 0 4px;padding:8px 10px;border-radius:10px;background:#10140e;border:1px dashed var(--line)}
+ul{list-style:none;margin:10px 0 0;padding:0}
+li label{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);cursor:pointer;min-height:44px}
+li input{position:absolute;opacity:0;width:1px;height:1px}
+li .box{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid #4a5242;display:grid;place-items:center;margin-top:1px}
+li input:checked+.box{background:var(--lime);border-color:var(--lime)}
+li input:checked+.box::after{content:"";width:6px;height:11px;border:solid #0b0d0a;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+li .t{flex:1}
+li input:checked~.t{color:var(--mute);text-decoration:line-through;text-decoration-color:#4a5242}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:1px 8px;border-radius:999px;margin-left:6px;white-space:nowrap;vertical-align:1px}
+.tag svg{width:13px;height:13px}
+.phone{color:var(--sky);background:#0f2230}
+.acct{color:var(--amber);background:#2a1e0c}
+.legend .tag{margin:0}
+.hide li.done{display:none}
+footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
+@media(max-width:640px){.top{grid-template-columns:1fr}.ring{justify-self:start}.days{grid-template-columns:repeat(4,minmax(0,1fr))}.legend{margin-left:0}}
+@media(prefers-reduced-motion:no-preference){.ring circle{transition:stroke-dashoffset .5s}.days i span{transition:width .4s}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Checklist Formidable 8 hari</h1>
+        <p class="sub">Tugasan yang sudah siap dan diuji secara lokal sudah ditanda. Baki kerja tertumpu pada deploy, akaun, ujian di telefon dan ujian di gim. Tanda kotak semasa anda bergerak; tanda simpan dalam browser ini sahaja.</p>
+      </div>
+      <div class="ring" aria-live="polite">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#262c22" stroke-width="12"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#c6ff3d" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
+        <b><span id="pct">0%</span><small id="frac">0 / 0 siap</small></b>
+      </div>
+    </div>
+    <nav class="days" id="days" aria-label="Lompat ke hari"></nav>
+  </div>
+</header>
+<main class="band">
+  <div class="wrap">
+    <div class="bar">
+      <button id="fAll" aria-pressed="true">Semua</button>
+      <button id="fTodo" aria-pressed="false">Belum siap sahaja</button>
+      <button id="reset"><i data-lucide="rotate-ccw"></i>Set semula</button>
+      <div class="legend">
+        <span class="tag phone"><i data-lucide="smartphone"></i>perlu telefon</span>
+        <span class="tag acct"><i data-lucide="key-round"></i>perlu akaun anda</span>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</main>
+<footer class="band"><div class="wrap">Status awal berdasarkan kod dalam folder FormidableFYP-Web pada 12 Dis 2026: 6/6 ujian server dan 15/15 ujian AI lulus, semua tab diuji dalam browser Claude. Kamera, suara dan video sebenar belum diuji di telefon.</div></footer>
+
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script>
+{
+const D=[
+ {id:'d1',n:'Rangka dan deploy',ic:'rocket',t:[
+  ['d1a','Projek Vite + React + TypeScript + Tailwind',1],
+  ['d1b','Komponen gaya shadcn dan tema gelap dengan aksen lime',1],
+  ['d1c','5 tab bottom navbar',1],
+  ['d1d','PWA: manifest dan ikon app',1],
+  ['d1e','Push kod ke GitHub',0,'a'],
+  ['d1f','Deploy web ke Vercel',0,'a'],
+  ['d1g','Deploy API ke Render',0,'a'],
+  ['d1h','Buka link HTTPS di iPhone',0,'p'],
+  ['d1i','Buka link HTTPS di Android',0,'p']]},
+ {id:'d2',n:'Pangkalan data',ic:'database',note:'Pelan asal: 8 jadual Room, RLS dan auth anonymous. Yang dibina: 11 jadual 3NF, API Express menyemak pemilikan data, dan Firebase Auth. Jadi RLS tidak diperlukan.',t:[
+  ['d2a','Skema 11 jadual dengan foreign key',1],
+  ['d2b','Seed knowledge_base.json',1],
+  ['d2c','API CRUD dengan validasi zod',1],
+  ['d2d','Cipta projek Supabase dan salin DATABASE_URL',0,'a'],
+  ['d2e','Cipta projek Firebase, hidupkan Email dan Google sign-in',0,'a'],
+  ['d2f','Isi fail .env server dan web',0,'a']]},
+ {id:'d3',n:'Kamera + MediaPipe',ic:'camera',note:'Titik risiko utama: masih belum diuji di telefon.',t:[
+  ['d3a','Kamera belakang (facingMode environment)',1],
+  ['d3b','MediaPipe Pose: GPU dengan fallback CPU',1],
+  ['d3c','Skeleton overlay',1],
+  ['d3d','Paparan FPS',0],
+  ['d3e','Uji kamera di iPhone (Safari)',0,'p'],
+  ['d3f','Uji kamera di Android (Chrome)',0,'p']]},
+ {id:'d4',n:'Teras AI',ic:'brain',t:[
+  ['d4a','AngleMath ke geometry.ts',1],
+  ['d4b','BenchPoseExtractor ke pose.ts',1],
+  ['d4c','RepCounter',1],
+  ['d4d','RuleEngine',1],
+  ['d4e','FormScorer',1],
+  ['d4f','FeedbackManager',1],
+  ['d4g','15 ujian Vitest lulus',1]]},
+ {id:'d5',n:'Live Coach penuh',ic:'activity',t:[
+  ['d5a','Pilih senaman, kamera dan berat',1],
+  ['d5b','Kiraan detik 5 s',1],
+  ['d5c','HUD: rep, skor dan fasa',1],
+  ['d5d','Teguran teks dan suara',1],
+  ['d5e','Skeleton merah/hijau',1],
+  ['d5f','Ringkasan set dan simpan',1],
+  ['d5g','Uji suara di iPhone selepas tekan Start',0,'p']]},
+ {id:'d6',n:'Analyse video',ic:'film',t:[
+  ['d6a','Pilih video dari galeri',1],
+  ['d6b','Analisis dengan enjin AI yang sama',1],
+  ['d6c','Jadual rep demi rep',1],
+  ['d6d','Uji dengan video bench press sebenar',0,'p']]},
+ {id:'d7',n:'Progress, Home, Workouts',ic:'layout-dashboard',t:[
+  ['d7a','Sejarah sesi dan padam sesi',1],
+  ['d7b','Rekod peribadi (PR)',1],
+  ['d7c','Kesilapan kerap',1],
+  ['d7d','Kad latihan hari ini',1],
+  ['d7e','Detail senaman dengan peraturan AI',1]]},
+ {id:'d8',n:'Ujian dan kalibrasi',ic:'dumbbell',t:[
+  ['d8a','Rakam set flat, incline dan decline di gim',0,'p'],
+  ['d8b','Uji Live Coach di kedua-dua telefon',0,'p'],
+  ['d8c','Laraskan ambang sudut dan toleransi',0],
+  ['d8d','Baiki pepijat yang ditemui',0],
+  ['d8e','Ganti senaman contoh bertanda "(example, replace)"',0]]}
+];
+const K='formidable-checklist-v1';
+let S={};
+try{S=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+const done=id=>{const r=D.flatMap(d=>d.t).find(x=>x[0]===id);return id in S?S[id]:!!r[2]};
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tag=k=>k==='p'?'<span class="tag phone"><i data-lucide="smartphone"></i>telefon</span>':k==='a'?'<span class="tag acct"><i data-lucide="key-round"></i>akaun</span>':'';
+const grid=document.getElementById('grid'),days=document.getElementById('days');
+grid.innerHTML=D.map((d,i)=>`<article id="${d.id}"><div class="head"><div class="ico"><i data-lucide="${d.ic}"></i></div><div><div class="day">Hari ${i+1}</div><h2>${esc(d.n)}</h2></div><div class="count" id="c-${d.id}"></div></div>${d.note?`<p class="note">${esc(d.note)}</p>`:''}<ul>${d.t.map(x=>`<li id="li-${x[0]}"><label><input type="checkbox" id="${x[0]}"><span class="box"></span><span class="t">${esc(x[1])}${tag(x[3])}</span></label></li>`).join('')}</ul></article>`).join('');
+days.innerHTML=D.map((d,i)=>`<a href="#${d.id}" id="n-${d.id}">Hari ${i+1}<i><span id="b-${d.id}"></span></i></a>`).join('');
+function render(){
+  let all=0,ok=0;
+  for(const d of D){
+    let a=0;
+    for(const x of d.t){const v=done(x[0]);document.getElementById(x[0]).checked=v;document.getElementById('li-'+x[0]).classList.toggle('done',v);if(v)a++}
+    all+=d.t.length;ok+=a;
+    const full=a===d.t.length;
+    document.getElementById('c-'+d.id).textContent=a+'/'+d.t.length;
+    document.getElementById(d.id).classList.toggle('full',full);
+    document.getElementById('n-'+d.id).classList.toggle('full',full);
+    document.getElementById('b-'+d.id).style.width=(a/d.t.length*100)+'%';
+  }
+  const p=Math.round(ok/all*100);
+  document.getElementById('pct').textContent=p+'%';
+  document.getElementById('frac').textContent=ok+' / '+all+' siap';
+  document.getElementById('arc').style.strokeDashoffset=326.7*(1-ok/all);
+}
+grid.addEventListener('change',e=>{const id=e.target.id;S[id]=e.target.checked;try{localStorage.setItem(K,JSON.stringify(S))}catch(x){}render()});
+const fA=document.getElementById('fAll'),fT=document.getElementById('fTodo');
+const setF=todo=>{grid.classList.toggle('hide',todo);fA.setAttribute('aria-pressed',!todo);fT.setAttribute('aria-pressed',todo)};
+fA.addEventListener('click',()=>setF(false));
+fT.addEventListener('click',()=>setF(true));
+document.getElementById('reset').addEventListener('click',()=>{S={};try{localStorage.removeItem(K)}catch(x){}render()});
+render();
+if(window.lucide)lucide.createIcons();
+}
+</script>
+</body>
+</html>

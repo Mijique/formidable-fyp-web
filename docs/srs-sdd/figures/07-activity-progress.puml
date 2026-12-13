@@ -1,0 +1,24 @@
+@startuml
+' Figure 3.5.1.5: View Progress Activity Diagram
+|User|
+start
+:Open Progress tab;
+|System|
+:Fetch statistics and session history;
+:Show Form Score chart, weekly reps, volume;
+:Show personal records and common mistakes;
+:Show session history;
+|User|
+if (Open a session?) then (yes)
+  |System|
+  :Show sets and rep scores;
+  |User|
+  if (Delete session?) then (yes)
+    :Confirm delete;
+    |System|
+    :Delete session and its sets;
+    :Refresh Progress;
+  endif
+endif
+stop
+@enduml

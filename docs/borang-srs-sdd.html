@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borang SRS dan SDD Formidable</title>
+<meta name="claude:search" content="Borang soal selidik bernombor untuk menyediakan dokumen SRS versi 1 dan SDD versi 1 bagi app web Formidable, jurulatih bentuk bench press berasaskan AI. Setiap soalan ada pilihan jawapan dengan ruang ulasan panjang di sebelah, ikon bahagian dan butang salin jawapan. Tema gelap dengan aksen lime, seperti borang Google Forms.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0d0a;--card:#151913;--line:#262c22;--ink:#eef2e8;--mute:#9aa392;--lime:#c6ff3d}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1000px;margin:0 auto}
+header{background:radial-gradient(120% 140% at 100% 0%,#1d2a10 0%,var(--bg) 60%);border-bottom:1px solid var(--line)}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 12px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 18px;max-width:64ch}
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.verdict div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:15px}
+.verdict b{display:flex;align-items:center;gap:8px;color:var(--lime);margin-bottom:4px}
+.verdict svg{width:18px;height:18px}
+nav.toc{position:sticky;top:0;z-index:5;background:#0b0d0aee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+nav.toc .in{max-width:1000px;margin:0 auto;display:flex;gap:8px;overflow-x:auto;align-items:center}
+nav.toc a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);display:inline-flex;gap:6px;align-items:center}
+nav.toc a svg{width:15px;height:15px;color:var(--lime)}
+.prog{flex:none;margin-left:auto;font-size:14px;color:var(--mute);padding-left:8px}
+section{margin-bottom:36px}
+.sh{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.ico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:#1f2a14;color:var(--lime)}
+.ico svg{width:24px;height:24px}
+h2{font-size:24px;line-height:1.15;margin:0}
+.sh small{display:block;color:var(--mute);font-size:14px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.q.ok{border-color:#4d6a1a}
+.qh{display:flex;gap:12px;align-items:flex-start}
+.num{flex:none;font-weight:800;color:#0b0d0a;background:var(--lime);border-radius:10px;padding:2px 9px;font-size:15px;margin-top:2px}
+.qt{font-weight:600;font-size:17px}
+.help{color:var(--mute);font-size:14px;margin:4px 0 0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px;margin-top:12px;font-size:13px;color:var(--mute)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 14px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
+.opt{display:flex;gap:10px;align-items:flex-start;cursor:pointer;min-height:44px}
+.opt input{width:20px;height:20px;margin:2px 0 0;accent-color:#c6ff3d;flex:none}
+.opt .l{font-size:15px}
+.rec{display:inline-block;font-size:13px;color:var(--lime);border:1px solid #4d6a1a;border-radius:999px;padding:0 8px;margin-left:6px;white-space:nowrap}
+textarea,input[type=text]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#0f120d;border:1px solid var(--line);border-radius:10px;padding:9px 11px;resize:vertical}
+textarea{min-height:44px;field-sizing:content;max-height:260px}
+textarea:focus,input:focus{outline:2px solid var(--lime);outline-offset:1px}
+.free{margin-top:10px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button.pri{background:var(--lime);color:#0b0d0a;border-color:var(--lime);font-weight:700}
+button svg{width:18px;height:18px}
+button:focus-visible,nav.toc a:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+#out{display:none;width:100%;min-height:220px;margin-top:12px;font:13px/1.5 ui-monospace,Consolas,monospace}
+#msg{color:var(--lime);font-size:14px}
+footer{border-top:1px solid var(--line)}
+@media(max-width:640px){.cols{display:none}.row{grid-template-columns:1fr}.row textarea{margin-left:30px;width:calc(100% - 30px)}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>Borang SRS dan SDD Formidable</h1>
+    <p class="sub">Jawapan anda menjadi bahan untuk SRS Versi 1.0 dan SDD Versi 1.0, mengikut susunan dokumen Peak Archive. Pilih jawapan di kiri dan tulis ulasan panjang di kolum kanan jika perlu. Bila siap, tekan <b>Salin jawapan</b> di bawah dan tampal dalam chat.</p>
+    <div class="verdict">
+      <div><b><i data-lucide="circle-check"></i>SRS: progress sudah cukup</b>SRS merekod keperluan, bukan kod siap. MVP sudah ada semua fungsi utama, 11 jadual dan aliran skrin, jadi FR, use case dan screenflow boleh ditulis daripada app sebenar.</div>
+      <div><b><i data-lucide="circle-check"></i>SDD: cukup untuk Versi 1.0</b>Seni bina tiga lapisan (React, Express, Postgres) dan modul AI sudah wujud. Ujian di telefon dan deploy belum siap, jadi ia dicatat sebagai andaian atau kerja seterusnya.</div>
+    </div>
+  </div>
+</header>
+<nav class="toc" aria-label="Bahagian borang"><div class="in" id="toc"></div></nav>
+<main class="band"><div class="wrap" id="form"></div></main>
+<footer class="band"><div class="wrap">
+  <div class="bar">
+    <button class="pri" id="copy"><i data-lucide="clipboard-copy"></i>Salin jawapan</button>
+    <button id="show"><i data-lucide="file-text"></i>Papar teks jawapan</button>
+    <button id="clear"><i data-lucide="rotate-ccw"></i>Kosongkan borang</button>
+    <span id="msg" role="status"></span>
+  </div>
+  <textarea id="out" readonly aria-label="Teks jawapan"></textarea>
+  <p class="help">Jawapan disimpan dalam browser ini sahaja sehingga anda salin dan hantar dalam chat.</p>
+</div></footer>
+
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script>
+{
+// type: r = pilih satu, c = pilih banyak, t = teks
+const S=[
+{id:'A',n:'Maklumat dokumen',ic:'file-badge',d:'Muka depan, sejarah semakan dan kelulusan',q:[
+ {id:'a1',t:'t',q:'Nama penuh dan nombor matrik anda',h:'Untuk muka depan SRS dan SDD.'},
+ {id:'a2',t:'t',q:'Nama penyelia (dengan gelaran, cth. Dr/Ts)',h:'Untuk jadual Document Approval.'},
+ {id:'a3',t:'r',q:'Projek ini individu atau berkumpulan?',o:[['Individu (saya seorang)',1],['Berkumpulan']],h:'Peak Archive ada nama ahli pada setiap use case kerana ia projek kumpulan.'},
+ {id:'a4',t:'r',q:'Tajuk rasmi sistem',o:[['Formidable: AI-Based Form Correction Web App for Dumbbell Bench Press',1],['Formidable: Real-Time Dumbbell Bench Press Form Coach Using Pose Estimation'],['Formidable: Intelligent Workout Form Assistant']]},
+ {id:'a5',t:'r',q:'Bahasa dokumen',o:[['English, sama seperti Peak Archive',1],['Bahasa Melayu']]},
+ {id:'a6',t:'r',q:'Format fail akhir',o:[['Word (.docx)',1],['Google Docs'],['PDF sahaja']]},
+ {id:'a7',t:'c',q:'Elemen pengepala yang mahu dikekalkan',o:[['Muka depan dengan nama dan matrik',1],['Revision History dan Document Approval',1],['Jadual Document Identification di setiap halaman (gaya SDD)',1],['Label "CLASSIFIED" (gaya SDD)'],['Senarai jadual dan rajah']]},
+ {id:'a8',t:'t',q:'Tarikh dokumen dan tarikh kelulusan dijangka',h:'Cth. SRS 15/12/2026, kelulusan penyelia 20/12/2026.'}
+]},
+{id:'B',n:'Pengenalan dan skop',ic:'target',d:'SRS Bab 1 dan SDD Bab 1',q:[
+ {id:'b1',t:'c',q:'Tujuan sistem (Purpose) yang mahu ditulis',o:[['Membetulkan bentuk dumbbell bench press secara masa nyata dengan AI',1],['Mengurangkan risiko kecederaan bahu dan siku',1],['Memberi Form Score (0 hingga 100) yang boleh dijejak',1],['Menjadi alternatif percuma kepada jurulatih peribadi',1],['Menyokong latihan di rumah atau gim tanpa peralatan tambahan']]},
+ {id:'b2',t:'r',q:'Skop SRS Versi 1.0',o:[['Hanya fungsi yang sudah dibina dalam MVP',1],['MVP, ditambah fungsi dirancang yang ditanda "Planned"'],['Semua fungsi akhir FYP walaupun belum dibina']],h:'Anda kata SRS ini untuk merekod progress terkini, jadi pilihan pertama paling tepat.'},
+ {id:'b3',t:'c',q:'Senaman dalam skop',o:[['Flat dumbbell bench press',1],['Incline dumbbell bench press',1],['Decline dumbbell bench press',1],['Senaman lain dalam katalog (hanya untuk paparan, tiada AI)']]},
+ {id:'b4',t:'c',q:'Rujukan (1.4 References)',o:[['Dokumen proposal FYP saya',1],['MediaPipe Pose Landmarker documentation (Google)',1],['IEEE Std 830-1998 (SRS) dan IEEE Std 1016-1998 (SDD)',1],['Kajian biomekanik bench press yang saya guna untuk ambang sudut'],['Data temu bual atau soal selidik pengguna (requirement elicitation)']]},
+ {id:'b5',t:'t',q:'Istilah yang perlu ada dalam jadual Definitions',h:'Sudah dicadang: FYP, AI, MediaPipe, Pose Landmark, Form Score, Rep, Set, PWA, API, MVP. Tambah lain jika ada.'}
+]},
+{id:'C',n:'Pengguna dan akses',ic:'users',d:'SRS 2.3 User Characteristics',q:[
+ {id:'c1',t:'r',q:'Kelas pengguna (User Classes)',o:[['User sahaja (pengguna berdaftar)',1],['Guest dan User'],['User dan Admin (urus katalog senaman)']],h:'App sekarang hanya ada pengguna berdaftar. Admin dan Guest belum dibina.'},
+ {id:'c2',t:'c',q:'Ciri pengguna sasaran',o:[['Pengamal gim tahap beginner hingga intermediate',1],['Berumur 18 tahun ke atas',1],['Mempunyai telefon pintar dengan kamera',1],['Tahu asas teknik bench press']]},
+ {id:'c3',t:'r',q:'Kaedah login yang direkod',o:[['Email dan kata laluan, serta Google Sign-In (Firebase Auth)',1],['Email dan kata laluan sahaja']]}
+]},
+{id:'D',n:'Keperluan fungsian',ic:'list-checks',d:'SRS 3.3 Functional Requirements dan 3.4 Use Cases',q:[
+ {id:'d1',t:'c',q:'FR yang mahu dimasukkan (dari app sebenar)',o:[['FR001 Register dan Login',1],['FR002 View Home Dashboard (latihan hari ini, streak, minggu ini)',1],['FR003 Browse Workouts mengikut split hari',1],['FR004 View Exercise Details (langkah, kesilapan biasa, peraturan AI)',1],['FR005 Start Live Coach (kamera, kiraan detik, teguran suara dan teks)',1],['FR006 Analyse Recorded Video',1],['FR007 View Set Summary dan Save Set',1],['FR008 Suggest Next Weight',1],['FR009 View Progress (skor purata, PR, kesilapan kerap)',1],['FR010 View dan Delete Session History',1],['FR011 Edit Profile dan Settings (tahap, suara, rehat, unit)',1],['FR012 Delete All Workout Data',1],['FR013 Logout',1]]},
+ {id:'d2',t:'r',q:'Berapa use case description yang mahu ditulis penuh',o:[['Semua FR di atas'],['6 utama: Login, Live Coach, Analyse Video, Save Set, View Progress, Edit Profile',1],['3 sahaja: Login, Live Coach, View Progress']],h:'Peak Archive tulis setiap use case dengan Basic, Alternate, Exception dan Business Rules.'},
+ {id:'d3',t:'r',q:'Rajah (use case, activity, screenflow, class)',o:[['Claude hasilkan kod PlantUML atau Mermaid, saya import ke draw.io',1],['Saya lukis sendiri, Claude beri senarai elemen'],['Claude hasilkan imej PNG siap']]},
+ {id:'d4',t:'r',q:'Screenflow (3.2) guna apa?',o:[['Screenshot sebenar app, Claude ambil dari browser',1],['Wireframe yang dilukis semula']]}
+]},
+{id:'E',n:'Kekangan dan andaian',ic:'shield-alert',d:'SRS 2.4 dan 3.6 Design Constraints',q:[
+ {id:'e1',t:'c',q:'Kekangan (CR) yang betul untuk Formidable',o:[['CR001 Perlu sambungan internet untuk login dan simpan data',1],['CR002 Perlu browser moden (Chrome, Safari, Edge)',1],['CR003 Perlu HTTPS dan kebenaran kamera',1],['CR004 Telefon diletak di sisi bangku, badan penuh dalam bingkai',1],['CR005 Pencahayaan yang cukup',1],['CR006 Video analisis maksimum 60 saat'],['CR007 Hanya dumbbell bench press disokong oleh AI',1]]},
+ {id:'e2',t:'c',q:'Andaian (Assumptions)',o:[['Pengguna tahu asas guna telefon pintar',1],['Pengguna sudah tahu gerakan asas bench press',1],['Satu orang sahaja dalam bingkai kamera',1],['Telefon pegun (tripod atau sandar) semasa set',1]]},
+ {id:'e3',t:'r',q:'Keperluan perkakasan minimum (3.1.2 Hardware Interface)',o:[['iOS 15+ atau Android 10+, kamera 720p, RAM 3 GB',1],['iOS 16+ atau Android 11+, RAM 4 GB'],['Saya akan tentukan selepas uji di telefon']]}
+]},
+{id:'F',n:'Keperluan kualiti',ic:'gauge',d:'SRS 3.7 Quality Requirements dan SDD 3.2 Design Goals',q:[
+ {id:'f1',t:'c',q:'QR yang mahu dimasukkan',o:[['QR001 Teguran AI muncul dalam masa 1 saat selepas kesilapan',1],['QR002 Pose detection sekurang-kurangnya 15 FPS di telefon',1],['QR003 Halaman dimuatkan dalam 3 saat',1],['QR004 Responsif pada skrin telefon 360 px ke atas',1],['QR005 Hanya pemilik akaun boleh lihat dan padam data sendiri',1],['QR006 Video dan imej kamera diproses dalam peranti, tidak dimuat naik',1],['QR007 Kos operasi RM0 (free tier)',1],['QR008 Mematuhi WCAG 2.1 Level AA']],h:'QR002 dan QR001 belum diukur di telefon. Ia akan disahkan semasa ujian gim (Hari 8).'},
+ {id:'f2',t:'r',q:'Berapa Design Goals dalam SDD',o:[['5, sama seperti Peak Archive',1],['3 sahaja'],['Satu untuk setiap QR yang dipilih']]}
+]},
+{id:'G',n:'Reka bentuk SDD',ic:'layers',d:'SDD Bab 2 hingga 4',q:[
+ {id:'g1',t:'r',q:'ADV1 (deployment)',o:[['Telefon dan laptop, ke Vercel (web), Render (API), Supabase (DB), Firebase (Auth)',1],['Rekod deployment lokal sahaja kerana belum deploy']]},
+ {id:'g2',t:'r',q:'Penamaan komponen ADV3 dan subsystem',o:[['Gaya Peak Archive (LiveCoachUI, CoachManage, SessionDataServiceAgent), dipetakan ke fail kod',1],['Nama fail kod sebenar (LiveCoach.tsx, coachSession.ts, routes.ts)']]},
+ {id:'g3',t:'c',q:'Subsystem yang mahu ada',o:[['Manage Login',1],['Manage Workout Catalog',1],['Live Coach (AI)',1],['Video Analysis (AI)',1],['Manage Session dan Set',1],['Progress dan Statistics',1],['Manage Profile',1]]},
+ {id:'g4',t:'c',q:'Tambahan yang tiada dalam Peak Archive',o:[['Logical database (ERD 11 jadual), Peak Archive biarkan TBD',1],['Rajah aliran AI: kamera, pose, sudut, rep, peraturan, skor, teguran',1],['Jadual ambang sudut dan berat skor',1],['Content Table (4.2) untuk setiap skrin',1]]}
+]},
+{id:'H',n:'Lain-lain',ic:'message-square-more',d:'Apa sahaja yang belum ditanya',q:[
+ {id:'h1',t:'r',q:'Ikut format rubrik atau templat tertentu daripada fakulti?',o:[['Ya, saya akan lampirkan'],['Tidak, ikut Peak Archive sahaja',1]]},
+ {id:'h2',t:'t',q:'Catatan lain untuk SRS atau SDD',h:'Cth. had muka surat, tarikh hantar, perkara yang penyelia tekankan.'}
+]}
+];
+const K='formidable-srs-form-v1';
+let st={};try{st=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let n=0;const all=[];
+for(const s of S)for(const q of s.q){q.no=++n;all.push(q)}
+document.getElementById('toc').innerHTML=S.map(s=>`<a href="#s${s.id}"><i data-lucide="${s.ic}"></i>${s.id}. ${esc(s.n)}</a>`).join('')+'<span class="prog" id="prog"></span>';
+const qHtml=q=>{
+  const head=`<div class="qh"><span class="num">${q.no}</span><div><div class="qt">${esc(q.q)}</div>${q.h?`<p class="help">${esc(q.h)}</p>`:''}</div></div>`;
+  if(q.t==='t')return `<div class="q" id="q-${q.id}">${head}<div class="free"><textarea id="${q.id}-txt" data-k="${q.id}-txt" placeholder="Jawapan anda"></textarea></div></div>`;
+  const ty=q.t==='r'?'radio':'checkbox';
+  const rows=q.o.map((o,i)=>`<div class="row"><label class="opt"><input type="${ty}" name="${q.id}" id="${q.id}-${i}" data-k="${q.id}-${i}"><span class="l">${q.no}.${i+1} ${esc(o[0])}${o[1]?'<span class="rec">cadangan</span>':''}</span></label><textarea id="${q.id}-${i}-c" data-k="${q.id}-${i}-c" placeholder="Ulasan untuk pilihan ini (jika perlu)" aria-label="Ulasan ${q.no}.${i+1}"></textarea></div>`).join('');
+  const other=`<div class="row"><label class="opt"><input type="${ty}" name="${q.id}" id="${q.id}-x" data-k="${q.id}-x"><span class="l">${q.no}.${q.o.length+1} Lain-lain</span></label><textarea id="${q.id}-x-c" data-k="${q.id}-x-c" placeholder="Nyatakan jawapan lain" aria-label="Lain-lain ${q.no}"></textarea></div>`;
+  return `<div class="q" id="q-${q.id}">${head}<div class="cols"><span>Pilihan jawapan</span><span>Ulasan panjang</span></div>${rows}${other}</div>`;
+};
+document.getElementById('form').innerHTML=S.map(s=>`<section id="s${s.id}"><div class="sh"><div class="ico"><i data-lucide="${s.ic}"></i></div><div><h2>${s.id}. ${esc(s.n)}</h2><small>${esc(s.d)}</small></div></div>${s.q.map(qHtml).join('')}</section>`).join('');
+const form=document.getElementById('form');
+for(const el of form.querySelectorAll('[data-k]')){const v=st[el.dataset.k];if(v===undefined)continue;if(el.type==='radio'||el.type==='checkbox')el.checked=v;else el.value=v}
+const answered=q=>q.t==='t'?!!(st[q.id+'-txt']||'').trim():[...form.querySelectorAll(`input[name="${q.id}"]`)].some(i=>i.checked);
+function upd(){let a=0;for(const q of all){const ok=answered(q);document.getElementById('q-'+q.id).classList.toggle('ok',ok);if(ok)a++}document.getElementById('prog').textContent=a+' / '+all.length+' dijawab'}
+form.addEventListener('input',e=>{const el=e.target;if(!el.dataset.k)return;
+  if(el.type==='radio'){for(const r of form.querySelectorAll(`input[name="${el.name}"]`))st[r.dataset.k]=r.checked}
+  else st[el.dataset.k]=(el.type==='checkbox')?el.checked:el.value;
+  save();upd()});
+function text(){
+  const L=['JAWAPAN BORANG SRS/SDD FORMIDABLE',''];
+  for(const s of S){L.push(`## ${s.id}. ${s.n}`);
+    for(const q of s.q){L.push(`${q.no}. ${q.q}`);
+      if(q.t==='t'){L.push('   '+((st[q.id+'-txt']||'').trim()||'(tiada jawapan)'))}
+      else{let any=0;
+        q.o.forEach((o,i)=>{const on=st[`${q.id}-${i}`],c=(st[`${q.id}-${i}-c`]||'').trim();if(on||c){any=1;L.push(`   [${on?'x':' '}] ${o[0]}${c?'\n       Ulasan: '+c:''}`)}});
+        const xo=st[q.id+'-x'],xc=(st[q.id+'-x-c']||'').trim();if(xo||xc){any=1;L.push(`   [${xo?'x':' '}] Lain-lain: ${xc}`)}
+        if(!any)L.push('   (tiada jawapan)')}
+    }L.push('')}
+  return L.join('\n');
+}
+const out=document.getElementById('out'),msg=document.getElementById('msg');
+document.getElementById('show').addEventListener('click',()=>{out.value=text();out.style.display='block';out.focus();out.select()});
+document.getElementById('copy').addEventListener('click',async()=>{const t=text();out.value=t;try{await navigator.clipboard.writeText(t);msg.textContent='Disalin. Tampal dalam chat.'}catch(e){out.style.display='block';out.select();msg.textContent='Salin manual dari kotak di bawah.'}});
+document.getElementById('clear').addEventListener('click',()=>{st={};save();for(const el of form.querySelectorAll('[data-k]')){if(el.type==='radio'||el.type==='checkbox')el.checked=false;else el.value=''}upd();msg.textContent='Borang dikosongkan.'});
+upd();
+if(window.lucide)lucide.createIcons();
+}
+</script>
+</body>
+</html>

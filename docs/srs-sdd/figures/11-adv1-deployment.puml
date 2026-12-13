@@ -1,0 +1,15 @@
+@startuml
+' SDD Figure 1: ADV1 Formidable (Deployment)
+node "Smartphone (iOS 15+ / Android 10+)\nor Laptop" as D {
+  artifact "Browser: React PWA\n+ MediaPipe Pose (on-device)" as W
+}
+node "Vercel" { artifact "Static web build" as V }
+node "Render" { artifact "Express API (Node.js)" as R }
+node "Supabase" { database "PostgreSQL" as P }
+node "Firebase" { artifact "Authentication" as FA }
+D --> V : HTTPS (load app)
+W --> R : HTTPS REST /api
+W --> FA : HTTPS (sign in)
+R --> FA : verify ID token
+R --> P : SQL (TLS)
+@enduml

@@ -1,0 +1,8 @@
+"file","exercise","camera","weight","rep_no","min_elbow","max_elbow","eccentric_sec","max_flare","rule_score","rule_mistakes","label"
+"flat Dumbbell Chest Press.mp4","flat_db_press","A_SIDE","10","1","38.0","89.1","1.10","","49.3","FAST_ECCENTRIC|NO_LOCKOUT",""
+"flat Dumbbell Chest Press.mp4","flat_db_press","A_SIDE","10","2","65.4","77.4","0.10","","35.0","FAST_ECCENTRIC|NO_LOCKOUT",""
+"flat Dumbbell Chest Press.mp4","flat_db_press","A_SIDE","10","3","59.0","166.3","0.00","","60.0","FAST_ECCENTRIC",""
+"flat Dumbbell Chest Press.mp4","flat_db_press","A_SIDE","10","4","69.7","88.5","0.40","","35.0","FAST_ECCENTRIC|NO_LOCKOUT",""
+"flat Dumbbell Chest Press.mp4","flat_db_press","A_SIDE","10","5","72.0","93.7","0.00","","35.0","FAST_ECCENTRIC|NO_LOCKOUT",""
+"flat Dumbbell Chest Press.mp4","flat_db_press","A_SIDE","10","6","68.8","89.9","0.10","","35.0","FAST_ECCENTRIC|NO_LOCKOUT",""
+"flat Dumbbell Chest Press.mp4","flat_db_press","A_SIDE","10","7","46.3","169.6","0.10","","60.0","FAST_ECCENTRIC",""

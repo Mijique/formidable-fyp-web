@@ -1,0 +1,26 @@
+@startuml
+' SDD Figure 3: ADV3 Formidable (Component-based)
+package "Presentation" {
+  [LoginUI] [CatalogUI] [LiveCoachUI] [VideoUI] [SessionUI] [ProgressUI] [ProfileUI]
+}
+package "Business Logic" {
+  [LoginManage] [CatalogManage] [CoachManage] [VideoManage] [SessionManage] [StatsManage] [ProfileManage]
+}
+package "Data Access" {
+  [LoginDataServiceAgent] [CatalogDataServiceAgent] [CoachModelServiceAgent] [SessionDataServiceAgent] [StatsDataServiceAgent] [ProfileDataServiceAgent]
+}
+[LoginUI] --> [LoginManage]
+[CatalogUI] --> [CatalogManage]
+[LiveCoachUI] --> [CoachManage]
+[VideoUI] --> [VideoManage]
+[VideoManage] --> [CoachManage]
+[SessionUI] --> [SessionManage]
+[ProgressUI] --> [StatsManage]
+[ProfileUI] --> [ProfileManage]
+[LoginManage] --> [LoginDataServiceAgent]
+[CatalogManage] --> [CatalogDataServiceAgent]
+[CoachManage] --> [CoachModelServiceAgent]
+[SessionManage] --> [SessionDataServiceAgent]
+[StatsManage] --> [StatsDataServiceAgent]
+[ProfileManage] --> [ProfileDataServiceAgent]
+@enduml

@@ -1,0 +1,496 @@
+{
+  "version": 1,
+  "note": "Thresholds are starting estimates. Calibrate with recorded data before evaluation.",
+  "exercises": [
+    {
+      "exerciseId": "flat_db_press",
+      "name": "Flat Dumbbell Bench Press",
+      "splitDay": "PUSH",
+      "muscles": "Chest (mid), front shoulders, triceps",
+      "benchAngleMin": -10,
+      "benchAngleMax": 10,
+      "liveCoach": true,
+      "steps": [
+        "Sit on a flat bench with dumbbells on your thighs.",
+        "Lie back and bring the dumbbells to chest level, palms facing forward.",
+        "Squeeze your shoulder blades together and keep your feet flat.",
+        "Press up until your arms are straight above your chest.",
+        "Lower slowly (about 2 seconds) until the dumbbells reach the sides of your chest, elbows about 45-60 degrees from your body."
+      ],
+      "commonMistakes": [
+        "Lowering only halfway",
+        "Dropping the dumbbells too fast",
+        "Not extending the arms at the top",
+        "Flaring the elbows out to 90 degrees"
+      ],
+      "phonePlacement": "A: phone at bench height, beside the bench, whole body in frame. B: phone raised at the foot end of the bench, facing you, both arms in frame."
+    },
+    {
+      "exerciseId": "incline_db_press",
+      "name": "Incline Dumbbell Bench Press",
+      "splitDay": "PUSH",
+      "muscles": "Upper chest, front shoulders, triceps",
+      "benchAngleMin": 25,
+      "benchAngleMax": 50,
+      "liveCoach": true,
+      "steps": [
+        "Set the bench to about 30 degrees (30-45 degrees range).",
+        "Sit back with the dumbbells at upper chest level.",
+        "Squeeze your shoulder blades together and keep your feet flat.",
+        "Press up over your upper chest until your arms are straight.",
+        "Lower slowly until the dumbbells reach the sides of your upper chest."
+      ],
+      "commonMistakes": [
+        "Lowering only halfway",
+        "Dropping the dumbbells too fast",
+        "Not extending the arms at the top",
+        "Flaring the elbows out to 90 degrees"
+      ],
+      "phonePlacement": "A: phone at bench height, beside the bench, whole body in frame. B: phone raised at the foot end of the bench, facing you, both arms in frame."
+    },
+    {
+      "exerciseId": "decline_db_press",
+      "name": "Decline Dumbbell Bench Press",
+      "splitDay": "PUSH",
+      "muscles": "Lower chest, triceps",
+      "benchAngleMin": -35,
+      "benchAngleMax": -10,
+      "liveCoach": true,
+      "steps": [
+        "Set the bench to a 15-30 degree decline and secure your legs.",
+        "Lie back carefully with the dumbbells at lower chest level.",
+        "Squeeze your shoulder blades and brace your core.",
+        "Press up until your arms are straight.",
+        "Lower slowly until the dumbbells reach the sides of your lower chest. Use a spotter for heavy weights."
+      ],
+      "commonMistakes": [
+        "Lowering only halfway",
+        "Dropping the dumbbells too fast",
+        "Not extending the arms at the top",
+        "Flaring the elbows out to 90 degrees"
+      ],
+      "phonePlacement": "A: phone at bench height, beside the bench, whole body in frame. B: phone raised at the foot end of the bench, facing you, both arms in frame."
+    },
+    {
+      "exerciseId": "db_row",
+      "name": "One-Arm Dumbbell Row (example, replace)",
+      "splitDay": "PULL",
+      "muscles": "Upper back, lats, biceps",
+      "liveCoach": false,
+      "steps": [
+        "Example exercise for Pull day. Replace with your chosen Pull exercises."
+      ]
+    },
+    {
+      "exerciseId": "goblet_squat",
+      "name": "Goblet Squat (example, replace)",
+      "splitDay": "LEG",
+      "muscles": "Quadriceps, glutes",
+      "liveCoach": false,
+      "steps": [
+        "Example exercise for Leg day. Replace with your chosen Leg exercises."
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "ruleId": "flat_db_press_flare",
+      "exerciseId": "flat_db_press",
+      "cameraPosition": "B_FOOT_END",
+      "mistakeCode": "ELBOW_FLARE",
+      "joints": [
+        [
+          23,
+          11,
+          13
+        ],
+        [
+          24,
+          12,
+          14
+        ]
+      ],
+      "metric": "max_flare_angle",
+      "operator": ">",
+      "threshold": 70,
+      "beginnerTolerance": 10,
+      "priority": 1,
+      "message": "Tuck your elbows to about 45 degrees",
+      "source": "Noteboom et al. 2024, Front. Physiol.; Cleveland Clinic (elbows 45-60 deg)"
+    },
+    {
+      "ruleId": "flat_db_press_depth",
+      "exerciseId": "flat_db_press",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "SHALLOW_DEPTH",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "min_elbow_angle",
+      "operator": ">",
+      "threshold": 90,
+      "beginnerTolerance": 10,
+      "priority": 2,
+      "message": "Lower the dumbbells to chest level",
+      "source": "Human Kinetics (dumbbell bench press); Myprotein technique guide"
+    },
+    {
+      "ruleId": "flat_db_press_tempo",
+      "exerciseId": "flat_db_press",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "FAST_ECCENTRIC",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "eccentric_sec",
+      "operator": "<",
+      "threshold": 1.5,
+      "beginnerTolerance": 0.3,
+      "priority": 3,
+      "message": "Slow down on the way down",
+      "source": "Myprotein technique guide (controlled eccentric, 1-2 s concentric)"
+    },
+    {
+      "ruleId": "flat_db_press_lockout",
+      "exerciseId": "flat_db_press",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "NO_LOCKOUT",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "max_elbow_angle",
+      "operator": "<",
+      "threshold": 160,
+      "beginnerTolerance": 5,
+      "priority": 4,
+      "message": "Fully extend your arms at the top",
+      "source": "Human Kinetics (dumbbell bench press); Cleveland Clinic bench press form"
+    },
+    {
+      "ruleId": "flat_db_press_bench",
+      "exerciseId": "flat_db_press",
+      "cameraPosition": "A_SIDE",
+      "mistakeCode": "WRONG_BENCH_ANGLE",
+      "joints": [
+        [
+          11,
+          23
+        ],
+        [
+          12,
+          24
+        ]
+      ],
+      "metric": "torso_angle_range",
+      "operator": "range",
+      "threshold": 0,
+      "beginnerTolerance": 0,
+      "priority": 5,
+      "message": "Check your bench angle for this variation",
+      "source": "Lauver et al. 2016"
+    },
+    {
+      "ruleId": "incline_db_press_flare",
+      "exerciseId": "incline_db_press",
+      "cameraPosition": "B_FOOT_END",
+      "mistakeCode": "ELBOW_FLARE",
+      "joints": [
+        [
+          23,
+          11,
+          13
+        ],
+        [
+          24,
+          12,
+          14
+        ]
+      ],
+      "metric": "max_flare_angle",
+      "operator": ">",
+      "threshold": 70,
+      "beginnerTolerance": 10,
+      "priority": 1,
+      "message": "Tuck your elbows to about 45 degrees",
+      "source": "Noteboom et al. 2024, Front. Physiol.; Cleveland Clinic (elbows 45-60 deg)"
+    },
+    {
+      "ruleId": "incline_db_press_depth",
+      "exerciseId": "incline_db_press",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "SHALLOW_DEPTH",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "min_elbow_angle",
+      "operator": ">",
+      "threshold": 90,
+      "beginnerTolerance": 10,
+      "priority": 2,
+      "message": "Lower the dumbbells to chest level",
+      "source": "Human Kinetics (dumbbell bench press); Myprotein technique guide"
+    },
+    {
+      "ruleId": "incline_db_press_tempo",
+      "exerciseId": "incline_db_press",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "FAST_ECCENTRIC",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "eccentric_sec",
+      "operator": "<",
+      "threshold": 1.5,
+      "beginnerTolerance": 0.3,
+      "priority": 3,
+      "message": "Slow down on the way down",
+      "source": "Myprotein technique guide (controlled eccentric, 1-2 s concentric)"
+    },
+    {
+      "ruleId": "incline_db_press_lockout",
+      "exerciseId": "incline_db_press",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "NO_LOCKOUT",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "max_elbow_angle",
+      "operator": "<",
+      "threshold": 160,
+      "beginnerTolerance": 5,
+      "priority": 4,
+      "message": "Fully extend your arms at the top",
+      "source": "Human Kinetics (dumbbell bench press); Cleveland Clinic bench press form"
+    },
+    {
+      "ruleId": "incline_db_press_bench",
+      "exerciseId": "incline_db_press",
+      "cameraPosition": "A_SIDE",
+      "mistakeCode": "WRONG_BENCH_ANGLE",
+      "joints": [
+        [
+          11,
+          23
+        ],
+        [
+          12,
+          24
+        ]
+      ],
+      "metric": "torso_angle_range",
+      "operator": "range",
+      "threshold": 0,
+      "beginnerTolerance": 0,
+      "priority": 5,
+      "message": "Check your bench angle for this variation",
+      "source": "Rodriguez-Ridao et al. 2020; Lauver et al. 2016"
+    },
+    {
+      "ruleId": "decline_db_press_flare",
+      "exerciseId": "decline_db_press",
+      "cameraPosition": "B_FOOT_END",
+      "mistakeCode": "ELBOW_FLARE",
+      "joints": [
+        [
+          23,
+          11,
+          13
+        ],
+        [
+          24,
+          12,
+          14
+        ]
+      ],
+      "metric": "max_flare_angle",
+      "operator": ">",
+      "threshold": 70,
+      "beginnerTolerance": 10,
+      "priority": 1,
+      "message": "Tuck your elbows to about 45 degrees",
+      "source": "Noteboom et al. 2024, Front. Physiol.; Cleveland Clinic (elbows 45-60 deg)"
+    },
+    {
+      "ruleId": "decline_db_press_depth",
+      "exerciseId": "decline_db_press",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "SHALLOW_DEPTH",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "min_elbow_angle",
+      "operator": ">",
+      "threshold": 90,
+      "beginnerTolerance": 10,
+      "priority": 2,
+      "message": "Lower the dumbbells to chest level",
+      "source": "Human Kinetics (dumbbell bench press); Myprotein technique guide"
+    },
+    {
+      "ruleId": "decline_db_press_tempo",
+      "exerciseId": "decline_db_press",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "FAST_ECCENTRIC",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "eccentric_sec",
+      "operator": "<",
+      "threshold": 1.5,
+      "beginnerTolerance": 0.3,
+      "priority": 3,
+      "message": "Slow down on the way down",
+      "source": "Myprotein technique guide (controlled eccentric, 1-2 s concentric)"
+    },
+    {
+      "ruleId": "decline_db_press_lockout",
+      "exerciseId": "decline_db_press",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "NO_LOCKOUT",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "max_elbow_angle",
+      "operator": "<",
+      "threshold": 160,
+      "beginnerTolerance": 5,
+      "priority": 4,
+      "message": "Fully extend your arms at the top",
+      "source": "Human Kinetics (dumbbell bench press); Cleveland Clinic bench press form"
+    },
+    {
+      "ruleId": "decline_db_press_bench",
+      "exerciseId": "decline_db_press",
+      "cameraPosition": "A_SIDE",
+      "mistakeCode": "WRONG_BENCH_ANGLE",
+      "joints": [
+        [
+          11,
+          23
+        ],
+        [
+          12,
+          24
+        ]
+      ],
+      "metric": "torso_angle_range",
+      "operator": "range",
+      "threshold": 0,
+      "beginnerTolerance": 0,
+      "priority": 5,
+      "message": "Check your bench angle for this variation",
+      "source": "Healthline; NFPT decline dumbbell press guide"
+    }
+  ],
+  "schedule": [
+    {
+      "dayOfWeek": 1,
+      "splitDay": "PUSH"
+    },
+    {
+      "dayOfWeek": 2,
+      "splitDay": "PULL"
+    },
+    {
+      "dayOfWeek": 3,
+      "splitDay": "LEG"
+    },
+    {
+      "dayOfWeek": 4,
+      "splitDay": "PUSH"
+    },
+    {
+      "dayOfWeek": 5,
+      "splitDay": "PULL"
+    },
+    {
+      "dayOfWeek": 6,
+      "splitDay": "LEG"
+    },
+    {
+      "dayOfWeek": 7,
+      "splitDay": "REST"
+    }
+  ]
+}

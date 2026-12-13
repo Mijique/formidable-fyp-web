@@ -1,0 +1,17 @@
+@startuml
+' SDD Figure 4: AI Processing Flow
+start
+:Camera frame / video frame;
+:MediaPipe PoseLandmarker (33 landmarks);
+:Angle calculation\n(elbow, flare, torso);
+:Smoothing (moving average);
+:RepCounter\n(top 160°, descent 155°);
+if (Rep completed?) then (yes)
+  :RuleEngine (rules from database,\nbeginner tolerance);
+  :FormScorer (0-100);
+  :FeedbackManager\n(3 s cooldown, 1.5 s gap);
+  :Voice cue + text + red/green skeleton;
+endif
+:Next frame;
+stop
+@enduml

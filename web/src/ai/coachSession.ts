@@ -1,0 +1,142 @@
+import { extractBenchMetrics, MovingAverage } from './geometry';
+import { RepCounter, type RepEvent } from './repCounter';
+import { RuleEngine } from './rules';
+import { repScore } from './scoring';
+import { FeedbackManager } from './feedback';
+import type { CameraPosition, PoseFrame, RepMetrics, Violation } from './types';
+
+/** Result of one rep, saved to the database at the end of the set. */
+export interface RepResult {
+  repNo: number;
+  metrics: RepMetrics;
+  score: number;
+  mistakes: string[];
+}
+
+/** What the coach screen shows (the skeleton is drawn separately from the frame's points). */
+export interface CoachState {
+  reps: number;
+  lastRepScore: number | null;
+  armsVisible: boolean;
+  /** True for a moment after a mistake: skeleton turns red. */
+  showMistake: boolean;
+  message: string | null;
+}
+
+export interface CoachExercise {
+  exerciseId: string;
+  name: string;
+  benchAngleMin: number | null;
+  benchAngleMax: number | null;
+}
+
+export const NOT_VISIBLE_MESSAGE = 'Adjust the phone so both arms are fully visible';
+
+/** Runs one set: landmarks in → reps, scores and corrections out. Feed frames in time order. */
+export class CoachSession {
+  private counter = new RepCounter();
+  private smoothElbow = new MovingAverage(5);
+  private smoothFlare = new MovingAverage(5);
+  private smoothTorso = new MovingAverage(15);
+  private mistakesByRep = new Map<number, string[]>();
+  private benchChecked = false;
+  private highlightUntilMs = 0;
+  readonly results: RepResult[] = [];
+  state: CoachState = { reps: 0, lastRepScore: null, armsVisible: false, showMistake: false, message: null };
+
+  constructor(
+    readonly exercise: CoachExercise,
+    readonly camera: CameraPosition,
+    private readonly engine: RuleEngine,
+    private readonly feedback: FeedbackManager,
+    private readonly mistakeHighlightMs = 1000,
+  ) {}
+
+  onFrame(frame: PoseFrame): CoachState {
+    const m = extractBenchMetrics(frame, this.camera);
+    if (!m.armsVisible) {
+      this.state = { ...this.state, armsVisible: false, showMistake: false, message: NOT_VISIBLE_MESSAGE };
+      return this.state;
+    }
+
+    const elbow = this.smoothElbow.add(m.elbowAngle);
+    const flare = m.flareAngle != null ? this.smoothFlare.add(m.flareAngle) : null;
+    let message = this.state.armsVisible ? this.state.message : null;
+
+    // Bench angle check: side camera, before the first rep.
+    if (!this.benchChecked && this.counter.phase === 'WAITING_FOR_TOP' && m.torsoAngle != null) {
+      const torso = this.smoothTorso.add(m.torsoAngle);
+      const v = this.engine.checkBenchAngle(torso, this.exercise.benchAngleMin, this.exercise.benchAngleMax);
+      if (v) message = this.feedback.offer([v]) ?? message;
+    }
+    if (this.counter.phase !== 'WAITING_FOR_TOP') this.benchChecked = true;
+
+    for (const event of this.counter.onFrame(frame.timestampMs, elbow, flare)) {
+      let violations: Violation[];
+      if (event.type === 'bottom') {
+        violations = this.engine.evaluateBottom(event);
+        this.record(event.repIndex, violations);
+      } else {
+        violations = this.engine.evaluateCompletion(event.metrics);
+        this.record(event.repIndex, violations);
+        this.completeRep(event);
+      }
+      if (violations.length > 0) {
+        this.highlightUntilMs = frame.timestampMs + this.mistakeHighlightMs;
+        message = this.feedback.offer(violations) ?? message;
+      }
+    }
+
+    this.state = {
+      reps: this.counter.repCount,
+      lastRepScore: this.results.at(-1)?.score ?? null,
+      armsVisible: true,
+      showMistake: frame.timestampMs < this.highlightUntilMs,
+      message,
+    };
+    return this.state;
+  }
+
+  /** Ends the set and returns every rep, including the last one. */
+  finish(): RepResult[] {
+    for (const event of this.counter.finish()) {
+      if (event.type === 'completed') {
+        this.record(event.repIndex, this.engine.evaluateCompletion(event.metrics));
+        this.completeRep(event);
+      }
+    }
+    this.state = { ...this.state, reps: this.counter.repCount };
+    return [...this.results];
+  }
+
+  setScore(): number | null {
+    if (this.results.length === 0) return null;
+    return this.results.reduce((s, r) => s + r.score, 0) / this.results.length;
+  }
+
+  /** Mistake code that happened most often in this set. */
+  topMistake(): string | null {
+    const counts = new Map<string, number>();
+    for (const r of this.results) for (const m of r.mistakes) counts.set(m, (counts.get(m) ?? 0) + 1);
+    let best: string | null = null;
+    for (const [code, n] of counts) if (best == null || n > counts.get(best)!) best = code;
+    return best;
+  }
+
+  private record(repIndex: number, violations: Violation[]) {
+    if (violations.length === 0) return;
+    const list = this.mistakesByRep.get(repIndex) ?? [];
+    list.push(...violations.map((v) => v.rule.mistakeCode));
+    this.mistakesByRep.set(repIndex, list);
+  }
+
+  private completeRep(event: Extract<RepEvent, { type: 'completed' }>) {
+    this.results.push({
+      repNo: event.repIndex,
+      metrics: event.metrics,
+      score: repScore(event.metrics, this.camera),
+      mistakes: [...new Set(this.mistakesByRep.get(event.repIndex) ?? [])],
+    });
+    this.mistakesByRep.delete(event.repIndex);
+  }
+}

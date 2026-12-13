@@ -1,0 +1,27 @@
+@startuml
+' Figure 3.5.2: Formidable Class Diagram
+class User { userId; displayName; level; unit; voiceOn; restSec; heightCm; weightKg }
+class Exercise { exerciseId; name; splitDay; muscles; benchAngleMin; benchAngleMax; liveCoach; phonePlacement }
+class ExerciseRule { ruleId; cameraPosition; metric; operator; threshold; beginnerTolerance; priority; message; source }
+class MistakeType { mistakeCode; label; tip }
+class WorkoutSession { sessionId; splitDay; source; startedAt }
+class SetRecord { setId; setNo; cameraPosition; weight; repsCount; setScore }
+class RepRecord { repId; repNo; score; minElbowAngle; maxElbowAngle; eccentricSec; maxFlareAngle }
+class CoachSession { onFrame(); finish() }
+class RepCounter { update(angle, t) }
+class RuleEngine { check(metrics, level) }
+class FormScorer { repScore(); setScore(); suggestNextWeight() }
+class FeedbackManager { next(mistakes, now) }
+User "1" -- "0..*" WorkoutSession
+WorkoutSession "1" *-- "1..*" SetRecord
+SetRecord "1" *-- "1..*" RepRecord
+RepRecord "0..*" -- "0..*" MistakeType
+SetRecord "0..*" -- "1" Exercise
+Exercise "1" *-- "0..*" ExerciseRule
+ExerciseRule "0..*" -- "1" MistakeType
+CoachSession --> RepCounter
+CoachSession --> RuleEngine
+CoachSession --> FormScorer
+CoachSession --> FeedbackManager
+RuleEngine ..> ExerciseRule
+@enduml
