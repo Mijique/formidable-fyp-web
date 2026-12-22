@@ -1,4 +1,6 @@
 import { extractBenchMetrics, MovingAverage } from './geometry';
+import { phaseFeatures } from './phaseFeatures';
+import { topProbability } from './phaseModel';
 import { RepCounter, type RepEvent } from './repCounter';
 import { RuleEngine } from './rules';
 import { repScore } from './scoring';
@@ -32,6 +34,12 @@ export interface CoachExercise {
 
 export const NOT_VISIBLE_MESSAGE = 'Adjust the phone so both arms are fully visible';
 
+/** Trained model: how sure it is that the arms are at the top. Null when the frame cannot be judged. */
+const modelPhase = (frame: PoseFrame): number | null => {
+  const features = phaseFeatures(frame);
+  return features && topProbability(features);
+};
+
 /** Runs one set: landmarks in → reps, scores and corrections out. Feed frames in time order. */
 export class CoachSession {
   private counter = new RepCounter();
@@ -50,6 +58,7 @@ export class CoachSession {
     private readonly engine: RuleEngine,
     private readonly feedback: FeedbackManager,
     private readonly mistakeHighlightMs = 1000,
+    private readonly phaseOf = modelPhase,
   ) {}
 
   onFrame(frame: PoseFrame): CoachState {
@@ -71,7 +80,9 @@ export class CoachSession {
     }
     if (this.counter.phase !== 'WAITING_FOR_TOP') this.benchChecked = true;
 
-    for (const event of this.counter.onFrame(frame.timestampMs, elbow, flare)) {
+    const top = this.phaseOf(frame);
+    const events = top == null ? [] : this.counter.onFrame(frame.timestampMs, top, elbow, flare);
+    for (const event of events) {
       let violations: Violation[];
       if (event.type === 'bottom') {
         violations = this.engine.evaluateBottom(event);

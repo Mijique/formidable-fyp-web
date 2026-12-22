@@ -5,8 +5,8 @@ import { FeedbackManager } from '@/ai/feedback';
 import { analyseVideo, VideoError } from '@/ai/videoAnalyzer';
 import type { CameraPosition } from '@/ai/types';
 import type { Exercise, Profile } from '@/lib/api';
-import { Button, Card, ProgressBar, Spinner } from '@/components/ui';
-import { buildSession, drawSkeleton, outcomeOf, sizeCanvas, type SetOutcome } from './shared';
+import { Button, PageHeader, ProgressBar, Spinner } from '@/components/ui';
+import { buildSession, drawSkeleton, outcomeOf, shortName, sizeCanvas, type SetOutcome } from './shared';
 
 /** Analyses a recorded set from the gallery with the same AI as Live Coach (silent, no voice). */
 export function VideoCoach({
@@ -77,28 +77,28 @@ export function VideoCoach({
   }, [file]);
 
   return (
-    <div className="space-y-4">
-      <div className="pt-safe flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-extrabold">Analysing video</h1>
-          <p className="text-sm text-muted">{exercise.name} · {file.name}</p>
-        </div>
-        <Button variant="ghost" size="icon" onClick={onCancel} aria-label="Cancel">
-          <X className="h-5 w-5" />
-        </Button>
-      </div>
+    <div className="flex flex-1 flex-col gap-6">
+      <PageHeader
+        title="Checking your video"
+        subtitle={<span className="line-clamp-2 break-all">{shortName(exercise.name)}, {file.name}</span>}
+        right={
+          <Button variant="ghost" size="icon" className="-mr-2.5 text-ink" onClick={onCancel} aria-label="Cancel">
+            <X className="h-6 w-6" />
+          </Button>
+        }
+      />
 
       {status === 'error' ? (
-        <Card className="flex flex-col items-center gap-3 py-10 text-center">
+        <div role="alert" className="flex flex-col items-center gap-4 py-10 text-center">
           <FileWarning className="h-10 w-10 text-orange" />
           <p className="font-semibold">{error}</p>
           <Button variant="secondary" onClick={onCancel}>
             Choose another video
           </Button>
-        </Card>
+        </div>
       ) : (
         <>
-          <div className="relative aspect-[9/16] max-h-[60dvh] w-full overflow-hidden rounded-3xl border border-line bg-surface">
+          <div className="relative aspect-[9/16] max-h-[60dvh] w-full overflow-hidden rounded-[14px] bg-surface">
             <canvas ref={previewRef} className="h-full w-full object-contain" />
             {status === 'loading' && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
@@ -106,11 +106,11 @@ export function VideoCoach({
                 <p className="text-sm font-semibold">Loading AI model…</p>
               </div>
             )}
-            <div className="absolute left-3 top-3 rounded-2xl bg-black/60 px-3 py-2 backdrop-blur">
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-white/60">Reps</p>
-              <p className="text-3xl font-black tabular-nums text-lime">{reps}</p>
-            </div>
           </div>
+          <p className="flex items-baseline justify-center gap-2 font-bold">
+            <span className="text-6xl leading-none tabular-nums">{reps}</span>
+            <span className="text-xl text-muted">{reps === 1 ? 'rep' : 'reps'}</span>
+          </p>
           <div>
             <div className="mb-2 flex justify-between text-sm">
               <span className="text-muted">Checking every frame</span>

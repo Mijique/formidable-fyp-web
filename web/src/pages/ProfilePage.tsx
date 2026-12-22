@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, LogOut, Trash2 } from 'lucide-react';
 import { authEnabled, useAuth } from '@/lib/auth';
 import { useDeleteAllData, useProfile, useUpdateProfile, type Profile } from '@/lib/api';
 import { speak, speechSupported } from '@/ai/speech';
-import { Button, Card, CardTitle, ConfirmDialog, Input, Label, PageHeader, Segmented, Spinner, Switch } from '@/components/ui';
+import { Button, ConfirmDialog, PageHeader, Spinner, Switch } from '@/components/ui';
 
 type Draft = Omit<Profile, 'userId' | 'photoUrl'>;
+
+const REST_OPTIONS = Array.from({ length: 19 }, (_, i) => 30 + i * 15); // 0:30 to 5:00
+const field = 'h-14 w-full min-w-0 rounded-lg bg-bg text-right text-[17px] text-muted placeholder:text-muted focus:text-ink';
 
 export default function ProfilePage() {
   const { data: profile, isLoading } = useProfile();
@@ -39,105 +41,75 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="space-y-4">
-      <PageHeader title="Profile" subtitle={user?.email ?? (authEnabled ? undefined : 'Local development mode (no sign-in)')} />
+    <div className="flex flex-1 flex-col gap-6">
+      <PageHeader title="Profile" subtitle={user?.email ?? (authEnabled ? undefined : 'Local development mode (no sign-in)')} back={{ to: '/', label: 'Back to Today' }} />
 
-      <Card className="space-y-4">
-        <CardTitle>About you</CardTitle>
-        <div>
-          <Label>Name</Label>
-          <Input value={draft.displayName ?? ''} maxLength={60} onChange={(e) => set('displayName', e.target.value)} />
-        </div>
-        <div className="grid grid-cols-2 gap-3">
+      <div className="divide-y divide-line border-y border-line">
+        <Row label="Name">
+          <input className={field} value={draft.displayName ?? ''} maxLength={60} autoComplete="name" onChange={(e) => set('displayName', e.target.value)} />
+        </Row>
+        <Row label="Height (cm)">
+          <input className={field} type="number" inputMode="decimal" min={50} max={260} placeholder="Add" value={draft.heightCm ?? ''} onChange={(e) => set('heightCm', num(e.target.value))} />
+        </Row>
+        <Row label="Body weight (kg)">
+          <input className={field} type="number" inputMode="decimal" min={20} max={400} placeholder="Add" value={draft.weightKg ?? ''} onChange={(e) => set('weightKg', num(e.target.value))} />
+        </Row>
+        <Row label="Experience" hint="Beginners get more tolerance">
+          <select className={field} value={draft.level} onChange={(e) => set('level', e.target.value as Draft['level'])}>
+            <option value="BEGINNER">Beginner</option>
+            <option value="INTERMEDIATE">Intermediate</option>
+          </select>
+        </Row>
+        <Row label="Rest between sets">
+          <select className={field} value={draft.restSec} onChange={(e) => set('restSec', Number(e.target.value))}>
+            {[...new Set([...REST_OPTIONS, draft.restSec])].sort((a, b) => a - b).map((s) => (
+              <option key={s} value={s}>
+                {Math.floor(s / 60)}:{String(s % 60).padStart(2, '0')}
+              </option>
+            ))}
+          </select>
+        </Row>
+        <Row label="Weight unit">
+          <select className={field} value={draft.unit} onChange={(e) => set('unit', e.target.value as Draft['unit'])}>
+            <option value="KG">kg</option>
+            <option value="LB">lb</option>
+          </select>
+        </Row>
+        <div className="flex min-h-[76px] items-center justify-between gap-4">
           <div>
-            <Label>Height (cm)</Label>
-            <Input type="number" inputMode="decimal" min={50} max={260} value={draft.heightCm ?? ''} onChange={(e) => set('heightCm', num(e.target.value))} />
-          </div>
-          <div>
-            <Label>Body weight (kg)</Label>
-            <Input type="number" inputMode="decimal" min={20} max={400} value={draft.weightKg ?? ''} onChange={(e) => set('weightKg', num(e.target.value))} />
-          </div>
-        </div>
-        <div>
-          <Label hint="Beginners get more tolerance">Experience</Label>
-          <Segmented
-            value={draft.level}
-            onChange={(v) => set('level', v)}
-            options={[
-              { value: 'BEGINNER', label: 'Beginner' },
-              { value: 'INTERMEDIATE', label: 'Intermediate' },
-            ]}
-          />
-        </div>
-      </Card>
-
-      <Card className="space-y-4">
-        <CardTitle>Coaching</CardTitle>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-sm font-medium">Voice feedback</p>
-            <p className="text-xs text-muted">{speechSupported() ? 'Spoken corrections during a set' : 'Not supported in this browser'}</p>
+            <p className="text-[17px] font-semibold">Voice coaching</p>
+            <p className="text-sm text-muted">{speechSupported() ? 'Says corrections out loud' : 'Not supported in this browser'}</p>
           </div>
           <Switch
             checked={draft.voiceOn}
-            label="Voice feedback"
+            label="Voice coaching"
             onChange={(v) => {
               set('voiceOn', v);
-              if (v) speak('Voice feedback on');
+              if (v) speak('Voice coaching on');
             }}
           />
         </div>
-        <div>
-          <Label hint={`${draft.restSec} s`}>Rest between sets</Label>
-          <input
-            type="range"
-            min={30}
-            max={300}
-            step={15}
-            value={draft.restSec}
-            onChange={(e) => set('restSec', Number(e.target.value))}
-            className="w-full accent-[#C6FF3D]"
-          />
-        </div>
-        <div>
-          <Label>Weight unit</Label>
-          <Segmented
-            value={draft.unit}
-            onChange={(v) => set('unit', v)}
-            options={[
-              { value: 'KG', label: 'kg' },
-              { value: 'LB', label: 'lb' },
-            ]}
-          />
-        </div>
-      </Card>
+      </div>
 
-      {update.isError && <p className="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{(update.error as Error).message}</p>}
+      {update.isError && <p role="alert" className="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{(update.error as Error).message}</p>}
       <Button size="lg" className="w-full" onClick={save} loading={update.isPending}>
-        {saved ? (
-          <>
-            <CheckCircle2 className="h-5 w-5" /> Saved
-          </>
-        ) : (
-          'Save changes'
-        )}
+        {saved ? 'Changes saved' : 'Save changes'}
       </Button>
 
-      <Card className="space-y-2">
-        <CardTitle>Account</CardTitle>
-        <Button variant="ghost" className="w-full justify-start text-danger hover:text-danger" onClick={() => setConfirmWipe(true)}>
-          <Trash2 className="h-4 w-4" /> Delete all workout data
-        </Button>
+      <p className="text-sm text-muted">
+        Your video stays on your phone and is never uploaded. Formidable gives form tips, not medical advice. Stop if you feel pain.
+      </p>
+
+      <div className="mt-auto flex flex-col gap-1">
         {authEnabled && (
-          <Button variant="ghost" className="w-full justify-start" onClick={() => signOut()}>
-            <LogOut className="h-4 w-4" /> Sign out
+          <Button variant="secondary" size="lg" className="w-full" onClick={() => signOut()}>
+            Sign out
           </Button>
         )}
-      </Card>
-
-      <p className="pb-2 text-center text-xs text-muted">
-        Formidable gives form feedback only, not medical advice. Stop if you feel pain. Video is processed on your phone and never uploaded.
-      </p>
+        <Button variant="ghost" className="w-full text-danger hover:text-danger" onClick={() => setConfirmWipe(true)}>
+          Delete all workout data
+        </Button>
+      </div>
 
       <ConfirmDialog
         open={confirmWipe}
@@ -152,5 +124,17 @@ export default function ProfilePage() {
         }}
       />
     </div>
+  );
+}
+
+function Row({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <label className="grid min-h-14 grid-cols-2 items-center gap-3">
+      <span className="text-[17px] font-semibold">
+        {label}
+        {hint && <span className="block text-sm font-normal text-muted">{hint}</span>}
+      </span>
+      {children}
+    </label>
   );
 }

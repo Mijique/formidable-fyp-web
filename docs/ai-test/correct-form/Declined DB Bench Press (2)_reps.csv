@@ -1,0 +1,8 @@
+"file","exercise","camera","weight","rep_no","min_elbow","max_elbow","eccentric_sec","max_flare","rule_score","rule_mistakes","label"
+"Declined DB Bench Press (2).mp4","decline_db_press","A_SIDE","10","1","101.9","161.6","1.30","","64.8","SHALLOW_DEPTH|FAST_ECCENTRIC",""
+"Declined DB Bench Press (2).mp4","decline_db_press","A_SIDE","10","2","71.6","152.7","1.90","","84.9","NO_LOCKOUT",""
+"Declined DB Bench Press (2).mp4","decline_db_press","A_SIDE","10","3","92.8","160.4","1.30","","72.6","SHALLOW_DEPTH|FAST_ECCENTRIC",""
+"Declined DB Bench Press (2).mp4","decline_db_press","A_SIDE","10","4","94.8","155.9","0.80","","51.8","SHALLOW_DEPTH|FAST_ECCENTRIC|NO_LOCKOUT",""
+"Declined DB Bench Press (2).mp4","decline_db_press","A_SIDE","10","5","89.7","121.0","0.40","","35.0","FAST_ECCENTRIC|NO_LOCKOUT",""
+"Declined DB Bench Press (2).mp4","decline_db_press","A_SIDE","10","6","95.4","159.6","0.30","","49.2","SHALLOW_DEPTH|FAST_ECCENTRIC|NO_LOCKOUT",""
+"Declined DB Bench Press (2).mp4","decline_db_press","A_SIDE","10","7","95.9","151.9","0.80","","46.7","SHALLOW_DEPTH|FAST_ECCENTRIC|NO_LOCKOUT",""

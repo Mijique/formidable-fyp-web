@@ -1,0 +1,30 @@
+{
+ "note": "Labelled by eye from frame strips at 4 frames per second. top/bottom are inclusive cell ranges (cell / 4 = seconds). reps = lower-then-press cycles that start and end at the top; a first press that starts from the chest is not counted, same as in the app. group = same person or source, so one person is never in both training and test data.",
+ "clips": {
+  "D1mc":{"group":"D1m","reps":2,"top":[[0,0],[11,13]],"bottom":[[6,7],[17,20]]},
+  "D1mx":{"group":"D1m","reps":2,"top":[[0,0],[11,13]],"bottom":[[5,8],[17,20]]},
+  "D3mc":{"group":"D3m","reps":4,"top":[[0,1],[8,10],[16,18],[24,26],[32,34]],"bottom":[[4,5],[12,13],[21,22],[29,30],[37,37]]},
+  "D3mx":{"group":"D3m","reps":3,"top":[[0,2],[9,12],[20,24],[31,35]],"bottom":[[5,7],[15,17],[27,29]]},
+  "D4c":{"group":"D4","reps":4,"top":[[0,2],[10,12],[20,22],[29,30],[38,39]],"bottom":[[6,8],[16,18],[25,27],[34,36]]},
+  "D5c":{"group":"D5","reps":3,"top":[[6,6],[14,15],[23,24],[31,32]],"bottom":[[2,3],[9,11],[18,20],[26,28]]},
+  "F1c":{"group":"redgym","reps":1,"top":[[22,30],[44,45]],"bottom":[[4,16],[37,41]]},
+  "F1mc":{"group":"F1m","reps":2,"top":[[0,1],[8,8],[16,17]],"bottom":[[3,5],[12,14]]},
+  "F1mx":{"group":"F1m","reps":2,"top":[[0,0],[7,8],[16,17]],"bottom":[[3,5],[12,14]]},
+  "F2c":{"group":"F2","reps":2,"top":[[6,8],[17,23],[36,37]],"bottom":[[0,2],[11,13],[28,31]]},
+  "F3mc":{"group":"purplegym","reps":1,"top":[[4,7],[17,19]],"bottom":[[0,0],[11,13],[24,24]]},
+  "F3mx":{"group":"purplegym","reps":1,"top":[[4,6],[17,19]],"bottom":[[0,0],[11,13],[24,24]]},
+  "F4m":{"group":"F4m","reps":6,"top":[[0,0],[7,7],[15,15],[22,26],[34,35],[41,42],[49,49]],"bottom":[[3,4],[11,12],[18,19],[30,32],[37,39],[45,46]]},
+  "F5c":{"group":"F5","reps":2,"top":[[8,13],[24,30],[41,44]],"bottom":[[2,5],[17,22],[34,39]]},
+  "F6ac":{"group":"F6","reps":1,"top":[[0,0],[12,17]],"bottom":[[6,8]]},
+  "F6bc":{"group":"F6","reps":2,"top":[[0,1],[12,17],[28,30]],"bottom":[[8,10],[23,26]]},
+  "I3c":{"group":"redgym","reps":1,"top":[[12,19],[33,35]],"bottom":[[3,9],[25,30]]},
+  "I3mx":{"group":"I3m","reps":2,"top":[[0,0],[10,12],[21,21]],"bottom":[[5,6],[16,17]]},
+  "I4c":{"group":"I4","reps":1,"top":[[29,38],[52,66]],"bottom":[[0,25],[45,48]]},
+  "I4m":{"group":"I4m","reps":3,"top":[[5,9],[32,49],[73,73]],"bottom":[[14,19],[24,28],[53,69]]},
+  "I6c":{"group":"I6","reps":5,"top":[[1,3],[16,18],[25,28],[41,43],[49,52],[64,66]],"bottom":[[9,13],[22,23],[32,37],[46,47],[56,61],[70,71]]},
+  "I6mc":{"group":"purplegym","reps":2,"top":[[0,1],[9,12],[20,20]],"bottom":[[5,6],[17,18]]},
+  "I6mx":{"group":"purplegym","reps":2,"top":[[0,1],[9,11],[19,20]],"bottom":[[5,6],[15,17]]},
+  "I7c":{"group":"I7","reps":3,"top":[[12,24],[37,51],[64,79],[95,97]],"bottom":[[0,1],[28,31],[56,58],[85,88]]},
+  "I8c":{"group":"I8","reps":1,"top":[[46,48],[63,63]],"bottom":[[8,11],[54,59]]}
+ }
+}

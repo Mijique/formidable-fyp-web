@@ -1,10 +1,11 @@
 import { lazy, Suspense, type ReactNode } from 'react';
-import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
-import { BarChart3, Dumbbell, House, ScanLine, UserRound } from 'lucide-react';
+import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { ChartLine, Dumbbell, House } from 'lucide-react';
 import { useAuth } from './lib/auth';
 import { cn, Spinner } from './components/ui';
 import HomePage from './pages/HomePage';
 import WorkoutsPage from './pages/WorkoutsPage';
+import ExercisePage from './pages/ExercisePage';
 import ProgressPage from './pages/ProgressPage';
 import ProfilePage from './pages/ProfilePage';
 import LoginPage from './pages/LoginPage';
@@ -13,11 +14,9 @@ import LoginPage from './pages/LoginPage';
 const CoachPage = lazy(() => import('./pages/CoachPage'));
 
 const TABS = [
-  { to: '/', label: 'Home', icon: House },
-  { to: '/workouts', label: 'Workouts', icon: Dumbbell },
-  { to: '/coach', label: 'Coach', icon: ScanLine, primary: true },
-  { to: '/progress', label: 'Progress', icon: BarChart3 },
-  { to: '/profile', label: 'Profile', icon: UserRound },
+  { to: '/', label: 'Today', icon: House },
+  { to: '/workouts', label: 'Exercises', icon: Dumbbell },
+  { to: '/progress', label: 'Progress', icon: ChartLine },
 ];
 
 function FullScreenSpinner() {
@@ -30,32 +29,19 @@ function FullScreenSpinner() {
 
 function TabBar() {
   return (
-    <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line/70 bg-bg/90 backdrop-blur-xl">
-      <div className="mx-auto grid max-w-lg grid-cols-5 px-2 pt-2">
-        {TABS.map(({ to, label, icon: Icon, primary }) => (
+    <nav aria-label="Main" className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg">
+      <div className="mx-auto grid max-w-lg grid-cols-3 px-4 pt-2">
+        {TABS.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
             end={to === '/'}
             className={({ isActive }) =>
-              cn('flex flex-col items-center gap-1 py-1 text-[11px] font-semibold transition', isActive ? 'text-lime' : 'text-muted hover:text-ink')
+              cn('flex min-h-[52px] flex-col items-center justify-center gap-1 text-[13px] font-semibold', isActive ? 'text-lime' : 'text-muted hover:text-ink')
             }
           >
-            {({ isActive }) =>
-              primary ? (
-                <>
-                  <span className={cn('-mt-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-lime text-bg glow-lime transition', isActive && 'scale-105')}>
-                    <Icon className="h-6 w-6" strokeWidth={2.4} />
-                  </span>
-                  {label}
-                </>
-              ) : (
-                <>
-                  <Icon className="h-6 w-6" strokeWidth={isActive ? 2.4 : 2} />
-                  {label}
-                </>
-              )
-            }
+            <Icon className="h-6 w-6" />
+            {label}
           </NavLink>
         ))}
       </div>
@@ -64,10 +50,12 @@ function TabBar() {
 }
 
 function Shell({ children }: { children: ReactNode }) {
+  // Coaching, the exercise guide and the profile are focused screens with a back button instead of tabs.
+  const tabs = TABS.some((t) => t.to === useLocation().pathname);
   return (
     <>
-      <main className="mx-auto min-h-dvh max-w-lg px-4 pb-32">{children}</main>
-      <TabBar />
+      <main className={cn('mx-auto flex min-h-dvh max-w-lg flex-col px-6', tabs ? 'pb-28' : 'pb-5')}>{children}</main>
+      {tabs && <TabBar />}
     </>
   );
 }
@@ -82,6 +70,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/workouts" element={<WorkoutsPage />} />
+          <Route path="/workouts/:exerciseId" element={<ExercisePage />} />
           <Route path="/coach" element={<CoachPage />} />
           <Route path="/progress" element={<ProgressPage />} />
           <Route path="/profile" element={<ProfilePage />} />

@@ -3,11 +3,11 @@ import { CameraOff, X } from 'lucide-react';
 import { PoseEngine } from '@/ai/pose';
 import { FeedbackManager } from '@/ai/feedback';
 import { speak, stopSpeech } from '@/ai/speech';
-import { CAMERA_LABEL, type CameraPosition } from '@/ai/types';
+import type { CameraPosition } from '@/ai/types';
 import type { CoachSession, CoachState } from '@/ai/coachSession';
 import type { Exercise, Profile } from '@/lib/api';
 import { Button, cn, Spinner } from '@/components/ui';
-import { buildSession, cameraErrorMessage, CoachError, drawSkeleton, outcomeOf, sizeCanvas, type SetOutcome } from './shared';
+import { buildSession, cameraErrorMessage, CoachError, drawSkeleton, outcomeOf, shortName, sizeCanvas, unitLabel, type SetOutcome } from './shared';
 
 const COUNTDOWN_SEC = 10;
 
@@ -38,6 +38,7 @@ export function LiveCoach({
   const [error, setError] = useState<string | null>(null);
   const [count, setCount] = useState(COUNTDOWN_SEC);
   const [hud, setHud] = useState<CoachState | null>(null);
+  const [speed, setSpeed] = useState<{ fps: number; ms: number } | null>(null);
 
   // 1. Camera, AI model and screen wake lock.
   useEffect(() => {
@@ -104,6 +105,10 @@ export function LiveCoach({
     let alive = true;
     let busy = false;
     let raf = 0;
+    // Measured AI speed, refreshed every second: frames analysed per second and time per frame.
+    let since = performance.now();
+    let frames = 0;
+    let spent = 0;
     const tick = async () => {
       const video = videoRef.current;
       const engine = engineRef.current;
@@ -111,8 +116,18 @@ export function LiveCoach({
       if (alive && video && engine && session && !busy && video.readyState >= 2) {
         busy = true;
         try {
-          const frame = await engine.detect(video, performance.now());
+          const start = performance.now();
+          const frame = await engine.detect(video, start);
           if (!alive) return;
+          const now = performance.now();
+          frames++;
+          spent += now - start;
+          if (now - since >= 1000) {
+            setSpeed({ fps: Math.round((frames * 1000) / (now - since)), ms: Math.round(spent / frames) });
+            since = now;
+            frames = 0;
+            spent = 0;
+          }
           const state = session.onFrame(frame);
           const canvas = canvasRef.current;
           if (canvas) {
@@ -151,16 +166,17 @@ export function LiveCoach({
       <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
       <div className={cn('pointer-events-none absolute inset-0 transition', mistake && 'shadow-[inset_0_0_0_6px_#FF4D5E]')} />
 
-      {/* Top bar */}
-      <div className="pt-safe absolute inset-x-0 top-0 flex items-start justify-between bg-gradient-to-b from-black/80 to-transparent px-4 pb-10">
-        <div>
-          <p className="text-lg font-bold">{exercise.name}</p>
-          <p className="text-xs text-white/70">
-            {CAMERA_LABEL[camera]} · {weight} {profile.unit.toLowerCase()}
-          </p>
-        </div>
-        <Button variant="secondary" size="icon" className="bg-black/50 backdrop-blur" onClick={onCancel} aria-label="Close coach">
-          <X className="h-5 w-5" />
+      <div className="pt-safe absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-black/80 to-transparent px-6 pb-10">
+        <p>
+          {shortName(exercise.name)}, {weight} {unitLabel(profile)}
+          {phase === 'live' && speed && (
+            <span className="block text-sm tabular-nums text-white/80">
+              {speed.fps} FPS, {speed.ms} ms per frame
+            </span>
+          )}
+        </p>
+        <Button variant="ghost" size="icon" className="-mr-2.5 text-ink" onClick={onCancel} aria-label="Stop and go back">
+          <X className="h-6 w-6" />
         </Button>
       </div>
 
@@ -183,11 +199,11 @@ export function LiveCoach({
 
       {phase === 'countdown' && (
         <Overlay>
-          <p className="text-sm font-semibold uppercase tracking-widest text-lime">Get in position</p>
-          <p key={count} className="animate-pop my-2 text-8xl font-black tabular-nums">
+          <p className="text-2xl font-bold">Get in position</p>
+          <p key={count} className="animate-pop my-2 text-[128px] font-bold leading-none tabular-nums text-lime">
             {count}
           </p>
-          <p className="max-w-xs text-center text-sm text-white/80">
+          <p className="max-w-xs text-center text-white/80">
             {camera === 'A_SIDE'
               ? 'Phone at the side of the bench, about 2 m away, at bench height. Your whole arm must be in view.'
               : 'Phone at the foot end of the bench, raised above your knees, facing your chest. Both arms must be in view.'}
@@ -200,35 +216,34 @@ export function LiveCoach({
 
       {phase === 'live' && hud && (
         <>
-          <div className="absolute inset-x-0 top-24 flex justify-center px-4">
+          <div className="absolute inset-x-0 top-24 px-6">
             {hud.message && (
               <div
                 key={hud.message}
                 className={cn(
-                  'animate-pop max-w-sm rounded-2xl px-4 py-3 text-center text-base font-bold shadow-lg backdrop-blur',
-                  !hud.armsVisible ? 'bg-orange/90 text-bg' : mistake ? 'bg-danger/90 text-white' : 'bg-black/60 text-white',
+                  'animate-pop mx-auto flex min-h-[104px] max-w-lg items-center justify-center rounded-[14px] p-4 text-center text-[32px] font-bold leading-[1.1]',
+                  !hud.armsVisible ? 'bg-orange text-bg' : mistake ? 'bg-danger text-bg' : 'bg-black/60 text-white',
                 )}
               >
                 {hud.message}
               </div>
             )}
           </div>
-          <div className="pb-safe absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent px-4 pt-16">
-            <div className="mb-4 flex items-end justify-between">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-widest text-white/60">Reps</p>
-                <p key={hud.reps} className="animate-pop text-7xl font-black leading-none tabular-nums text-lime">
+          <div className="pb-safe absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent px-6 pt-16">
+            <div className="mx-auto max-w-lg">
+              <p className="mb-5 flex items-baseline justify-center gap-3 font-bold">
+                <span key={hud.reps} className="animate-pop text-[128px] leading-[0.9] tracking-tighter tabular-nums">
                   {hud.reps}
-                </p>
-              </div>
-              <div className="text-right">
-                <p className="text-xs font-semibold uppercase tracking-widest text-white/60">Last rep</p>
-                <p className="text-4xl font-extrabold tabular-nums">{hud.lastRepScore == null ? '--' : Math.round(hud.lastRepScore)}</p>
-              </div>
+                </span>
+                <span className="text-2xl font-semibold text-white/80">
+                  {hud.reps === 1 ? 'rep' : 'reps'}
+                  {hud.lastRepScore != null && <span className="block text-base">last scored {Math.round(hud.lastRepScore)}</span>}
+                </span>
+              </p>
+              <Button size="lg" className="h-16 w-full bg-ink text-xl text-bg" onClick={endSet}>
+                End set
+              </Button>
             </div>
-            <Button size="lg" variant="danger" className="w-full" onClick={endSet}>
-              End set
-            </Button>
           </div>
         </>
       )}

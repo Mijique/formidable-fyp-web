@@ -1,96 +1,65 @@
 import type { RepMetrics } from './types';
 
 export type RepEvent =
-  /** Lowering ended: depth, lowering speed and elbow flare are known. */
+  /** The press reached the top: depth, lowering time and elbow flare are known. */
   | { type: 'bottom'; repIndex: number; minElbowAngle: number; eccentricSec: number; maxFlareAngle: number | null }
   /** The rep is finished, including how far the arms extended at the top (lockout). */
   | { type: 'completed'; repIndex: number; metrics: RepMetrics };
 
-type Phase = 'WAITING_FOR_TOP' | 'TOP' | 'DESCENDING' | 'ASCENDING';
+type Phase = 'WAITING_FOR_TOP' | 'TOP' | 'BOTTOM';
 type Bottom = Extract<RepEvent, { type: 'bottom' }>;
+type Sample = { ms: number; elbow: number; flare: number | null };
+
+/** Share of the elbow's travel ignored at each end when timing the lowering, so pauses are not counted. */
+const TRAVEL_MARGIN = 0.15;
 
 /**
- * Rep detection state machine for pressing movements, driven by the elbow angle.
+ * Rep detection for pressing movements, driven by the trained phase model: `topProbability` is how sure
+ * the model is that the arms are at the top. The gap between the two limits stops flicker near 0.5.
  *
- *   WAITING_FOR_TOP → (angle > top) → TOP
- *   TOP → (angle < descentStart) → DESCENDING          lowering timer starts
- *   DESCENDING → (angle rises turnaround above its minimum) → ASCENDING   emits "bottom"
- *   ASCENDING → (angle > top) → TOP                    rep counted
- *   ASCENDING → (angle drops turnaround below its peak) → DESCENDING   partial rep, no lockout
+ *   WAITING_FOR_TOP → (p > 0.6) → TOP → (p < 0.4) → BOTTOM → (p > 0.6) → TOP   rep counted, emits "bottom"
  *
  * "completed" is emitted when the next descent starts or on finish(), so the full lockout angle is captured.
  */
 export class RepCounter {
   phase: Phase = 'WAITING_FOR_TOP';
-  /** Reps shown to the user. Increases as soon as the arms pass the top angle. */
   repCount = 0;
 
-  private descentStartMs = 0;
-  private minAngle = Number.MAX_VALUE;
-  private minAngleMs = 0;
-  private maxFlare: number | null = null;
+  private window: { ms: number; p: number }[] = [];
+  /** Everything since the arms last arrived at the top. */
+  private samples: Sample[] = [];
   private maxAngle = 0;
   private pending: Bottom | null = null;
-  private pendingCounted = false;
 
   constructor(
-    private readonly topAngle = 160,
-    private readonly descentStartAngle = 155,
-    private readonly turnaroundDelta = 10,
+    private readonly enterTop = 0.6,
+    private readonly leaveTop = 0.4,
+    private readonly smoothingMs = 250,
   ) {}
 
-  onFrame(timestampMs: number, elbowAngle: number, flareAngle: number | null = null): RepEvent[] {
+  onFrame(timestampMs: number, topProbability: number, elbowAngle: number, flareAngle: number | null = null): RepEvent[] {
     if (Number.isNaN(elbowAngle)) return [];
+    this.window.push({ ms: timestampMs, p: topProbability });
+    while (timestampMs - this.window[0].ms > this.smoothingMs) this.window.shift();
+    const p = this.window.reduce((s, w) => s + w.p, 0) / this.window.length;
+
     const events: RepEvent[] = [];
-    switch (this.phase) {
-      case 'WAITING_FOR_TOP':
-        if (elbowAngle > this.topAngle) {
-          this.phase = 'TOP';
-          this.maxAngle = elbowAngle;
-        }
-        break;
-      case 'TOP':
-        this.maxAngle = Math.max(this.maxAngle, elbowAngle);
-        if (elbowAngle < this.descentStartAngle) {
-          this.finalizePending(events);
-          this.startDescent(timestampMs, elbowAngle, flareAngle);
-        }
-        break;
-      case 'DESCENDING':
-        if (elbowAngle < this.minAngle) {
-          this.minAngle = elbowAngle;
-          this.minAngleMs = timestampMs;
-        }
-        if (flareAngle != null) this.maxFlare = Math.max(this.maxFlare ?? flareAngle, flareAngle);
-        if (elbowAngle > this.minAngle + this.turnaroundDelta) {
-          const bottom: Bottom = {
-            type: 'bottom',
-            repIndex: this.repCount + 1,
-            minElbowAngle: this.minAngle,
-            eccentricSec: (this.minAngleMs - this.descentStartMs) / 1000,
-            maxFlareAngle: this.maxFlare,
-          };
-          this.pending = bottom;
-          this.pendingCounted = false;
-          events.push(bottom);
-          this.phase = 'ASCENDING';
-          this.maxAngle = elbowAngle;
-        }
-        break;
-      case 'ASCENDING':
-        this.maxAngle = Math.max(this.maxAngle, elbowAngle);
-        if (elbowAngle > this.topAngle) {
-          this.phase = 'TOP';
-          if (!this.pendingCounted) {
-            this.repCount++;
-            this.pendingCounted = true;
-          }
-        } else if (elbowAngle < this.maxAngle - this.turnaroundDelta) {
-          // Started lowering again without reaching lockout.
-          this.finalizePending(events);
-          this.startDescent(timestampMs, elbowAngle, flareAngle);
-        }
-        break;
+    if (this.phase !== 'WAITING_FOR_TOP') this.samples.push({ ms: timestampMs, elbow: elbowAngle, flare: flareAngle });
+    if (this.phase === 'TOP') {
+      this.maxAngle = Math.max(this.maxAngle, elbowAngle);
+      if (p < this.leaveTop) {
+        this.finalizePending(events);
+        this.phase = 'BOTTOM';
+      }
+    } else if (p > this.enterTop) {
+      if (this.phase === 'BOTTOM') {
+        this.repCount++;
+        this.pending = this.measure();
+        events.push(this.pending);
+      }
+      this.phase = 'TOP';
+      this.maxAngle = elbowAngle;
+      this.samples = [{ ms: timestampMs, elbow: elbowAngle, flare: flareAngle }];
     }
     return events;
   }
@@ -103,29 +72,32 @@ export class RepCounter {
     return events;
   }
 
+  private measure(): Bottom {
+    const s = this.samples;
+    let low = 0;
+    for (let i = 1; i < s.length; i++) if (s[i].elbow < s[low].elbow) low = i;
+    const before = s.slice(0, low + 1);
+    const top = Math.max(...before.map((x) => x.elbow));
+    const margin = (top - s[low].elbow) * TRAVEL_MARGIN;
+    const start = before.findLastIndex((x) => x.elbow >= top - margin);
+    const end = before.findIndex((x, i) => i >= start && x.elbow <= s[low].elbow + margin);
+    // Flare matters while the arm is bent; at the top the upper arm is always far from the torso.
+    const bent = s.filter((x) => x.flare != null && x.elbow <= s[low].elbow + 2 * margin).map((x) => x.flare!);
+    return {
+      type: 'bottom',
+      repIndex: this.repCount,
+      minElbowAngle: s[low].elbow,
+      // The timed part is 70% of the way down; scale it up to the whole way.
+      eccentricSec: (s[end].ms - s[start].ms) / 1000 / (1 - 2 * TRAVEL_MARGIN),
+      maxFlareAngle: bent.length > 0 ? Math.max(...bent) : null,
+    };
+  }
+
   private finalizePending(events: RepEvent[]) {
     const bottom = this.pending;
     if (!bottom) return;
-    if (!this.pendingCounted) this.repCount++;
-    events.push({
-      type: 'completed',
-      repIndex: bottom.repIndex,
-      metrics: {
-        minElbowAngle: bottom.minElbowAngle,
-        maxElbowAngle: this.maxAngle,
-        eccentricSec: bottom.eccentricSec,
-        maxFlareAngle: bottom.maxFlareAngle,
-      },
-    });
+    const { repIndex, minElbowAngle, eccentricSec, maxFlareAngle } = bottom;
+    events.push({ type: 'completed', repIndex, metrics: { minElbowAngle, maxElbowAngle: this.maxAngle, eccentricSec, maxFlareAngle } });
     this.pending = null;
-    this.pendingCounted = false;
-  }
-
-  private startDescent(timestampMs: number, elbowAngle: number, flareAngle: number | null) {
-    this.phase = 'DESCENDING';
-    this.descentStartMs = timestampMs;
-    this.minAngle = elbowAngle;
-    this.minAngleMs = timestampMs;
-    this.maxFlare = flareAngle;
   }
 }

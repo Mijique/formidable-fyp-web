@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { BarChart3, ChevronDown, Film, ScanLine, Trash2, Trophy, TriangleAlert } from 'lucide-react';
+import { ChartLine, ChevronDown } from 'lucide-react';
 import { useCatalog, useDeleteSession, useProfile, useSession, useSessions, useStats, type SessionSummary } from '@/lib/api';
-import { formatDate, formatTime } from '@/lib/dates';
-import { Badge, Button, Card, CardTitle, cn, ConfirmDialog, EmptyState, PageHeader, Spinner } from '@/components/ui';
-import { unitLabel } from '@/coach/shared';
+import { formatDate, formatTime, streak } from '@/lib/dates';
+import { scoreLabel } from '@/ai/scoring';
+import { Button, Card, cn, ConfirmDialog, EmptyState, PageHeader, scoreText, Spinner } from '@/components/ui';
+import { shortName, unitLabel } from '@/coach/shared';
 
 export default function ProgressPage() {
   const { data: stats, isLoading: statsLoading } = useStats();
@@ -12,102 +13,92 @@ export default function ProgressPage() {
   const del = useDeleteSession();
   const [toDelete, setToDelete] = useState<SessionSummary | null>(null);
   const [open, setOpen] = useState<number | null>(null);
+  const [showAll, setShowAll] = useState(false);
   const unit = unitLabel(profile);
 
   if (isLoading || statsLoading) return <Spinner className="mx-auto mt-24" />;
   if (error) return <Card className="mt-24 text-center text-danger">{(error as Error).message}</Card>;
 
   const history = sessions ?? [];
-  const chart = history.filter((s) => s.avgScore != null).slice(0, 12).reverse();
+  const scores = history.filter((s) => s.avgScore != null).slice(0, 12).reverse().map((s) => Math.round(s.avgScore!));
+  const first = scores[0];
+  const latest = scores[scores.length - 1];
+  const days = streak(stats?.activity.map((a) => new Date(a).getTime()) ?? []);
+  const shown = showAll ? history : history.slice(0, 3);
 
   return (
-    <div className="space-y-4">
-      <PageHeader title="Progress" subtitle="Your form, strength and history." />
+    <div className="flex flex-col gap-7">
+      <PageHeader
+        title={scores.length > 1 && latest > first ? 'Your form is improving' : 'Progress'}
+        subtitle={scores.length > 1 ? `From ${first} to ${latest} over ${scores.length} workouts.` : undefined}
+      />
 
       {history.length === 0 ? (
-        <EmptyState icon={<BarChart3 className="h-10 w-10" />} title="No workouts yet">
-          Finish and save a set in Live Coach to start tracking.
+        <EmptyState icon={<ChartLine className="h-10 w-10" />} title="No workouts yet">
+          Save a set with the coach and your progress shows here.
         </EmptyState>
       ) : (
         <>
-          <Card>
-            <CardTitle icon={<BarChart3 className="h-4 w-4 text-lime" />}>Form score per workout</CardTitle>
-            <ScoreBars data={chart} />
-          </Card>
-
-          <div className="grid grid-cols-2 gap-3">
-            <Card className="p-3">
-              <p className="text-[11px] font-medium text-muted">This week</p>
-              <p className="mt-1 text-2xl font-extrabold tabular-nums">{stats?.week.reps ?? 0}</p>
-              <p className="text-[11px] text-muted">reps in {stats?.week.sets ?? 0} sets</p>
-            </Card>
-            <Card className="p-3">
-              <p className="text-[11px] font-medium text-muted">Volume, 7 days</p>
-              <p className="mt-1 text-2xl font-extrabold tabular-nums">{Math.round(stats?.week.volume ?? 0).toLocaleString()}</p>
-              <p className="text-[11px] text-muted">{unit} × reps, per dumbbell</p>
-            </Card>
-          </div>
-
-          {stats && stats.records.length > 0 && (
-            <Card>
-              <CardTitle icon={<Trophy className="h-4 w-4 text-lime" />}>Personal records</CardTitle>
-              <ul className="divide-y divide-line/70">
-                {stats.records.map((r) => (
-                  <li key={r.exerciseId} className="flex items-center justify-between py-2.5">
-                    <span className="text-sm font-medium">{r.name}</span>
-                    <span className="text-right">
-                      <span className="font-bold tabular-nums">
-                        {r.bestWeight} {unit}
-                      </span>
-                      {r.bestScore != null && <span className="ml-2 text-xs text-muted">best form {Math.round(r.bestScore)}</span>}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          )}
+          {scores.length > 1 && <ScoreLine scores={scores} />}
 
           {stats && stats.topMistakes.length > 0 && (
-            <Card>
-              <CardTitle icon={<TriangleAlert className="h-4 w-4 text-orange" />}>Mistakes to work on</CardTitle>
-              <ul className="space-y-3">
-                {stats.topMistakes.map((m) => (
-                  <li key={m.code}>
-                    <div className="mb-1 flex justify-between text-sm">
-                      <span className="font-medium">{m.label}</span>
-                      <span className="tabular-nums text-muted">{m.count}×</span>
-                    </div>
-                    <div className="h-2 overflow-hidden rounded-full bg-surface-2">
-                      <div className="h-full rounded-full bg-orange" style={{ width: `${(m.count / stats.topMistakes[0].count) * 100}%` }} />
-                    </div>
-                  </li>
+            <section>
+              <h2 className="font-semibold">Most common mistake</h2>
+              <p className="mt-1 text-xl font-bold">{stats.topMistakes[0].label}</p>
+              <ul className="mt-1 text-muted">
+                {stats.topMistakes.map((m, i) => (
+                  <li key={m.code}>{i === 0 ? `Found in ${m.count} reps` : `${m.label}: ${m.count} reps`}</li>
                 ))}
               </ul>
-            </Card>
+            </section>
           )}
 
-          <div>
-            <p className="mb-2 mt-2 text-xs font-semibold uppercase tracking-wider text-muted">History</p>
-            <div className="space-y-2">
-              {history.map((s) => (
-                <SessionRow
-                  key={s.sessionId}
-                  session={s}
-                  unit={unit}
-                  open={open === s.sessionId}
-                  onToggle={() => setOpen(open === s.sessionId ? null : s.sessionId)}
-                  onDelete={() => setToDelete(s)}
-                />
-              ))}
-            </div>
-          </div>
+          <section>
+            <h2 className="font-semibold">Past workouts</h2>
+            {shown.map((s) => (
+              <SessionRow
+                key={s.sessionId}
+                session={s}
+                unit={unit}
+                open={open === s.sessionId}
+                onToggle={() => setOpen(open === s.sessionId ? null : s.sessionId)}
+                onDelete={() => setToDelete(s)}
+              />
+            ))}
+            {history.length > 3 && (
+              <Button variant="link" className="w-full" onClick={() => setShowAll(!showAll)}>
+                {showAll ? 'Show fewer' : `Show all ${history.length}`}
+              </Button>
+            )}
+          </section>
+
+          <section>
+            <h2 className="font-semibold">Last 7 days</h2>
+            <dl>
+              {stats?.avgScore7d != null && <Fact name="Average form" value={Math.round(stats.avgScore7d)} />}
+              <Fact name="Sets and reps" value={`${stats?.week.sets ?? 0} sets, ${stats?.week.reps ?? 0} reps`} />
+              <Fact name="Weight lifted per arm" value={`${Math.round(stats?.week.volume ?? 0).toLocaleString()} ${unit}`} />
+              <Fact name="Day streak" value={days} />
+            </dl>
+          </section>
+
+          {stats && stats.records.length > 0 && (
+            <section>
+              <h2 className="font-semibold">Heaviest dumbbells</h2>
+              <dl>
+                {stats.records.map((r) => (
+                  <Fact key={r.exerciseId} name={shortName(r.name)} value={`${r.bestWeight} ${unit}${r.bestScore == null ? '' : `, best form ${Math.round(r.bestScore)}`}`} />
+                ))}
+              </dl>
+            </section>
+          )}
         </>
       )}
 
       <ConfirmDialog
         open={toDelete != null}
         title="Delete this workout?"
-        body={toDelete && `${formatDate(toDelete.startedAt)}: ${toDelete.sets} sets and all their reps will be removed. This cannot be undone.`}
+        body={toDelete && `${formatDate(toDelete.startedAt)}: ${toDelete.sets} set${toDelete.sets === 1 ? '' : 's'} and every rep will be removed. This cannot be undone.`}
         confirmLabel="Delete"
         loading={del.isPending}
         onCancel={() => setToDelete(null)}
@@ -120,25 +111,34 @@ export default function ProgressPage() {
   );
 }
 
-function ScoreBars({ data }: { data: SessionSummary[] }) {
-  if (data.length === 0) return <p className="text-sm text-muted">No scored sets yet.</p>;
+function Fact({ name, value }: { name: string; value: React.ReactNode }) {
   return (
-    <div className="flex h-36 items-end gap-1.5">
-      {data.map((s) => {
-        const v = Math.round(s.avgScore ?? 0);
-        return (
-          <div key={s.sessionId} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-            <span className="text-[10px] font-semibold tabular-nums text-muted">{v}</span>
-            <div
-              className={cn('w-full max-w-8 rounded-t-lg', v >= 75 ? 'bg-lime' : v >= 50 ? 'bg-orange' : 'bg-danger')}
-              style={{ height: `${Math.max(4, v)}%` }}
-              title={`${formatDate(s.startedAt)}: ${v}`}
-            />
-            <span className="text-[9px] text-muted">{new Date(s.startedAt).getDate()}</span>
-          </div>
-        );
-      })}
+    <div className="flex min-h-12 items-center justify-between gap-4 border-b border-line">
+      <dt className="text-muted">{name}</dt>
+      <dd className="text-right font-semibold tabular-nums">{value}</dd>
     </div>
+  );
+}
+
+/** Form score per workout, oldest to newest, on a fixed 0-100 scale. */
+function ScoreLine({ scores }: { scores: number[] }) {
+  const x = (i: number) => 14 + (i * 290) / (scores.length - 1);
+  const y = (v: number) => 140 - v * 1.1;
+  const last = scores.length - 1;
+  return (
+    <svg role="img" aria-label={`Form score per workout: ${scores.join(', ')}`} viewBox="0 0 318 150" className="block w-full" fill="none">
+      <path d="M0 141H318" stroke="var(--color-line)" />
+      <path d={`M${scores.map((v, i) => `${x(i)} ${y(v)}`).join('L')}`} stroke="var(--color-lime)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      {scores.map((v, i) => (
+        <circle key={i} cx={x(i)} cy={y(v)} r={i === last ? 7 : 4} fill="var(--color-lime)" />
+      ))}
+      <text x="4" y={y(scores[0]) - 14} fontSize="15" fontWeight="600" fill="var(--color-muted)">
+        {scores[0]}
+      </text>
+      <text x="314" y={y(scores[last]) - 14} textAnchor="end" fontSize="20" fontWeight="700" fill="var(--color-ink)">
+        {scores[last]}
+      </text>
+    </svg>
   );
 }
 
@@ -159,48 +159,47 @@ function SessionRow({
   const { data: catalog } = useCatalog();
   const label = (code: string) => catalog?.mistakeTypes.find((m) => m.code === code)?.label ?? code;
   return (
-    <Card className="p-0">
-      <button className="flex w-full items-center gap-3 p-4 text-left" onClick={onToggle} aria-expanded={open}>
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-surface-2 text-muted">
-          {s.source === 'VIDEO' ? <Film className="h-5 w-5" /> : <ScanLine className="h-5 w-5" />}
+    <div className="border-b border-line">
+      <button className="flex min-h-16 w-full items-center gap-3 py-3 text-left" onClick={onToggle} aria-expanded={open}>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[17px] font-semibold">{shortName(s.exercises ?? 'Workout')}</span>
+          <span className="block text-sm text-muted">
+            {formatDate(s.startedAt)}, {s.sets} set{s.sets === 1 ? '' : 's'}
+            {s.source === 'VIDEO' && ', from video'}
+          </span>
         </span>
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold">{s.exercises ?? 'Workout'}</p>
-          <p className="text-xs text-muted">
-            {formatDate(s.startedAt)}, {formatTime(s.startedAt)} · {s.sets} sets · {s.reps} reps
-            {s.maxWeight != null && ` · ${s.maxWeight} ${unit}`}
-          </p>
-        </div>
-        <span className="text-xl font-extrabold tabular-nums text-lime">{s.avgScore == null ? '--' : Math.round(s.avgScore)}</span>
-        <ChevronDown className={cn('h-4 w-4 text-muted transition', open && 'rotate-180')} />
+        {s.avgScore != null && (
+          <span className={cn('shrink-0 font-bold', scoreText(s.avgScore))}>
+            {Math.round(s.avgScore)} {scoreLabel(s.avgScore)}
+          </span>
+        )}
+        <ChevronDown className={cn('h-5 w-5 shrink-0 text-muted transition', open && 'rotate-180')} />
       </button>
       {open && (
-        <div className="space-y-3 border-t border-line/70 p-4">
+        <div className="space-y-4 pb-4">
+          <p className="text-sm text-muted">
+            Started {formatTime(s.startedAt)}, {s.reps} reps in total
+          </p>
           {isLoading && <Spinner className="mx-auto" />}
-          {detail?.sets.map((set) => (
-            <div key={set.setId} className="rounded-2xl bg-surface-2 p-3">
-              <div className="flex justify-between text-sm">
-                <span className="font-semibold">
-                  Set {set.setNo}: {set.repsCount} × {set.weight} {unit}
-                </span>
-                <span className="font-bold tabular-nums">{set.setScore == null ? '--' : Math.round(set.setScore)}</span>
+          {detail?.sets.map((set) => {
+            const mistakes = [...new Set(set.reps.flatMap((r) => r.mistakes))];
+            return (
+              <div key={set.setId}>
+                <p className="flex justify-between gap-3 font-semibold">
+                  <span>
+                    {shortName(set.exerciseName)}, {set.repsCount} reps at {set.weight} {unit}
+                  </span>
+                  {set.setScore != null && <span className={cn('tabular-nums', scoreText(set.setScore))}>{Math.round(set.setScore)}</span>}
+                </p>
+                <p className="text-sm text-muted">{mistakes.length === 0 ? 'No mistakes' : mistakes.map(label).join(', ')}</p>
               </div>
-              <p className="text-xs text-muted">{set.exerciseName}</p>
-              <div className="mt-2 flex flex-wrap gap-1">
-                {[...new Set(set.reps.flatMap((r) => r.mistakes))].map((m) => (
-                  <Badge key={m} tone="danger">
-                    {label(m)}
-                  </Badge>
-                ))}
-                {set.reps.every((r) => r.mistakes.length === 0) && <Badge tone="lime">No mistakes</Badge>}
-              </div>
-            </div>
-          ))}
-          <Button variant="ghost" size="sm" className="text-danger hover:text-danger" onClick={onDelete}>
-            <Trash2 className="h-4 w-4" /> Delete workout
+            );
+          })}
+          <Button variant="ghost" size="sm" className="-ml-3 text-danger hover:text-danger" onClick={onDelete}>
+            Delete workout
           </Button>
         </div>
       )}
-    </Card>
+    </div>
   );
 }

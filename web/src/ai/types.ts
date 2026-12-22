@@ -20,11 +20,6 @@ export interface PoseFrame {
 /** The two fixed phone positions supported for bench press. Rules may also use "BOTH". */
 export type CameraPosition = 'A_SIDE' | 'B_FOOT_END';
 
-export const CAMERA_LABEL: Record<CameraPosition, string> = {
-  A_SIDE: 'Side of bench',
-  B_FOOT_END: 'Foot end, raised',
-};
-
 /** MediaPipe Pose landmark indices used by Formidable. */
 export const LM = {
   LEFT_SHOULDER: 11,

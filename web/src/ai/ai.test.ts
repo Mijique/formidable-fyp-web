@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { angleAt, torsoInclineDeg } from './geometry';
 import { RepCounter, type RepEvent } from './repCounter';
+import model from './phaseModel.json';
+import { PHASE_FEATURES } from './phaseFeatures';
+import { topProbability } from './phaseModel';
 import { RuleEngine } from './rules';
 import { repScore, suggestNextWeight } from './scoring';
 import { FeedbackManager } from './feedback';
@@ -21,35 +24,40 @@ describe('geometry', () => {
 });
 
 describe('RepCounter', () => {
-  /** Feeds angles at 10 frames per second. */
-  const feed = (c: RepCounter, angles: number[]) => angles.flatMap((a, i) => c.onFrame(i * 100, a));
-  const lower = (from: number, to: number, frames: number) => Array.from({ length: frames + 1 }, (_, i) => from + ((to - from) * i) / frames);
+  /** Feeds angles at 10 frames per second. The model is sure of "top" above 130° and of "bottom" below it. */
+  const feed = (c: RepCounter, angles: number[]) => angles.flatMap((a, i) => c.onFrame(i * 100, a > 130 ? 1 : 0, a, 200 - a));
+  const move = (from: number, to: number, frames: number) => Array.from({ length: frames + 1 }, (_, i) => from + ((to - from) * i) / frames);
 
-  it('counts a full rep and measures the lowering time', () => {
+  it('counts a full rep and measures it', () => {
     const c = new RepCounter();
-    const events = feed(c, [170, 170, ...lower(170, 80, 20), ...lower(80, 170, 10), 170]);
+    const events = feed(c, [150, 150, ...move(150, 80, 20), 80, 80, 80, ...move(80, 150, 10), 150, 150]);
     expect(c.repCount).toBe(1);
     const bottom = events.find((e) => e.type === 'bottom') as Extract<RepEvent, { type: 'bottom' }>;
     expect(bottom.minElbowAngle).toBeCloseTo(80, 2);
-    // Timer starts when the angle drops below 155°, so ~1.6 s of the 2.0 s lowering is measured.
-    expect(bottom.eccentricSec).toBeCloseTo(1.6, 1);
+    expect(bottom.eccentricSec).toBeCloseTo(2, 0); // the pause at the bottom is not counted
+    expect(bottom.maxFlareAngle).toBeCloseTo(120, 2);
     const done = c.finish().find((e) => e.type === 'completed') as Extract<RepEvent, { type: 'completed' }>;
-    expect(done.metrics.maxElbowAngle).toBeGreaterThanOrEqual(170);
+    expect(done.metrics.maxElbowAngle).toBe(150);
   });
 
-  it('still counts a partial rep without lockout', () => {
+  it('does not count the first press from the chest', () => {
     const c = new RepCounter();
-    const events = feed(c, [170, ...lower(170, 85, 10), ...lower(85, 140, 6), ...lower(140, 85, 6)]);
-    const completed = events.filter((e) => e.type === 'completed') as Extract<RepEvent, { type: 'completed' }>[];
-    expect(completed).toHaveLength(1);
-    expect(completed[0].metrics.maxElbowAngle).toBeLessThan(160);
-    expect(c.repCount).toBe(1);
-  });
-
-  it('ignores movement before the arms are extended', () => {
-    const c = new RepCounter();
-    feed(c, [...lower(120, 80, 10), ...lower(80, 120, 10)]);
+    feed(c, [80, 80, ...move(80, 150, 10), 150]);
     expect(c.repCount).toBe(0);
+  });
+
+  it('ignores one wrong frame from the model', () => {
+    const c = new RepCounter();
+    feed(c, [150, 150, 150, 100, 150, 150, 150]);
+    expect(c.repCount).toBe(0);
+  });
+});
+
+describe('phase model', () => {
+  it('tells straight arms from bent arms', () => {
+    expect(PHASE_FEATURES).toEqual(model.features);
+    expect(topProbability([0.85, 0.95, 0.99, 1.0, 0.5, 0.5])).toBeGreaterThan(0.6);
+    expect(topProbability([0.5, 0.3, 0.7, 0.25, 0.4, 0.3])).toBeLessThan(0.4);
   });
 });
 
@@ -91,12 +99,12 @@ describe('scoring', () => {
     expect(repScore({ minElbowAngle: 85, maxElbowAngle: 170, eccentricSec: 2.5, maxFlareAngle: null }, 'A_SIDE')).toBeCloseTo(100);
   });
   it('scores a shallow, fast rep low', () => {
-    expect(repScore({ minElbowAngle: 125, maxElbowAngle: 170, eccentricSec: 0.5, maxFlareAngle: null }, 'A_SIDE')).toBeLessThan(30);
+    expect(repScore({ minElbowAngle: 140, maxElbowAngle: 170, eccentricSec: 0.4, maxFlareAngle: null }, 'A_SIDE')).toBeLessThan(30);
   });
-  it('counts flare only from the foot end camera', () => {
+  it('counts flare only from the side camera', () => {
     const m = { minElbowAngle: 85, maxElbowAngle: 170, eccentricSec: 2.5, maxFlareAngle: 85 };
-    expect(repScore(m, 'A_SIDE')).toBeCloseTo(100);
-    expect(repScore(m, 'B_FOOT_END')).toBeCloseTo(75);
+    expect(repScore(m, 'A_SIDE')).toBeCloseTo(75);
+    expect(repScore(m, 'B_FOOT_END')).toBeCloseTo(100);
   });
   it('suggests the next weight', () => {
     expect(suggestNextWeight(20, 10, 10, 90, 2)).toBe(22);

@@ -43,7 +43,7 @@ export const MIN_VISIBILITY = 0.5;
 export interface BenchFrameMetrics {
   armsVisible: boolean;
   elbowAngle: number;
-  /** Upper arm vs torso (elbow flare). Only from camera B. */
+  /** Upper arm vs torso (elbow flare). Rules use it from camera A only: tests showed the foot end view cannot judge it. */
   flareAngle: number | null;
   /** Torso vs horizontal (bench angle). Only from camera A. */
   torsoAngle: number | null;
@@ -82,7 +82,7 @@ export function extractBenchMetrics(frame: PoseFrame, camera: CameraPosition): B
     return {
       armsVisible: true,
       elbowAngle: s.elbowAngle,
-      flareAngle: null,
+      flareAngle: s.hipVisible ? s.flareAngle : null,
       torsoAngle: s.hipVisible ? torsoInclineDeg(s.shoulder, s.hip) : null,
     };
   }

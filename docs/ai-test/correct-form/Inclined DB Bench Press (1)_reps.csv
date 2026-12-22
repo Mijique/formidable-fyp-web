@@ -1,0 +1,5 @@
+"file","exercise","camera","weight","rep_no","min_elbow","max_elbow","eccentric_sec","max_flare","rule_score","rule_mistakes","label"
+"Inclined DB Bench Press (1).mp4","incline_db_press","A_SIDE","10","1","73.2","89.1","1.20","","52.1","FAST_ECCENTRIC|NO_LOCKOUT",""
+"Inclined DB Bench Press (1).mp4","incline_db_press","A_SIDE","10","2","76.2","152.8","0.20","","47.8","FAST_ECCENTRIC|NO_LOCKOUT",""
+"Inclined DB Bench Press (1).mp4","incline_db_press","A_SIDE","10","3","100.5","152.2","1.90","","73.9","SHALLOW_DEPTH|NO_LOCKOUT",""
+"Inclined DB Bench Press (1).mp4","incline_db_press","A_SIDE","10","4","98.3","152.7","1.00","","50.8","SHALLOW_DEPTH|FAST_ECCENTRIC|NO_LOCKOUT",""

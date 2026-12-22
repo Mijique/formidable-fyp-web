@@ -92,5 +92,8 @@ export function cameraErrorMessage(e: unknown): string {
   return 'Could not start the camera or the AI model. Reload the page and try again.';
 }
 
+/** "Flat Dumbbell Bench Press" → "Flat bench press": every press in the app uses dumbbells. */
+export const shortName = (name: string) => name.replace(/ Dumbbell Bench Press/g, ' bench press');
+
 export const unitLabel = (p: Profile | undefined) => (p?.unit === 'LB' ? 'lb' : 'kg');
 export const weightStep = (p: Profile | undefined) => (p?.unit === 'LB' ? 5 : 2);

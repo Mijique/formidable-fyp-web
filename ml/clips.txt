@@ -1,0 +1,25 @@
+D4c|Declined DB Bench Press/Correct Form/Declined DB Bench Press (4).mp4|0|99|
+D5c|Declined DB Bench Press/Correct Form/Declined DB Bench Press (5).mp4|1.8|8.2|
+F1c|Flat DB Bench Press/Correct Form/Flat DB Bench Press 1.mp4|8.5|99|
+F2c|Flat DB Bench Press/Correct Form/Flat DB Bench Press 2.mp4|12.5|10|
+F5c|Flat DB Bench Press/Correct Form/Flat DB Bench Press 5.mp4|2|11.2|
+F6ac|Flat DB Bench Press/Correct Form/Flat DB Bench Press 6.mp4|0|5.6|
+F6bc|Flat DB Bench Press/Correct Form/Flat DB Bench Press 6.mp4|8.2|99|
+I3c|Inclined DB Bench Press/Correct Form/Inclined DB Bench Press (3).mp4|8.5|99|
+I4c|Inclined DB Bench Press/Correct Form/Inclined DB Bench Press (4).mp4|17.5|17|
+I6c|Inclined DB Bench Press/Correct Form/Inclined DB Bench Press (6).mp4|0|99|crop=iw:ih*0.31:0:ih*0.34
+I7c|Inclined DB Bench Press/Correct Form/Inclined DB Bench Press (7).mp4|2|24.5|
+I8c|Inclined DB Bench Press/Correct Form/Inclined DB Bench Press (8).mp4|3|99|crop=iw:ih*0.5:0:ih*0.25
+D1mx|Declined DB Bench Press/common mistakes/Declined DB Bench Press mistake (1).mp4|0|99|crop=iw:ih/2:0:0
+D1mc|Declined DB Bench Press/common mistakes/Declined DB Bench Press mistake (1).mp4|0|99|crop=iw:ih/2:0:ih/2
+D3mx|Declined DB Bench Press/common mistakes/Declined DB Bench Press mistake (3).mp4|0|99|crop=iw/2:ih/2:0:ih/2
+D3mc|Declined DB Bench Press/common mistakes/Declined DB Bench Press mistake (3).mp4|0|99|crop=iw/2:ih/2:iw/2:ih/2
+F1mx|Flat DB Bench Press/Common Mistakes/Flat Dumbbell Bench Press mistake (1).mp4|0|99|crop=iw:ih/2:0:0
+F1mc|Flat DB Bench Press/Common Mistakes/Flat Dumbbell Bench Press mistake (1).mp4|0|99|crop=iw:ih/2:0:ih/2
+F3mx|Flat DB Bench Press/Common Mistakes/Flat Dumbbell Bench Press mistake (3).mp4|0|99|crop=iw/2:ih/2:0:ih/2
+F3mc|Flat DB Bench Press/Common Mistakes/Flat Dumbbell Bench Press mistake (3).mp4|0|99|crop=iw/2:ih/2:iw/2:ih/2
+F4m|Flat DB Bench Press/Common Mistakes/Flat Dumbbell Bench Press mistake (4).mp4|0|99|
+I3mx|Inclined DB Bench Press/Common Mistakes/Inclined DB Bench Press mistake (2).mp4|0|5.6|
+I4m|Inclined DB Bench Press/Common Mistakes/Inclined DB Bench Press mistake (4).mp4|10|99|
+I6mx|Inclined DB Bench Press/Common Mistakes/Inclined DB Bench Press mistake (6).mp4|0|99|crop=iw:ih/2:0:0
+I6mc|Inclined DB Bench Press/Common Mistakes/Inclined DB Bench Press mistake (6).mp4|0|99|crop=iw:ih/2:0:ih/2

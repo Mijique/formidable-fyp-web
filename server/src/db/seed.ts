@@ -45,13 +45,31 @@ export function loadKnowledgeBase(): KnowledgeBase {
   return JSON.parse(readFileSync(url, 'utf8')) as KnowledgeBase;
 }
 
-/** Creates the tables and loads the knowledge base the first time the database is used. */
+/** Rules always follow knowledge_base.json, so a recalibrated limit also reaches a database that is already in use. */
+async function saveRules(db: Pick<Db, 'query'>, rules: KnowledgeBase['rules']): Promise<void> {
+  for (const r of rules) {
+    await db.query(
+      `INSERT INTO exercise_rules (rule_id, exercise_id, camera_position, mistake_code, metric, operator, threshold,
+                                   beginner_tolerance, priority, message, source)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+       ON CONFLICT (rule_id) DO UPDATE SET camera_position = excluded.camera_position, operator = excluded.operator,
+         threshold = excluded.threshold, beginner_tolerance = excluded.beginner_tolerance, priority = excluded.priority,
+         message = excluded.message, source = excluded.source`,
+      [r.ruleId, r.exerciseId, r.cameraPosition, r.mistakeCode, r.metric, r.operator, r.threshold, r.beginnerTolerance, r.priority, r.message, r.source],
+    );
+  }
+}
+
+/** Creates the tables, loads the knowledge base the first time, and keeps the rules up to date after that. */
 export async function migrateAndSeed(db: Db): Promise<void> {
   await db.exec(SCHEMA_SQL);
   const [{ n }] = await db.query<{ n: number }>('SELECT count(*)::int AS n FROM exercises');
-  if (n > 0) return;
-
   const kb = loadKnowledgeBase();
+  if (n > 0) {
+    await db.tx((q) => saveRules(q, kb.rules));
+    return;
+  }
+
   await db.tx(async (q) => {
     for (const [code, label, tip] of MISTAKE_TYPES) {
       await q.query('INSERT INTO mistake_types (mistake_code, label, tip) VALUES ($1, $2, $3)', [code, label, tip]);
@@ -69,14 +87,7 @@ export async function migrateAndSeed(db: Db): Promise<void> {
         await q.query('INSERT INTO exercise_common_mistakes (exercise_id, position, description) VALUES ($1, $2, $3)', [e.exerciseId, i + 1, m]);
       }
     }
-    for (const r of kb.rules) {
-      await q.query(
-        `INSERT INTO exercise_rules (rule_id, exercise_id, camera_position, mistake_code, metric, operator, threshold,
-                                     beginner_tolerance, priority, message, source)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
-        [r.ruleId, r.exerciseId, r.cameraPosition, r.mistakeCode, r.metric, r.operator, r.threshold, r.beginnerTolerance, r.priority, r.message, r.source],
-      );
-    }
+    await saveRules(q, kb.rules);
     for (const s of kb.schedule) {
       await q.query('INSERT INTO schedule_days (day_of_week, split_day) VALUES ($1, $2)', [s.dayOfWeek, s.splitDay]);
     }

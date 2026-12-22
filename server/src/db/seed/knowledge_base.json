@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Thresholds are starting estimates. Calibrate with recorded data before evaluation.",
+  "note": "Depth, lowering time and lockout limits are calibrated on tutorial clips (ml/README.md). Elbow flare and bench angle limits come from the cited sources.",
   "exercises": [
     {
       "exerciseId": "flat_db_press",
@@ -96,7 +96,7 @@
     {
       "ruleId": "flat_db_press_flare",
       "exerciseId": "flat_db_press",
-      "cameraPosition": "B_FOOT_END",
+      "cameraPosition": "A_SIDE",
       "mistakeCode": "ELBOW_FLARE",
       "joints": [
         [
@@ -137,11 +137,11 @@
       ],
       "metric": "min_elbow_angle",
       "operator": ">",
-      "threshold": 90,
+      "threshold": 110,
       "beginnerTolerance": 10,
       "priority": 2,
       "message": "Lower the dumbbells to chest level",
-      "source": "Human Kinetics (dumbbell bench press); Myprotein technique guide"
+      "source": "Human Kinetics (dumbbell bench press); Myprotein technique guide; limit calibrated for MediaPipe on 36 correct-form reps (ml/README.md)"
     },
     {
       "ruleId": "flat_db_press_tempo",
@@ -162,11 +162,11 @@
       ],
       "metric": "eccentric_sec",
       "operator": "<",
-      "threshold": 1.5,
+      "threshold": 0.8,
       "beginnerTolerance": 0.3,
       "priority": 3,
       "message": "Slow down on the way down",
-      "source": "Myprotein technique guide (controlled eccentric, 1-2 s concentric)"
+      "source": "Myprotein technique guide (controlled eccentric, 1-2 s concentric); limit calibrated for MediaPipe on 36 correct-form reps (ml/README.md)"
     },
     {
       "ruleId": "flat_db_press_lockout",
@@ -187,11 +187,11 @@
       ],
       "metric": "max_elbow_angle",
       "operator": "<",
-      "threshold": 160,
+      "threshold": 138,
       "beginnerTolerance": 5,
       "priority": 4,
       "message": "Fully extend your arms at the top",
-      "source": "Human Kinetics (dumbbell bench press); Cleveland Clinic bench press form"
+      "source": "Human Kinetics (dumbbell bench press); Cleveland Clinic bench press form; limit calibrated for MediaPipe on 36 correct-form reps (ml/README.md)"
     },
     {
       "ruleId": "flat_db_press_bench",
@@ -219,7 +219,7 @@
     {
       "ruleId": "incline_db_press_flare",
       "exerciseId": "incline_db_press",
-      "cameraPosition": "B_FOOT_END",
+      "cameraPosition": "A_SIDE",
       "mistakeCode": "ELBOW_FLARE",
       "joints": [
         [
@@ -260,11 +260,11 @@
       ],
       "metric": "min_elbow_angle",
       "operator": ">",
-      "threshold": 90,
+      "threshold": 110,
       "beginnerTolerance": 10,
       "priority": 2,
       "message": "Lower the dumbbells to chest level",
-      "source": "Human Kinetics (dumbbell bench press); Myprotein technique guide"
+      "source": "Human Kinetics (dumbbell bench press); Myprotein technique guide; limit calibrated for MediaPipe on 36 correct-form reps (ml/README.md)"
     },
     {
       "ruleId": "incline_db_press_tempo",
@@ -285,11 +285,11 @@
       ],
       "metric": "eccentric_sec",
       "operator": "<",
-      "threshold": 1.5,
+      "threshold": 0.8,
       "beginnerTolerance": 0.3,
       "priority": 3,
       "message": "Slow down on the way down",
-      "source": "Myprotein technique guide (controlled eccentric, 1-2 s concentric)"
+      "source": "Myprotein technique guide (controlled eccentric, 1-2 s concentric); limit calibrated for MediaPipe on 36 correct-form reps (ml/README.md)"
     },
     {
       "ruleId": "incline_db_press_lockout",
@@ -310,11 +310,11 @@
       ],
       "metric": "max_elbow_angle",
       "operator": "<",
-      "threshold": 160,
+      "threshold": 138,
       "beginnerTolerance": 5,
       "priority": 4,
       "message": "Fully extend your arms at the top",
-      "source": "Human Kinetics (dumbbell bench press); Cleveland Clinic bench press form"
+      "source": "Human Kinetics (dumbbell bench press); Cleveland Clinic bench press form; limit calibrated for MediaPipe on 36 correct-form reps (ml/README.md)"
     },
     {
       "ruleId": "incline_db_press_bench",
@@ -342,7 +342,7 @@
     {
       "ruleId": "decline_db_press_flare",
       "exerciseId": "decline_db_press",
-      "cameraPosition": "B_FOOT_END",
+      "cameraPosition": "A_SIDE",
       "mistakeCode": "ELBOW_FLARE",
       "joints": [
         [
@@ -383,11 +383,11 @@
       ],
       "metric": "min_elbow_angle",
       "operator": ">",
-      "threshold": 90,
+      "threshold": 110,
       "beginnerTolerance": 10,
       "priority": 2,
       "message": "Lower the dumbbells to chest level",
-      "source": "Human Kinetics (dumbbell bench press); Myprotein technique guide"
+      "source": "Human Kinetics (dumbbell bench press); Myprotein technique guide; limit calibrated for MediaPipe on 36 correct-form reps (ml/README.md)"
     },
     {
       "ruleId": "decline_db_press_tempo",
@@ -408,11 +408,11 @@
       ],
       "metric": "eccentric_sec",
       "operator": "<",
-      "threshold": 1.5,
+      "threshold": 0.8,
       "beginnerTolerance": 0.3,
       "priority": 3,
       "message": "Slow down on the way down",
-      "source": "Myprotein technique guide (controlled eccentric, 1-2 s concentric)"
+      "source": "Myprotein technique guide (controlled eccentric, 1-2 s concentric); limit calibrated for MediaPipe on 36 correct-form reps (ml/README.md)"
     },
     {
       "ruleId": "decline_db_press_lockout",
@@ -433,11 +433,11 @@
       ],
       "metric": "max_elbow_angle",
       "operator": "<",
-      "threshold": 160,
+      "threshold": 138,
       "beginnerTolerance": 5,
       "priority": 4,
       "message": "Fully extend your arms at the top",
-      "source": "Human Kinetics (dumbbell bench press); Cleveland Clinic bench press form"
+      "source": "Human Kinetics (dumbbell bench press); Cleveland Clinic bench press form; limit calibrated for MediaPipe on 36 correct-form reps (ml/README.md)"
     },
     {
       "ruleId": "decline_db_press_bench",

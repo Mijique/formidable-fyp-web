@@ -6,16 +6,16 @@ export function component(value: number, good: number, bad: number): number {
 }
 
 /**
- * Form Score (0-100) for one rep. Thresholds are starting estimates (planning doc 4.3)
- * and must be calibrated with recorded data.
+ * Form Score (0-100) for one rep. Elbow and time limits are calibrated on correct-form tutorial clips,
+ * because MediaPipe reads straight arms as about 146°, not 180° (ml/README.md).
  */
 export function repScore(m: RepMetrics, camera: CameraPosition): number {
-  const depth = component(m.minElbowAngle, 90, 125);
-  const lockout = component(m.maxElbowAngle, 165, 140);
-  const tempo = component(m.eccentricSec, 2.0, 0.6);
+  const depth = component(m.minElbowAngle, 100, 140);
+  const lockout = component(m.maxElbowAngle, 150, 120);
+  const tempo = component(m.eccentricSec, 1.5, 0.4);
   const flare = m.maxFlareAngle != null ? component(m.maxFlareAngle, 60, 85) : null;
   const score =
-    camera === 'B_FOOT_END' && flare != null
+    camera === 'A_SIDE' && flare != null
       ? 0.3 * depth + 0.2 * lockout + 0.25 * tempo + 0.25 * flare
       : 0.35 * depth + 0.25 * lockout + 0.4 * tempo;
   return score * 100;

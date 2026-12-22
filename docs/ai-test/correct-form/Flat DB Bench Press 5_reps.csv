@@ -1,0 +1,3 @@
+"file","exercise","camera","weight","rep_no","min_elbow","max_elbow","eccentric_sec","max_flare","rule_score","rule_mistakes","label"
+"Flat DB Bench Press 5.mp4","flat_db_press","A_SIDE","10","1","131.7","162.5","1.00","","34.0","SHALLOW_DEPTH|FAST_ECCENTRIC",""
+"Flat DB Bench Press 5.mp4","flat_db_press","A_SIDE","10","2","149.1","165.6","0.10","","25.0","SHALLOW_DEPTH|FAST_ECCENTRIC",""

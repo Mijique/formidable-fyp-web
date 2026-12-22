@@ -1,16 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Camera, Film, Info, Minus, Plus } from 'lucide-react';
+import { Minus, Plus } from 'lucide-react';
 import { unlockSpeech } from '@/ai/speech';
-import { CAMERA_LABEL, type CameraPosition } from '@/ai/types';
+import type { CameraPosition } from '@/ai/types';
 import { useCatalog, useProfile, useStats, type Profile } from '@/lib/api';
-import { Badge, Button, Card, Input, Label, PageHeader, Segmented, Spinner } from '@/components/ui';
+import { Button, Card, cn, PageHeader, Segmented, Spinner } from '@/components/ui';
+import { PhonePlacement } from '@/components/Lifter';
 import { LiveCoach } from '@/coach/LiveCoach';
 import { VideoCoach } from '@/coach/VideoCoach';
 import { SetSummary } from '@/coach/SetSummary';
 import { unitLabel, weightStep, type SetOutcome } from '@/coach/shared';
 
 type Stage = { kind: 'setup' } | { kind: 'live' } | { kind: 'video'; file: File } | { kind: 'summary'; outcome: SetOutcome };
+
+const CAMERAS: { value: CameraPosition; label: string; hint: string }[] = [
+  { value: 'A_SIDE', label: 'Beside the bench', hint: 'About 2 m away, at bench height. Also checks your elbows and bench angle.' },
+  { value: 'B_FOOT_END', label: 'At the foot end', hint: 'Raised above your knees, facing your chest. Checks both arms.' },
+];
 
 export default function CoachPage() {
   const catalog = useCatalog();
@@ -119,82 +125,87 @@ function Coach({ profile }: { profile: Profile }) {
   const changeWeight = (delta: number) => setWeight(Math.max(0, Math.round((shownWeight + delta) * 10) / 10));
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-1 flex-col gap-6">
       <PageHeader
-        title="Live Coach"
-        subtitle="Set up, place your phone, and lift."
-        right={setsDone > 0 ? <Badge tone="lime">{setsDone} set{setsDone > 1 ? 's' : ''} saved</Badge> : undefined}
+        title="Set up"
+        back={{ to: '/', label: 'Back to Today' }}
+        right={setsDone > 0 ? <span className="font-semibold text-lime">{setsDone} set{setsDone > 1 ? 's' : ''} saved</span> : undefined}
       />
 
-      <Card>
-        <Label>Exercise</Label>
+      <section>
+        <h2 className="mb-2.5 font-semibold">Bench</h2>
         <Segmented
           value={exerciseId}
           onChange={setExerciseId}
           options={exercises.map((e) => ({ value: e.exerciseId, label: e.name.split(' ')[0] }))}
         />
-        <p className="mt-3 text-sm text-muted">
-          {exercise.name}
-          {exercise.benchAngleMin != null && exercise.benchAngleMax != null && (
-            <> · bench {exercise.benchAngleMin}° to {exercise.benchAngleMax}°</>
-          )}
-        </p>
-      </Card>
+      </section>
 
-      <Card>
-        <Label hint={camera === 'A_SIDE' ? '+ bench angle check' : '+ elbow flare check'}>Phone position</Label>
-        <Segmented
-          value={camera}
-          onChange={setCamera}
-          options={(['A_SIDE', 'B_FOOT_END'] as CameraPosition[]).map((c) => ({ value: c, label: CAMERA_LABEL[c] }))}
-        />
-        <div className="mt-3 flex gap-2 rounded-2xl bg-surface-2 p-3 text-sm text-muted">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-lime" />
-          <span>
-            {camera === 'A_SIDE'
-              ? 'Prop the phone in landscape or portrait at the side of the bench, about 2 m away and at bench height.'
-              : 'Prop the phone at the foot end, raised above your knees and pointing at your chest.'}
-          </span>
+      <section>
+        <h2 className="mb-2.5 font-semibold">Where is your phone?</h2>
+        <div className="grid grid-cols-2 gap-3">
+          {CAMERAS.map((c) => (
+            <button
+              key={c.value}
+              type="button"
+              aria-pressed={camera === c.value}
+              onClick={() => setCamera(c.value)}
+              className={cn('rounded-[14px] border-2 bg-surface px-2 py-3 text-[15px] font-semibold', camera === c.value ? 'border-lime' : 'border-line')}
+            >
+              <PhonePlacement side={c.value === 'A_SIDE'} />
+              <span className="mt-1.5 block">{c.label}</span>
+            </button>
+          ))}
         </div>
-      </Card>
+        <p className="mt-2.5 text-[15px] text-muted">{CAMERAS.find((c) => c.value === camera)!.hint}</p>
+      </section>
 
-      <Card>
-        <Label hint={lastWeight != null && weight == null ? 'From your last set' : undefined}>Weight per dumbbell</Label>
-        <div className="flex items-center gap-2">
-          <Button variant="secondary" size="icon" className="h-12 w-12" onClick={() => changeWeight(-weightStep(profile))} aria-label="Less weight">
-            <Minus className="h-5 w-5" />
+      <section>
+        <h2 className="mb-2.5 font-semibold">Weight of each dumbbell</h2>
+        <div className="flex items-center justify-between gap-3">
+          <Button variant="secondary" size="icon" className="h-14 w-14" onClick={() => changeWeight(-weightStep(profile))} aria-label="Less weight">
+            <Minus className="h-6 w-6" />
           </Button>
-          <div className="relative flex-1">
-            <Input
+          <label className="flex items-baseline justify-center gap-2 text-4xl font-bold tracking-tight">
+            <input
               type="number"
               inputMode="decimal"
               min={0}
               step="0.5"
-              className="text-center text-xl font-bold"
+              aria-label={`Weight of each dumbbell in ${unit}`}
+              className="rounded-lg bg-transparent text-right"
+              style={{ width: `${String(shownWeight).length + 0.5}ch` }}
               value={shownWeight}
               onChange={(e) => setWeight(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value)))}
             />
-            <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-muted">{unit}</span>
-          </div>
-          <Button variant="secondary" size="icon" className="h-12 w-12" onClick={() => changeWeight(weightStep(profile))} aria-label="More weight">
-            <Plus className="h-5 w-5" />
+            {unit}
+          </label>
+          <Button variant="secondary" size="icon" className="h-14 w-14" onClick={() => changeWeight(weightStep(profile))} aria-label="More weight">
+            <Plus className="h-6 w-6" />
           </Button>
         </div>
-      </Card>
+      </section>
 
-      <Button
-        size="lg"
-        className="h-16 w-full text-lg"
-        onClick={() => {
-          if (profile.voiceOn) unlockSpeech('Get ready'); // iOS: speech must start from a tap
-          setStage({ kind: 'live' });
-        }}
-      >
-        <Camera className="h-6 w-6" /> Start Live Coach
-      </Button>
-      <Button variant="outline" size="lg" className="w-full" onClick={() => fileRef.current?.click()}>
-        <Film className="h-5 w-5" /> Analyse a recorded video
-      </Button>
+      <div className="mt-auto flex flex-col gap-1">
+        <Button
+          size="lg"
+          className="w-full"
+          onClick={() => {
+            if (profile.voiceOn) unlockSpeech('Get ready'); // iOS: speech must start from a tap
+            setStage({ kind: 'live' });
+          }}
+        >
+          Start set
+        </Button>
+        <Button variant="link" className="w-full" onClick={() => fileRef.current?.click()}>
+          Use a recorded video
+        </Button>
+        {sessionId != null && (
+          <Button variant="ghost" className="w-full" onClick={endWorkout}>
+            Finish workout
+          </Button>
+        )}
+      </div>
       <input
         ref={fileRef}
         type="file"
@@ -206,11 +217,6 @@ function Coach({ profile }: { profile: Profile }) {
           if (file) setStage({ kind: 'video', file });
         }}
       />
-      {sessionId != null && (
-        <Button variant="ghost" className="w-full" onClick={endWorkout}>
-          Finish this workout
-        </Button>
-      )}
     </div>
   );
 }
