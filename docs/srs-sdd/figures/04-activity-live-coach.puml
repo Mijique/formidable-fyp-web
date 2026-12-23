@@ -7,7 +7,7 @@ skinparam ArrowColor #333333
 |User|
 start
 :Tap "Start coaching";
-:Choose bench,\nphone position, weight;
+:Choose exercise,\nphone position, weight;
 :Tap "Start set";
 |System|
 :Request camera permission;
@@ -19,7 +19,7 @@ if (Permission granted?) then (yes)
     if (Arms visible?) then (yes)
       :Calculate joint angles;
       :Random Forest predicts\ntop or bottom;
-      if (Rep reached the top?) then (yes)
+      if (Arms back at the start?) then (yes)
         :Count rep and check rules;
         :Score rep, show text, speak cue,\ncolour skeleton;
       else (no)

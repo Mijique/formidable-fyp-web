@@ -9,16 +9,16 @@ start
 :MediaPipe PoseLandmarker\n(33 landmarks, 2D and 3D);
 if (Arm landmarks visible?) then (yes)
   :Calculate elbow, flare and torso angles\nand smooth them;
-  :Random Forest (trained model)\nprobability that the arms are at the top; <<#FFE3D3>>
-  :RepCounter\ntop above 0.6, bottom below 0.4;
-  if (Arms back at the top?) then (yes)
+  :Random Forest of the chosen exercise\nprobability that the arms are at the top; <<#FFE3D3>>
+  :RepCounter or RaiseCounter\ntop above 0.6, bottom below 0.4;
+  if (Arms back at the start?) then (yes)
     :RuleEngine\nrules from the database, beginner tolerance;
     :FeedbackManager\n3 s cooldown, 1.5 s gap;
     :Voice cue, text, red or green skeleton;
   else (no)
   endif
   if (Rep finished?) then (yes)
-    :Check lockout;
+    :Check lockout (press and extension);
     :FormScorer (0 to 100);
   else (no)
   endif

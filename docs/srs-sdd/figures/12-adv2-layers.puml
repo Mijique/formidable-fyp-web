@@ -13,11 +13,11 @@ package "Presentation Layer (React, Tailwind CSS)" {
   [Profile] as A6
 }
 package "Business Layer" {
-  [AI engine in the browser\npose, phase model, rep counter,\nrules, score, feedback] as E
+  [AI engine in the browser\npose, phase models, rep counter,\nrules, score, feedback] as E
   [REST API on the server\nvalidation, ownership, statistics] as R
 }
 package "Data Layer" {
-  [Pose model file and\ntrained phase model] as M
+  [Pose model file and\ntrained phase models] as M
   database "PostgreSQL\n(11 tables)" as P
   [Firebase Authentication] as FA
 }

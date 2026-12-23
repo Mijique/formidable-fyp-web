@@ -7,7 +7,7 @@ skinparam ArrowColor #333333
 |User|
 start
 :Tap "Start coaching";
-:Choose bench, phone position and weight;
+:Choose exercise, phone position and weight;
 :Tap "Use a recorded video";
 :Select video from gallery;
 |System|

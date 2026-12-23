@@ -1,5 +1,5 @@
 @startuml
-' SDD Figure 6: Training and Evaluation of the Phase Model
+' SDD Figure 6: Training and Evaluation of the Bench Press Phase Model
 skinparam shadowing false
 skinparam defaultFontName Arial
 skinparam defaultFontSize 13

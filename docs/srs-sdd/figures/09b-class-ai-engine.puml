@@ -19,6 +19,16 @@ class PhaseModel {
   phaseFeatures()
   topProbability()
 }
+class Movement {
+  model
+  newCounter()
+  score()
+}
+class RaiseCounter {
+  repCount
+  onFrame()
+  finish()
+}
 class RepCounter {
   repCount
   onFrame()
@@ -31,6 +41,7 @@ class RuleEngine {
 }
 class FormScorer {
   repScore()
+  weightedScore()
   suggestNextWeight()
 }
 class FeedbackManager {
@@ -39,10 +50,12 @@ class FeedbackManager {
 class ExerciseRule
 class SetRecord
 PoseEngine ..> CoachSession : pose frame
-CoachSession --> PhaseModel
-CoachSession --> RepCounter
+CoachSession --> Movement : chosen by exercise
+Movement --> PhaseModel
+Movement --> RepCounter
+Movement --> RaiseCounter
+Movement --> FormScorer
 CoachSession --> RuleEngine
-CoachSession --> FormScorer
 CoachSession --> FeedbackManager
 CoachSession .right.> SetRecord : set result
 RuleEngine ..> ExerciseRule : reads
