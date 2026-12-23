@@ -1,10 +1,14 @@
 @startuml
 ' Figure 3.5.1.1: Login Activity Diagram
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #333333
 |User|
 start
 :Open Formidable URL;
 |System|
-:Display Login page;
+:Display Login screen;
 |User|
 if (Sign-in method?) then (Email)
   :Enter email and password;
@@ -14,14 +18,13 @@ else (Google)
   :Choose Google account;
 endif
 |System|
-:Send credentials to Firebase Auth;
+:Send credentials to Firebase Authentication;
 if (Valid?) then (yes)
   :Receive ID token;
-  :Create or update user record;
-  :Display Home dashboard;
+  :Create user record on first use;
+  :Display Today screen;
 else (no)
   :Display error message;
-  stop
 endif
 stop
 @enduml

@@ -1,27 +1,36 @@
 @startuml
 ' Figure 3.5.1.2: Start Live Coach Activity Diagram
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #333333
 |User|
 start
-:Open Coach tab;
-:Choose exercise, camera position and weight;
-:Tap "Start Live Coach";
+:Tap "Start coaching";
+:Choose bench,\nphone position, weight;
+:Tap "Start set";
 |System|
 :Request camera permission;
 if (Permission granted?) then (yes)
-  :Load pose model (GPU, fallback CPU);
-  :Show 5 s countdown;
+  :Load pose model;
+  :Show 10-second countdown;
   repeat
     :Detect 33 pose landmarks;
-    :Calculate elbow, flare and torso angles;
-    :Update rep counter;
-    if (Rep completed?) then (yes)
-      :Check rules and score rep;
-      :Show text, speak cue, colour skeleton;
+    if (Arms visible?) then (yes)
+      :Calculate joint angles;
+      :Random Forest predicts\ntop or bottom;
+      if (Rep reached the top?) then (yes)
+        :Count rep and check rules;
+        :Score rep, show text, speak cue,\ncolour skeleton;
+      else (no)
+      endif
+    else (no)
+      :Ask user to\nadjust the phone;
     endif
-  repeat while (User taps "End set"?) is (no)
+  repeat while (User taps "End set"?) is (no) not (yes)
   :Show Set Summary;
 else (no)
-  :Show "Camera access was blocked";
+  :Show camera\nblocked message;
 endif
 stop
 @enduml

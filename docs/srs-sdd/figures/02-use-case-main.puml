@@ -1,20 +1,25 @@
 @startuml
-' Figure 3.4.1: Formidable Use Case Diagram (Main)
+' Figure 3.4.1: Formidable Use Case Diagram
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #333333
 left to right direction
 actor User
 actor Admin
 rectangle Formidable {
   usecase "UC001 Login / Register" as UC1
-  usecase "View Home Dashboard" as H
-  usecase "Browse Workouts" as BW
-  usecase "View Exercise Details" as ED
+  usecase "View Today Screen" as H
+  usecase "Browse Exercises" as BW
+  usecase "View Exercise Guide" as ED
   usecase "UC002 Start Live Coach" as UC2
   usecase "UC003 Analyse Recorded Video" as UC3
+  usecase "Count, Check and Score Reps (AI)" as AI
   usecase "UC004 Save Set" as UC4
   usecase "Suggest Next Weight" as SW
   usecase "UC005 View Progress" as UC5
-  usecase "Delete Session" as DS
-  usecase "UC006 Edit Profile & Settings" as UC6
+  usecase "Delete Workout" as DS
+  usecase "UC006 Edit Profile and Settings" as UC6
   usecase "Delete All Workout Data" as DA
   usecase "Logout" as LO
   usecase "Manage Exercise Catalog\n(seed file / database)" as MC
@@ -22,16 +27,17 @@ rectangle Formidable {
 User --> UC1
 User --> H
 User --> BW
-BW <.. ED : <<extend>>
 User --> UC2
 User --> UC3
-UC2 ..> UC4 : <<include>>
-UC3 ..> UC4 : <<include>>
-UC4 ..> SW : <<include>>
+User --> UC4
 User --> UC5
-UC5 <.. DS : <<extend>>
 User --> UC6
-UC6 <.. DA : <<extend>>
 User --> LO
+ED ..> BW : <<extend>>
+UC2 ..> AI : <<include>>
+UC3 ..> AI : <<include>>
+UC4 ..> SW : <<include>>
+DS ..> UC5 : <<extend>>
+DA ..> UC6 : <<extend>>
 Admin --> MC
 @enduml

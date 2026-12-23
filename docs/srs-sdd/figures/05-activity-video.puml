@@ -1,20 +1,26 @@
 @startuml
 ' Figure 3.5.1.3: Analyse Recorded Video Activity Diagram
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #333333
 |User|
 start
-:Open Coach tab;
-:Choose exercise, camera position and weight;
-:Tap "Analyse a recorded video";
+:Tap "Start coaching";
+:Choose bench, phone position and weight;
+:Tap "Use a recorded video";
 :Select video from gallery;
 |System|
 :Read video length;
-if (Length <= 3 minutes?) then (yes)
-  :Step through frames;
-  :Run same pose and rule engine;
-  :Show progress bar;
-  :Show Set Summary with rep-by-rep table;
+if (3 minutes or shorter?) then (yes)
+  repeat
+    :Read next frame;
+    :Run the same AI engine as Live Coach;
+    :Update rep count and progress bar;
+  repeat while (More frames?) is (yes) not (no)
+  :Show Set Summary;
 else (no)
-  :Show "Use a video of one set, shorter than 3 minutes";
+  :Show error and ask for another video;
 endif
 stop
 @enduml

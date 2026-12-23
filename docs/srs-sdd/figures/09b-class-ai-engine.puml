@@ -1,0 +1,49 @@
+@startuml
+' Figure 3.5.2.2: Formidable AI Engine Class Diagram
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #333333
+hide empty members
+skinparam classAttributeIconSize 0
+class PoseEngine {
+  detect()
+}
+class CoachSession {
+  onFrame()
+  finish()
+  setScore()
+  topMistake()
+}
+class PhaseModel {
+  phaseFeatures()
+  topProbability()
+}
+class RepCounter {
+  repCount
+  onFrame()
+  finish()
+}
+class RuleEngine {
+  evaluateBottom()
+  evaluateCompletion()
+  checkBenchAngle()
+}
+class FormScorer {
+  repScore()
+  suggestNextWeight()
+}
+class FeedbackManager {
+  offer()
+}
+class ExerciseRule
+class SetRecord
+PoseEngine ..> CoachSession : pose frame
+CoachSession --> PhaseModel
+CoachSession --> RepCounter
+CoachSession --> RuleEngine
+CoachSession --> FormScorer
+CoachSession --> FeedbackManager
+CoachSession .right.> SetRecord : set result
+RuleEngine ..> ExerciseRule : reads
+@enduml

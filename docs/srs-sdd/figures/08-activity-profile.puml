@@ -1,18 +1,22 @@
 @startuml
 ' Figure 3.5.1.6: Edit Profile Activity Diagram
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #333333
 |User|
 start
-:Open Profile tab;
+:Tap profile icon on Today;
 |System|
 :Show current profile and settings;
 |User|
-:Edit name, height, body weight, level,\nvoice, rest time or unit;
+:Edit details or settings;
 :Tap "Save changes";
 |System|
 :Validate input;
 if (Valid?) then (yes)
   :Update user record;
-  :Show "Saved";
+  :Show "Changes saved";
 else (no)
   :Show validation error;
 endif

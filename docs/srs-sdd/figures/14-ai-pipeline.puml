@@ -1,16 +1,29 @@
 @startuml
-' SDD Figure 4: AI Processing Flow
+' SDD Figure 5: AI Processing Flow
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #333333
 start
-:Camera frame / video frame;
-:MediaPipe PoseLandmarker (33 landmarks);
-:Angle calculation\n(elbow, flare, torso);
-:Smoothing (moving average);
-:RepCounter\n(top 160°, descent 155°);
-if (Rep completed?) then (yes)
-  :RuleEngine (rules from database,\nbeginner tolerance);
-  :FormScorer (0-100);
-  :FeedbackManager\n(3 s cooldown, 1.5 s gap);
-  :Voice cue + text + red/green skeleton;
+:Camera frame or video frame;
+:MediaPipe PoseLandmarker\n(33 landmarks, 2D and 3D);
+if (Arm landmarks visible?) then (yes)
+  :Calculate elbow, flare and torso angles\nand smooth them;
+  :Random Forest (trained model)\nprobability that the arms are at the top; <<#FFE3D3>>
+  :RepCounter\ntop above 0.6, bottom below 0.4;
+  if (Arms back at the top?) then (yes)
+    :RuleEngine\nrules from the database, beginner tolerance;
+    :FeedbackManager\n3 s cooldown, 1.5 s gap;
+    :Voice cue, text, red or green skeleton;
+  else (no)
+  endif
+  if (Rep finished?) then (yes)
+    :Check lockout;
+    :FormScorer (0 to 100);
+  else (no)
+  endif
+else (no)
+  :Ask user to adjust the phone;
 endif
 :Next frame;
 stop

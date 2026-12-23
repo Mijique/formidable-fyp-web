@@ -1,0 +1,76 @@
+@startuml
+' Figure 3.5.2: Formidable Class Diagram
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #333333
+hide empty members
+skinparam nodesep 90
+skinparam classAttributeIconSize 0
+class User {
+  userId
+  displayName
+  level
+  unit
+  voiceOn
+  restSec
+  heightCm
+  weightKg
+}
+class WorkoutSession {
+  sessionId
+  splitDay
+  source
+  startedAt
+}
+class SetRecord {
+  setId
+  setNo
+  cameraPosition
+  weight
+  repsCount
+  setScore
+}
+class RepRecord {
+  repId
+  repNo
+  score
+  minElbowAngle
+  maxElbowAngle
+  eccentricSec
+  maxFlareAngle
+}
+class MistakeType {
+  mistakeCode
+  label
+  tip
+}
+class Exercise {
+  exerciseId
+  name
+  splitDay
+  muscles
+  benchAngleMin
+  benchAngleMax
+  liveCoach
+  phonePlacement
+}
+class ExerciseRule {
+  ruleId
+  cameraPosition
+  metric
+  operator
+  threshold
+  beginnerTolerance
+  priority
+  message
+  source
+}
+User "1" -- "0..*" WorkoutSession
+WorkoutSession "1" *-- "1..*" SetRecord
+SetRecord "1" *-- "1..*" RepRecord
+Exercise "1" -right- "0..*" SetRecord
+RepRecord "0..*" -right- "0..*" MistakeType
+Exercise "1" *-- "0..*" ExerciseRule
+MistakeType "1" -right- "0..*" ExerciseRule
+@enduml

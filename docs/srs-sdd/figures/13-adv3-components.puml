@@ -1,19 +1,40 @@
 @startuml
-' SDD Figure 3: ADV3 Formidable (Component-based)
-package "Presentation" {
-  [LoginUI] [CatalogUI] [LiveCoachUI] [VideoUI] [SessionUI] [ProgressUI] [ProfileUI]
+' SDD Figure 3: ADV3 Formidable (Component View)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #333333
+left to right direction
+package "Presentation Layer" {
+  [LoginUI]
+  [CatalogUI]
+  [LiveCoachUI]
+  [VideoUI]
+  [SessionUI]
+  [ProgressUI]
+  [ProfileUI]
 }
-package "Business Logic" {
-  [LoginManage] [CatalogManage] [CoachManage] [VideoManage] [SessionManage] [StatsManage] [ProfileManage]
+package "Business Layer" {
+  [LoginManage]
+  [CatalogManage]
+  [CoachManage]
+  [VideoManage]
+  [SessionManage]
+  [StatsManage]
+  [ProfileManage]
 }
-package "Data Access" {
-  [LoginDataServiceAgent] [CatalogDataServiceAgent] [CoachModelServiceAgent] [SessionDataServiceAgent] [StatsDataServiceAgent] [ProfileDataServiceAgent]
+package "Data Layer" {
+  [LoginDataServiceAgent]
+  [CatalogDataServiceAgent]
+  [CoachModelServiceAgent]
+  [SessionDataServiceAgent]
+  [StatsDataServiceAgent]
+  [ProfileDataServiceAgent]
 }
 [LoginUI] --> [LoginManage]
 [CatalogUI] --> [CatalogManage]
 [LiveCoachUI] --> [CoachManage]
 [VideoUI] --> [VideoManage]
-[VideoManage] --> [CoachManage]
 [SessionUI] --> [SessionManage]
 [ProgressUI] --> [StatsManage]
 [ProfileUI] --> [ProfileManage]
@@ -23,4 +44,5 @@ package "Data Access" {
 [SessionManage] --> [SessionDataServiceAgent]
 [StatsManage] --> [StatsDataServiceAgent]
 [ProfileManage] --> [ProfileDataServiceAgent]
+[VideoManage] --> [CoachModelServiceAgent]
 @enduml

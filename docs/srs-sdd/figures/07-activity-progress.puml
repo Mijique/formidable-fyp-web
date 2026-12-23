@@ -1,24 +1,28 @@
 @startuml
 ' Figure 3.5.1.5: View Progress Activity Diagram
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #333333
 |User|
 start
 :Open Progress tab;
 |System|
-:Fetch statistics and session history;
-:Show Form Score chart, weekly reps, volume;
-:Show personal records and common mistakes;
-:Show session history;
+:Fetch statistics and workouts;
+:Show form trend, most common mistake,\npast workouts, last 7 days and heaviest dumbbells;
 |User|
-if (Open a session?) then (yes)
+if (Open a workout?) then (yes)
   |System|
-  :Show sets and rep scores;
+  :Show its sets, scores and mistakes;
   |User|
-  if (Delete session?) then (yes)
+  if (Delete workout?) then (yes)
     :Confirm delete;
     |System|
-    :Delete session and its sets;
+    :Delete workout with its sets and reps;
     :Refresh Progress;
+  else (no)
   endif
+else (no)
 endif
 stop
 @enduml

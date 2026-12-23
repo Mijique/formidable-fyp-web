@@ -1,16 +1,20 @@
 @startuml
 ' Figure 2.1: Formidable Context Diagram
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #333333
 left to right direction
 actor "User" as U
 actor "Admin" as A
 rectangle "Formidable\nWeb App" as F
 cloud "Firebase\nAuthentication" as FB
 database "Supabase\nPostgreSQL" as DB
-U --> F : login details, camera frames,\nvideo file, weight, profile
+U --> F : login details, camera frames or\nvideo file, exercise, weight, profile
 F --> U : live feedback (voice, text, skeleton),\nForm Score, set summary, progress
-A --> DB : exercise catalog, AI rules,\nweekly schedule (seed file)
 F --> FB : sign-in request
 FB --> F : ID token
 F --> DB : sessions, sets, reps, mistakes
-DB --> F : catalog, history, statistics
+DB --> F : catalog, rules, history, statistics
+A --> DB : exercise catalog, AI rules,\nweekly schedule (seed file)
 @enduml

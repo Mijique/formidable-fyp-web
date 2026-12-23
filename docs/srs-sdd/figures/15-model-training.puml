@@ -1,0 +1,18 @@
+@startuml
+' SDD Figure 6: Training and Evaluation of the Phase Model
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #333333
+start
+:25 clips cut from tutorial videos\n17 people or sources, 58 reps;
+:MediaPipe landmarks at 10 frames per second;
+:Label top and bottom frames by eye\n1,283 labelled frames;
+:Calculate 6 features per frame;
+:Compare fixed rule, logistic regression,\ndecision tree and Random Forest;
+:Leave-one-person-out evaluation;
+:Train the Random Forest on all clips; <<#FFE3D3>>
+:Export the trees as phaseModel.json;
+:Run in the browser inside the AI engine;
+stop
+@enduml

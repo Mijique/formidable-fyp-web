@@ -1,24 +1,27 @@
 @startuml
 ' Figure 3.5.1.4: Save Set Activity Diagram
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #333333
 |User|
 start
-:Review Set Summary;
+:Review Set Summary and next weight;
 :Tap "Save set";
 |System|
-:Validate set data (zod);
+:Validate set data;
 if (Valid?) then (yes)
   :Begin transaction;
-  if (Session already started in this workout?) then (yes)
-    :Check session ownership;
+  if (Workout already started?) then (yes)
+    :Check that the workout belongs to the user;
   else (no)
     :Create workout session;
   endif
   :Insert set, reps and mistakes;
   :Commit transaction;
-  :Suggest next weight;
-  :Show rest timer;
+  :Show "Set saved" and rest timer;
 else (no)
-  :Return error 400;
+  :Show error and keep the result;
 endif
 stop
 @enduml

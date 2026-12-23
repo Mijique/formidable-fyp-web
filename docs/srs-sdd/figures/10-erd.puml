@@ -1,18 +1,109 @@
 @startuml
-' Figure 3.5.3: Formidable Logical Database (ERD)
+' Figure 3.5.3: Formidable Entity Relationship Diagram
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #333333
 hide circle
-skinparam linetype ortho
-entity users { *user_id : TEXT <<PK>> -- display_name; photo_url; level; unit; voice_on; rest_sec; height_cm; weight_kg; created_at }
-entity mistake_types { *mistake_code : TEXT <<PK>> -- label; tip }
-entity exercises { *exercise_id : TEXT <<PK>> -- name; split_day; muscles; bench_angle_min; bench_angle_max; live_coach; phone_placement }
-entity exercise_steps { *exercise_id <<FK>>; *step_no -- instruction }
-entity exercise_common_mistakes { *exercise_id <<FK>>; *position -- description }
-entity exercise_rules { *rule_id <<PK>> -- exercise_id <<FK>>; mistake_code <<FK>>; camera_position; metric; operator; threshold; beginner_tolerance; priority; message; source }
-entity schedule_days { *day_of_week <<PK>> -- split_day }
-entity workout_sessions { *session_id <<PK>> -- user_id <<FK>>; split_day; source; started_at }
-entity set_records { *set_id <<PK>> -- session_id <<FK>>; exercise_id <<FK>>; set_no; camera_position; weight; reps_count; set_score; created_at }
-entity rep_records { *rep_id <<PK>> -- set_id <<FK>>; rep_no; score; min_elbow_angle; max_elbow_angle; eccentric_sec; max_flare_angle }
-entity mistake_events { *event_id <<PK>> -- rep_id <<FK>>; mistake_code <<FK>> }
+hide methods
+entity users {
+  * user_id <<PK>>
+  --
+  display_name
+  photo_url
+  level
+  unit
+  voice_on
+  rest_sec
+  height_cm
+  weight_kg
+  created_at
+}
+entity workout_sessions {
+  * session_id <<PK>>
+  --
+  user_id <<FK>>
+  split_day
+  source
+  started_at
+}
+entity set_records {
+  * set_id <<PK>>
+  --
+  session_id <<FK>>
+  exercise_id <<FK>>
+  set_no
+  camera_position
+  weight
+  reps_count
+  set_score
+  created_at
+}
+entity rep_records {
+  * rep_id <<PK>>
+  --
+  set_id <<FK>>
+  rep_no
+  score
+  min_elbow_angle
+  max_elbow_angle
+  eccentric_sec
+  max_flare_angle
+}
+entity mistake_events {
+  * event_id <<PK>>
+  --
+  rep_id <<FK>>
+  mistake_code <<FK>>
+}
+entity mistake_types {
+  * mistake_code <<PK>>
+  --
+  label
+  tip
+}
+entity exercises {
+  * exercise_id <<PK>>
+  --
+  name
+  split_day
+  muscles
+  bench_angle_min
+  bench_angle_max
+  live_coach
+  phone_placement
+}
+entity exercise_steps {
+  * exercise_id <<FK>> <<PK>>
+  * step_no <<PK>>
+  --
+  instruction
+}
+entity exercise_common_mistakes {
+  * exercise_id <<FK>> <<PK>>
+  * position <<PK>>
+  --
+  description
+}
+entity exercise_rules {
+  * rule_id <<PK>>
+  --
+  exercise_id <<FK>>
+  mistake_code <<FK>>
+  camera_position
+  metric
+  operator
+  threshold
+  beginner_tolerance
+  priority
+  message
+  source
+}
+entity schedule_days {
+  * day_of_week <<PK>>
+  --
+  split_day
+}
 users ||--o{ workout_sessions
 workout_sessions ||--|{ set_records
 set_records ||--|{ rep_records
