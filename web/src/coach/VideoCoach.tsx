@@ -3,6 +3,7 @@ import { FileWarning, X } from 'lucide-react';
 import { PoseEngine } from '@/ai/pose';
 import { FeedbackManager } from '@/ai/feedback';
 import { analyseVideo, VideoError } from '@/ai/videoAnalyzer';
+import type { Arm } from '@/ai/movements';
 import type { CameraPosition } from '@/ai/types';
 import type { Exercise, Profile } from '@/lib/api';
 import { Button, PageHeader, ProgressBar, Spinner } from '@/components/ui';
@@ -13,6 +14,7 @@ export function VideoCoach({
   file,
   exercise,
   camera,
+  arm,
   weight,
   profile,
   onDone,
@@ -21,6 +23,8 @@ export function VideoCoach({
   file: File;
   exercise: Exercise;
   camera: CameraPosition;
+  /** The arm holding the dumbbell, for one-arm exercises. */
+  arm: Arm | null;
   weight: number;
   profile: Profile;
   onDone: (outcome: SetOutcome) => void;
@@ -42,7 +46,7 @@ export function VideoCoach({
         setStatus('analysing');
         // Feedback timing follows the video's own clock, not the wall clock.
         let videoMs = 0;
-        const session = buildSession(exercise, camera, { ...profile, voiceOn: false }, new FeedbackManager(null, () => videoMs));
+        const session = buildSession(exercise, camera, { ...profile, voiceOn: false }, new FeedbackManager(null, () => videoMs), arm);
         await analyseVideo(
           file,
           engine,

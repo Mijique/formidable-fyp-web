@@ -3,11 +3,13 @@ import { CameraOff, X } from 'lucide-react';
 import { PoseEngine } from '@/ai/pose';
 import { FeedbackManager } from '@/ai/feedback';
 import { speak, stopSpeech } from '@/ai/speech';
+import type { Arm } from '@/ai/movements';
 import type { CameraPosition } from '@/ai/types';
 import type { CoachSession, CoachState } from '@/ai/coachSession';
 import type { Exercise, Profile } from '@/lib/api';
 import { Button, cn, Spinner } from '@/components/ui';
 import { buildSession, cameraErrorMessage, CoachError, drawSkeleton, outcomeOf, shortName, sizeCanvas, unitLabel, type SetOutcome } from './shared';
+import { isBench, setupOf } from './setup';
 
 const COUNTDOWN_SEC = 10;
 
@@ -16,6 +18,7 @@ type Phase = 'starting' | 'countdown' | 'live' | 'error';
 export function LiveCoach({
   exercise,
   camera,
+  arm,
   weight,
   profile,
   onDone,
@@ -23,11 +26,14 @@ export function LiveCoach({
 }: {
   exercise: Exercise;
   camera: CameraPosition;
+  /** The arm holding the dumbbell, for one-arm exercises. */
+  arm: Arm | null;
   weight: number;
   profile: Profile;
   onDone: (outcome: SetOutcome) => void;
   onCancel: () => void;
 }) {
+  const setup = setupOf(exercise.exerciseId);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<PoseEngine | null>(null);
@@ -89,15 +95,15 @@ export function LiveCoach({
     if (phase !== 'countdown') return;
     if (count <= 0) {
       const feedback = new FeedbackManager(speak, () => performance.now());
-      sessionRef.current = buildSession(exercise, camera, profile, feedback);
-      if (profile.voiceOn) speak('Go. Start when your arms are straight.');
+      sessionRef.current = buildSession(exercise, camera, profile, feedback, arm);
+      if (profile.voiceOn) speak(`Go. ${setup.startCue}`);
       setPhase('live');
       return;
     }
     if (profile.voiceOn && count <= 3) speak(String(count));
     const t = setTimeout(() => setCount((c) => c - 1), 1000);
     return () => clearTimeout(t);
-  }, [phase, count, exercise, camera, profile]);
+  }, [phase, count, exercise, camera, arm, profile, setup]);
 
   // 3. Frame loop: pose → coach logic → skeleton + HUD.
   useEffect(() => {
@@ -204,7 +210,9 @@ export function LiveCoach({
             {count}
           </p>
           <p className="max-w-xs text-center text-white/80">
-            {camera === 'A_SIDE'
+            {!isBench(exercise.exerciseId)
+              ? `${setup.cameras.find((c) => c.value === camera)?.hint} ${setup.startCue}`
+              : camera === 'A_SIDE'
               ? 'Phone at the side of the bench, about 2 m away, at bench height. Your whole arm must be in view.'
               : 'Phone at the foot end of the bench, raised above your knees, facing your chest. Both arms must be in view.'}
           </p>

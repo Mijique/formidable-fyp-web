@@ -1,0 +1,24 @@
+{
+ "note": "Labelled by eye from frame strips at 4 frames per second, before looking at any model output. top/bottom are inclusive cell ranges (cell / 4 = seconds from the clip start). top = arms extended (press, extension) or arm raised (lateral raise). reps = full cycles that start and end at the top (press, extension) or start and end with the arm down (raise). group = same person or source. video/start_s = where the clip is cut from. arm = the arm holding the dumbbell.",
+ "clips": {
+  "S1a": {"video":"S1","start_s":0.0,"exercise":"db_shoulder_press","group":"capgym","view":"FRONT","reps":0,"top":[[4,6]],"bottom":[[0,1]]},
+  "S1b": {"video":"S1","start_s":7.5,"exercise":"db_shoulder_press","group":"capgym","view":"FRONT","reps":0,"top":[[1,7]],"bottom":[[9,12]]},
+  "S2": {"video":"S2","start_s":6.5,"exercise":"db_shoulder_press","group":"S2","view":"FRONT","reps":4,"top":[[9,12],[20,22],[30,32],[40,42],[65,75]],"bottom":[[2,6],[15,17],[25,27],[34,36],[45,49],[79,83]]},
+  "S3": {"video":"S3","start_s":3.0,"exercise":"db_shoulder_press","group":"S3","view":"FRONT","reps":1,"top":[[6,7],[22,22]],"bottom":[[2,4],[11,19]]},
+  "S4a": {"video":"S4","start_s":22.0,"exercise":"db_shoulder_press","group":"S4","view":"SIDE","reps":0,"top":[[9,11]],"bottom":[[0,6]]},
+  "S4b": {"video":"S4","start_s":33.0,"exercise":"db_shoulder_press","group":"S4","view":"SIDE","reps":1,"top":[[0,1],[16,19]],"bottom":[[7,14]]},
+  "S5": {"video":"S5","start_s":2.0,"exercise":"db_shoulder_press","group":"S5","view":"SIDE","reps":4,"top":[[7,10],[30,32],[42,58],[67,70],[80,84]],"bottom":[[0,5],[15,27],[36,39],[62,65],[75,78],[89,90]]},
+  "S6": {"video":"S6","start_s":6.0,"exercise":"db_shoulder_press","group":"capgym","view":"FRONT","reps":0,"top":[[2,5]],"bottom":[[0,0],[8,10]]},
+  "L1": {"video":"L1","start_s":0.0,"exercise":"lean_away_lateral_raise","group":"L1","view":"FRONT","reps":1,"top":[[0,1],[12,13],[24,25]],"bottom":[[7,9],[18,21]],"arm":"R"},
+  "L2": {"video":"L2","start_s":3.5,"exercise":"lean_away_lateral_raise","group":"L2","view":"FRONT","reps":2,"top":[[13,14],[23,24]],"bottom":[[0,10],[18,20],[28,31]],"arm":"R"},
+  "L3": {"video":"L3","start_s":0.0,"exercise":"lean_away_lateral_raise","group":"L3","view":"FRONT","reps":4,"top":[[3,4],[12,13],[21,22],[31,31],[39,39]],"bottom":[[0,1],[7,9],[16,18],[25,28],[35,36]],"arm":"L"},
+  "L4": {"video":"L4","start_s":0.0,"exercise":"lean_away_lateral_raise","group":"L4","view":"FRONT","reps":4,"top":[[3,4],[13,14],[24,25],[34,35]],"bottom":[[0,0],[8,10],[18,20],[28,30],[39,41]],"arm":"R"},
+  "L5": {"video":"L5","start_s":3.5,"exercise":"lean_away_lateral_raise","group":"L5","view":"FRONT","reps":1,"top":[[5,7]],"bottom":[[1,2],[9,11]],"arm":"L"},
+  "L6": {"video":"L6","start_s":0.0,"exercise":"lean_away_lateral_raise","group":"L6","view":"FRONT","reps":3,"top":[[12,14],[23,24],[33,34]],"bottom":[[2,9],[17,20],[28,29],[39,41]],"arm":"R"},
+  "O1": {"video":"O1","start_s":0.0,"exercise":"overhead_extension","group":"O1","view":"SIDE","reps":11,"top":[[0,1],[18,18],[32,33],[46,47],[60,61],[75,75],[89,90],[104,106],[120,121],[136,136],[154,155],[174,175]],"bottom":[[10,14],[25,28],[39,42],[53,56],[68,71],[82,85],[97,100],[112,116],[128,131],[144,149],[163,169],[188,194]]},
+  "O2": {"video":"O2","start_s":0.0,"exercise":"overhead_extension","group":"O2","view":"FRONT","reps":1,"top":[[0,1],[57,59]],"bottom":[[6,54]]},
+  "O3": {"video":"O3","start_s":12.0,"exercise":"overhead_extension","group":"O3","view":"FRONT","reps":2,"top":[[30,47],[69,74],[86,86]],"bottom":[[2,24],[56,65],[79,83]]},
+  "O4": {"video":"O4","start_s":0.0,"exercise":"overhead_extension","group":"O4","view":"SIDE","reps":5,"top":[[0,0],[10,11],[21,22],[32,33],[44,45],[57,57]],"bottom":[[3,7],[15,18],[26,29],[37,41],[49,54]]},
+  "O5": {"video":"O5","start_s":0.0,"exercise":"overhead_extension","group":"O5","view":"FRONT","reps":4,"top":[[0,2],[11,13],[22,24],[31,34],[42,42]],"bottom":[[6,8],[16,18],[27,28],[37,39]]}
+ }
+}

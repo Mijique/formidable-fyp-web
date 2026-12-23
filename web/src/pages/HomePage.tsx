@@ -9,8 +9,8 @@ import { shortName } from '@/coach/shared';
 
 const DAY = {
   PUSH: { title: 'Push day', body: null },
-  PULL: { title: 'Pull day', body: 'Back and biceps today. The coach only watches bench presses.' },
-  LEG: { title: 'Leg day', body: 'Legs today. The coach only watches bench presses.' },
+  PULL: { title: 'Pull day', body: 'Back and biceps today. The coach only watches push exercises.' },
+  LEG: { title: 'Leg day', body: 'Legs today. The coach only watches push exercises.' },
   REST: { title: 'Rest day', body: 'Recovery is training too.' },
 } as const;
 

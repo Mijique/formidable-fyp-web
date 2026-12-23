@@ -72,6 +72,66 @@
       "phonePlacement": "A: phone at bench height, beside the bench, whole body in frame. B: phone raised at the foot end of the bench, facing you, both arms in frame."
     },
     {
+      "exerciseId": "db_shoulder_press",
+      "name": "Dumbbell Shoulder Press",
+      "splitDay": "PUSH",
+      "muscles": "Front and side shoulders, triceps",
+      "liveCoach": true,
+      "steps": [
+        "Set the bench almost upright and sit with your back against it.",
+        "Bring the dumbbells to shoulder height, palms facing forward, elbows slightly in front of you.",
+        "Press up until your arms are straight above your shoulders.",
+        "Lower slowly until the dumbbells are back at shoulder height."
+      ],
+      "commonMistakes": [
+        "Stopping halfway down",
+        "Not straightening the arms at the top",
+        "Dropping the dumbbells too fast",
+        "Arching the lower back"
+      ],
+      "phonePlacement": "Phone in front of you or beside you, about 2 m away, whole upper body and raised arms in frame."
+    },
+    {
+      "exerciseId": "overhead_extension",
+      "name": "Overhead Triceps Extension",
+      "splitDay": "PUSH",
+      "muscles": "Triceps (long head)",
+      "liveCoach": true,
+      "steps": [
+        "Lie back on an incline bench and hold the dumbbells above your head with straight arms.",
+        "Keep your upper arms still and bend only your elbows.",
+        "Lower the dumbbells slowly behind your head.",
+        "Straighten your arms fully to finish the rep."
+      ],
+      "commonMistakes": [
+        "Stopping halfway down",
+        "Not straightening the arms at the top",
+        "Dropping the dumbbells too fast",
+        "Moving the upper arms"
+      ],
+      "phonePlacement": "Phone beside the bench, about 2 m away. From the front your head hides your hands."
+    },
+    {
+      "exerciseId": "lean_away_lateral_raise",
+      "name": "Lean-Away Lateral Raise",
+      "splitDay": "PUSH",
+      "muscles": "Side shoulders",
+      "liveCoach": true,
+      "steps": [
+        "Hold a post with one hand, keep your feet close to it and lean away.",
+        "Let the dumbbell hang beside your body with a slight bend in your elbow.",
+        "Raise your arm out to the side until it is level with your shoulder.",
+        "Lower slowly until the arm hangs down again."
+      ],
+      "commonMistakes": [
+        "Not raising to shoulder height",
+        "Bending the elbow too much",
+        "Dropping the arm too fast",
+        "Swinging the body"
+      ],
+      "phonePlacement": "Phone in front of you, about 2 m away, whole body and the raised arm in frame."
+    },
+    {
       "exerciseId": "db_row",
       "name": "One-Arm Dumbbell Row (example, replace)",
       "splitDay": "PULL",
@@ -461,6 +521,231 @@
       "priority": 5,
       "message": "Check your bench angle for this variation",
       "source": "Healthline; NFPT decline dumbbell press guide"
+    },
+    {
+      "ruleId": "db_shoulder_press_depth",
+      "exerciseId": "db_shoulder_press",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "SHALLOW_DEPTH",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "min_elbow_angle",
+      "operator": ">",
+      "threshold": 100,
+      "beginnerTolerance": 10,
+      "priority": 1,
+      "message": "Lower the dumbbells to shoulder height",
+      "source": "ACE Exercise Library, Seated Overhead Press; limit calibrated for MediaPipe on 10 correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "db_shoulder_press_tempo",
+      "exerciseId": "db_shoulder_press",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "FAST_ECCENTRIC",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "eccentric_sec",
+      "operator": "<",
+      "threshold": 0.6,
+      "beginnerTolerance": 0.1,
+      "priority": 2,
+      "message": "Slow down on the way down",
+      "source": "ACE Exercise Library, Seated Overhead Press; limit calibrated for MediaPipe on 10 correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "db_shoulder_press_lockout",
+      "exerciseId": "db_shoulder_press",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "NO_LOCKOUT",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "max_elbow_angle",
+      "operator": "<",
+      "threshold": 118,
+      "beginnerTolerance": 5,
+      "priority": 3,
+      "message": "Fully extend your arms at the top",
+      "source": "ACE Exercise Library, Seated Overhead Press; limit calibrated for MediaPipe on 10 correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "overhead_extension_depth",
+      "exerciseId": "overhead_extension",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "SHALLOW_DEPTH",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "min_elbow_angle",
+      "operator": ">",
+      "threshold": 125,
+      "beginnerTolerance": 8,
+      "priority": 1,
+      "message": "Bend your elbows more, behind your head",
+      "source": "BarBend, Overhead Triceps Extension guide; limit calibrated for MediaPipe on 16 correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "overhead_extension_tempo",
+      "exerciseId": "overhead_extension",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "FAST_ECCENTRIC",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "eccentric_sec",
+      "operator": "<",
+      "threshold": 0.5,
+      "beginnerTolerance": 0.1,
+      "priority": 2,
+      "message": "Slow down on the way down",
+      "source": "BarBend, Overhead Triceps Extension guide; limit calibrated for MediaPipe on 16 correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "overhead_extension_lockout",
+      "exerciseId": "overhead_extension",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "NO_LOCKOUT",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "max_elbow_angle",
+      "operator": "<",
+      "threshold": 115,
+      "beginnerTolerance": 5,
+      "priority": 3,
+      "message": "Fully extend your arms at the top",
+      "source": "BarBend, Overhead Triceps Extension guide; limit calibrated for MediaPipe on 16 correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "lean_away_lateral_raise_height",
+      "exerciseId": "lean_away_lateral_raise",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "LOW_RAISE",
+      "joints": [
+        [
+          23,
+          11,
+          13
+        ],
+        [
+          24,
+          12,
+          14
+        ]
+      ],
+      "metric": "max_flare_angle",
+      "operator": "<",
+      "threshold": 75,
+      "beginnerTolerance": 5,
+      "priority": 1,
+      "message": "Raise your arm to shoulder height",
+      "source": "WebMD, How to Do Lateral Raises; limit calibrated for MediaPipe on 15 correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "lean_away_lateral_raise_elbow",
+      "exerciseId": "lean_away_lateral_raise",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "BENT_ELBOW",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "min_elbow_angle",
+      "operator": "<",
+      "threshold": 125,
+      "beginnerTolerance": 10,
+      "priority": 2,
+      "message": "Keep your elbow almost straight",
+      "source": "WebMD, How to Do Lateral Raises; limit calibrated for MediaPipe on 15 correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "lean_away_lateral_raise_tempo",
+      "exerciseId": "lean_away_lateral_raise",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "FAST_ECCENTRIC",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "eccentric_sec",
+      "operator": "<",
+      "threshold": 0.6,
+      "beginnerTolerance": 0.1,
+      "priority": 3,
+      "message": "Lower your arm more slowly",
+      "source": "WebMD, How to Do Lateral Raises; limit calibrated for MediaPipe on 15 correct-form reps (ml/README.md)"
     }
   ],
   "schedule": [

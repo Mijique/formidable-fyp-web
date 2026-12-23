@@ -43,3 +43,32 @@ Correct-form reps with at least one warning: 35 of 36 with the first limits, 18 
 - No clip clearly shows a shallow rep, a missing lockout or a fast drop, so how well the app **catches** those is not measured.
 - Elbow flare from the side: all 4 flared reps (2 videos) were caught, but 7 correct reps were flagged too, all in incline clips filmed at an angle. From the foot end the model could not tell flared elbows from tucked ones, so the app no longer checks flare there.
 - Clip I7c fails completely: MediaPipe reads the arms wrongly because the head and shoulders are hidden.
+
+## Other push exercises
+
+Shoulder press, lean-away lateral raise and overhead triceps extension each have their own small random forest with the same six inputs and settings. The bench press model, its data and its results above are unchanged.
+
+| File | What it is |
+|---|---|
+| `labels_push.json`, `landmarks_push/` | Labels and landmarks of 19 tutorial clips (16 people, 48 reps) |
+| `extract_push.ts` → `push_dataset.csv` | Training table |
+| `train_push_models.ipynb` | Training and test notebook (written by `make_push_notebook.py`) |
+| `evaluate_push.ts` → `evaluation_push.csv` | The whole app engine on every clip, using models that never saw that person |
+
+Results on unseen people (leave-one-person-out):
+
+| Exercise | Phase accuracy | Bench model, not retrained | Reps found / true | Clips with exact count |
+|---|---|---|---|---|
+| Shoulder press | 1.000 | 0.938 | 10 / 10 | 8 of 8 |
+| Lateral raise | 1.000 | 0.826 | 15 / 15 | 6 of 6 |
+| Overhead extension | 0.960 | 0.836 | 23 / 23 | 3 of 5 |
+
+For overhead extension the total matches only because one clip has a rep too many (12 of 11) and another a rep too few (4 of 5). Four of the eight shoulder press clips contain no full rep; there the correct count is 0.
+
+Limits:
+
+- Five or six people per exercise. 1.000 means the two phases look very different in these clips, not that the model is perfect. Frames between the phases are not labelled and not scored.
+- All clips show correct form. The mistake warnings were never tested on real mistakes. Their limits were set on these same reps, so few false warnings here is expected.
+- In a press or extension, hands below the shoulders never count as the top. This was added after full videos counted dumbbells resting on the thighs as reps, so it has not been tested on new videos.
+- Overhead extension should be filmed from the side. From the front the head hides the hands, and 3 of 7 reps got a false warning.
+- The clips were labelled by one rater with AI help and must be checked by the author.

@@ -47,7 +47,7 @@ export default function WorkoutsPage() {
           </li>
         ))}
       </ul>
-      <p className="text-[15px] text-muted">{list.some((e) => e.liveCoach) ? 'The coach can watch these.' : 'Guide only. The coach watches bench presses for now.'}</p>
+      <p className="text-[15px] text-muted">{list.some((e) => e.liveCoach) ? 'The coach can watch these.' : 'Guide only. The coach watches push exercises for now.'}</p>
 
       <section>
         <h2 className="font-semibold">Your week</h2>

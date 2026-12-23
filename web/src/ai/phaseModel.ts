@@ -1,4 +1,7 @@
-import model from './phaseModel.json';
+import bench from './phaseModel.json';
+import shoulderPress from './phaseModelShoulderPress.json';
+import overheadExtension from './phaseModelOverheadExtension.json';
+import lateralRaise from './phaseModelLateralRaise.json';
 
 /** One decision tree as flat arrays. `left` is -1 on a leaf; `value` is the leaf's probability of "top". */
 interface Tree {
@@ -9,10 +12,18 @@ interface Tree {
   value: number[];
 }
 
-/** Random forest trained in ml/train_phase_model.ipynb. Returns the probability (0-1) that the arms are at the top. */
-export function topProbability(features: number[]): number {
+export interface PhaseModel {
+  features: string[];
+  trees: Tree[];
+}
+
+/** Random forests trained in ml/ (Colab notebooks). The bench model is unchanged by the other exercises. */
+export const PHASE_MODELS = { bench, shoulderPress, overheadExtension, lateralRaise } satisfies Record<string, PhaseModel>;
+
+/** Probability (0-1) that the arms are at the top: straight in a press or extension, lifted in a raise. */
+export function topProbability(features: number[], model: PhaseModel = bench): number {
   let sum = 0;
-  for (const t of model.trees as Tree[]) {
+  for (const t of model.trees) {
     let n = 0;
     while (t.left[n] !== -1) n = features[t.feature[n]] <= t.threshold[n] ? t.left[n] : t.right[n];
     sum += t.value[n];

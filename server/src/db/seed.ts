@@ -33,10 +33,12 @@ interface KnowledgeBase {
 
 /** Names and coaching tips for each mistake the rules can detect. */
 const MISTAKE_TYPES: [code: string, label: string, tip: string][] = [
-  ['SHALLOW_DEPTH', 'Not lowering deep enough', 'Lower the dumbbells until they reach the sides of your chest.'],
-  ['NO_LOCKOUT', 'Not extending fully at the top', 'Finish every rep with your arms straight above your chest.'],
-  ['FAST_ECCENTRIC', 'Lowering too fast', 'Take about 2 seconds to lower the dumbbells. Control builds strength.'],
+  ['SHALLOW_DEPTH', 'Not lowering deep enough', 'Lower the dumbbells all the way before you press again.'],
+  ['NO_LOCKOUT', 'Not extending fully at the top', 'Finish every rep with your arms straight.'],
+  ['FAST_ECCENTRIC', 'Lowering too fast', 'Take about 2 seconds on the way down. Control builds strength.'],
   ['ELBOW_FLARE', 'Elbows flaring out', 'Keep your elbows about 45-60 degrees from your body, like an arrow, not a T.'],
+  ['LOW_RAISE', 'Not raising high enough', 'Lift until your arm is level with your shoulder.'],
+  ['BENT_ELBOW', 'Bending the elbow too much', 'Keep only a slight bend in your elbow, and hold it for the whole set.'],
   ['WRONG_BENCH_ANGLE', 'Wrong bench angle', 'Incline press works best at about 30 degrees.'],
 ];
 
@@ -45,9 +47,34 @@ export function loadKnowledgeBase(): KnowledgeBase {
   return JSON.parse(readFileSync(url, 'utf8')) as KnowledgeBase;
 }
 
-/** Rules always follow knowledge_base.json, so a recalibrated limit also reaches a database that is already in use. */
-async function saveRules(db: Pick<Db, 'query'>, rules: KnowledgeBase['rules']): Promise<void> {
-  for (const r of rules) {
+/** The knowledge base always follows this code and knowledge_base.json, so changes also reach a database already in use. */
+async function saveKnowledgeBase(db: Pick<Db, 'query'>, kb: KnowledgeBase): Promise<void> {
+  for (const [code, label, tip] of MISTAKE_TYPES) {
+    await db.query(
+      `INSERT INTO mistake_types (mistake_code, label, tip) VALUES ($1, $2, $3)
+       ON CONFLICT (mistake_code) DO UPDATE SET label = excluded.label, tip = excluded.tip`,
+      [code, label, tip],
+    );
+  }
+  for (const e of kb.exercises) {
+    await db.query(
+      `INSERT INTO exercises (exercise_id, name, split_day, muscles, bench_angle_min, bench_angle_max, live_coach, phone_placement)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+       ON CONFLICT (exercise_id) DO UPDATE SET name = excluded.name, split_day = excluded.split_day, muscles = excluded.muscles,
+         bench_angle_min = excluded.bench_angle_min, bench_angle_max = excluded.bench_angle_max, live_coach = excluded.live_coach,
+         phone_placement = excluded.phone_placement`,
+      [e.exerciseId, e.name, e.splitDay, e.muscles, e.benchAngleMin ?? null, e.benchAngleMax ?? null, e.liveCoach, e.phonePlacement ?? null],
+    );
+    await db.query('DELETE FROM exercise_steps WHERE exercise_id = $1', [e.exerciseId]);
+    for (const [i, step] of (e.steps ?? []).entries()) {
+      await db.query('INSERT INTO exercise_steps (exercise_id, step_no, instruction) VALUES ($1, $2, $3)', [e.exerciseId, i + 1, step]);
+    }
+    await db.query('DELETE FROM exercise_common_mistakes WHERE exercise_id = $1', [e.exerciseId]);
+    for (const [i, m] of (e.commonMistakes ?? []).entries()) {
+      await db.query('INSERT INTO exercise_common_mistakes (exercise_id, position, description) VALUES ($1, $2, $3)', [e.exerciseId, i + 1, m]);
+    }
+  }
+  for (const r of kb.rules) {
     await db.query(
       `INSERT INTO exercise_rules (rule_id, exercise_id, camera_position, mistake_code, metric, operator, threshold,
                                    beginner_tolerance, priority, message, source)
@@ -60,36 +87,14 @@ async function saveRules(db: Pick<Db, 'query'>, rules: KnowledgeBase['rules']): 
   }
 }
 
-/** Creates the tables, loads the knowledge base the first time, and keeps the rules up to date after that. */
+/** Creates the tables and brings the knowledge base up to date. The weekly schedule is only written the first time. */
 export async function migrateAndSeed(db: Db): Promise<void> {
   await db.exec(SCHEMA_SQL);
-  const [{ n }] = await db.query<{ n: number }>('SELECT count(*)::int AS n FROM exercises');
   const kb = loadKnowledgeBase();
-  if (n > 0) {
-    await db.tx((q) => saveRules(q, kb.rules));
-    return;
-  }
-
   await db.tx(async (q) => {
-    for (const [code, label, tip] of MISTAKE_TYPES) {
-      await q.query('INSERT INTO mistake_types (mistake_code, label, tip) VALUES ($1, $2, $3)', [code, label, tip]);
-    }
-    for (const e of kb.exercises) {
-      await q.query(
-        `INSERT INTO exercises (exercise_id, name, split_day, muscles, bench_angle_min, bench_angle_max, live_coach, phone_placement)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-        [e.exerciseId, e.name, e.splitDay, e.muscles, e.benchAngleMin ?? null, e.benchAngleMax ?? null, e.liveCoach, e.phonePlacement ?? null],
-      );
-      for (const [i, step] of (e.steps ?? []).entries()) {
-        await q.query('INSERT INTO exercise_steps (exercise_id, step_no, instruction) VALUES ($1, $2, $3)', [e.exerciseId, i + 1, step]);
-      }
-      for (const [i, m] of (e.commonMistakes ?? []).entries()) {
-        await q.query('INSERT INTO exercise_common_mistakes (exercise_id, position, description) VALUES ($1, $2, $3)', [e.exerciseId, i + 1, m]);
-      }
-    }
-    await saveRules(q, kb.rules);
+    await saveKnowledgeBase(q, kb);
     for (const s of kb.schedule) {
-      await q.query('INSERT INTO schedule_days (day_of_week, split_day) VALUES ($1, $2)', [s.dayOfWeek, s.splitDay]);
+      await q.query('INSERT INTO schedule_days (day_of_week, split_day) VALUES ($1, $2) ON CONFLICT (day_of_week) DO NOTHING', [s.dayOfWeek, s.splitDay]);
     }
   });
 }

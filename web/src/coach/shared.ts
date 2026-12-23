@@ -1,4 +1,5 @@
 import { CoachSession, type RepResult } from '@/ai/coachSession';
+import type { Arm } from '@/ai/movements';
 import { FeedbackManager } from '@/ai/feedback';
 import { RuleEngine, rulesFor } from '@/ai/rules';
 import { MIN_VISIBILITY } from '@/ai/geometry';
@@ -31,10 +32,10 @@ export function repsCsv(o: SetOutcome): string {
   return rows.map((row) => row.map((c) => `"${c.replace(/"/g, '""')}"`).join(',')).join('\n') + '\n';
 }
 
-export function buildSession(exercise: Exercise, camera: CameraPosition, profile: Profile, feedback: FeedbackManager) {
+export function buildSession(exercise: Exercise, camera: CameraPosition, profile: Profile, feedback: FeedbackManager, arm: Arm | null) {
   feedback.voiceEnabled = profile.voiceOn;
   const engine = new RuleEngine(rulesFor(exercise.rules, camera), profile.level === 'BEGINNER');
-  return new CoachSession(exercise, camera, engine, feedback);
+  return new CoachSession(exercise, camera, engine, feedback, undefined, undefined, arm);
 }
 
 export function outcomeOf(session: CoachSession, source: SetOutcome['source'], exercise: Exercise, weight: number): SetOutcome {

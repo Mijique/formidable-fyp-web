@@ -32,12 +32,24 @@ describe('Formidable API', () => {
 
   it('serves the knowledge base from the database', async () => {
     const res = await request(app).get('/api/catalog').set('x-test-user', 'a').expect(200);
-    expect(res.body.exercises).toHaveLength(5);
+    expect(res.body.exercises).toHaveLength(8);
     const flat = res.body.exercises.find((e: { exerciseId: string }) => e.exerciseId === 'flat_db_press');
     expect(flat.rules).toHaveLength(5);
     expect(flat.steps.length).toBeGreaterThan(0);
     expect(res.body.schedule).toHaveLength(7);
-    expect(res.body.mistakeTypes).toHaveLength(5);
+    expect(res.body.mistakeTypes).toHaveLength(7);
+  });
+
+  it('adds new exercises to a database that is already in use', async () => {
+    await db.query("DELETE FROM exercises WHERE exercise_id = 'lean_away_lateral_raise'");
+    await db.query("DELETE FROM mistake_types WHERE mistake_code = 'LOW_RAISE'");
+    await db.query("UPDATE exercises SET name = 'old name' WHERE exercise_id = 'flat_db_press'");
+    await migrateAndSeed(db);
+    const res = await request(app).get('/api/catalog').set('x-test-user', 'a').expect(200);
+    const byId = (id: string) => res.body.exercises.find((e: { exerciseId: string }) => e.exerciseId === id);
+    expect(byId('lean_away_lateral_raise').rules).toHaveLength(3);
+    expect(byId('lean_away_lateral_raise').steps).toHaveLength(4);
+    expect(byId('flat_db_press').name).toBe('Flat Dumbbell Bench Press');
   });
 
   it('updates the profile and validates input', async () => {

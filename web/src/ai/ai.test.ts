@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { angleAt, torsoInclineDeg } from './geometry';
 import { RepCounter, type RepEvent } from './repCounter';
+import { RaiseCounter } from './raiseCounter';
+import { handsRaised, movementOf, oneArm } from './movements';
 import model from './phaseModel.json';
 import { PHASE_FEATURES } from './phaseFeatures';
-import { topProbability } from './phaseModel';
+import { PHASE_MODELS, topProbability } from './phaseModel';
 import { RuleEngine } from './rules';
 import { repScore, suggestNextWeight } from './scoring';
 import { FeedbackManager } from './feedback';
@@ -61,6 +63,60 @@ describe('phase model', () => {
   });
 });
 
+describe('RaiseCounter', () => {
+  const move = (from: number, to: number, frames: number) => Array.from({ length: frames + 1 }, (_, i) => from + ((to - from) * i) / frames);
+  const feed = (c: RaiseCounter, raise: number[], elbow = 150) => raise.flatMap((a, i) => c.onFrame(i * 100, a > 60 ? 1 : 0, elbow, a));
+
+  it('counts a raise once the arm is down again, and times only the lowering', () => {
+    const c = new RaiseCounter();
+    const events = feed(c, [20, 20, 20, 20, ...move(20, 90, 5), 90, 90, 90, ...move(90, 20, 15), 20, 20, 20]);
+    expect(c.repCount).toBe(1);
+    expect(events.map((e) => e.type)).toEqual(['bottom', 'completed']);
+    const done = events[1] as Extract<RepEvent, { type: 'completed' }>;
+    expect(done.metrics.maxFlareAngle).toBeCloseTo(90, 2);
+    expect(done.metrics.eccentricSec).toBeCloseTo(1.5, 0);
+    expect(done.metrics.minElbowAngle).toBe(150);
+  });
+  it('does not count when the set starts with the arm up', () => {
+    const c = new RaiseCounter();
+    feed(c, [90, 90, 90, ...move(90, 20, 10), 20, 20, 20]);
+    expect(c.repCount).toBe(0);
+  });
+  it('still reports a counted rep when the set ends straight away', () => {
+    const c = new RaiseCounter();
+    const events = feed(c, [20, 20, 20, 20, ...move(20, 90, 5), 90, 90, ...move(90, 40, 5)]);
+    expect(c.repCount).toBe(1);
+    expect([...events, ...c.finish()].filter((e) => e.type === 'completed')).toHaveLength(1);
+    expect(c.finish()).toEqual([]);
+  });
+});
+
+describe('movements', () => {
+  it('gives each exercise its own model, and every model the same inputs', () => {
+    expect(movementOf('incline_db_press').model).toBe(PHASE_MODELS.bench);
+    expect(movementOf('lean_away_lateral_raise').model).toBe(PHASE_MODELS.lateralRaise);
+    for (const m of Object.values(PHASE_MODELS)) {
+      expect(m.features).toEqual(PHASE_FEATURES);
+      expect(m.trees).toHaveLength(60);
+    }
+  });
+  it('scores a full, slow raise 100 and a low, fast one far lower', () => {
+    const { score } = movementOf('lean_away_lateral_raise');
+    expect(score({ minElbowAngle: 150, maxElbowAngle: 155, eccentricSec: 1.2, maxFlareAngle: 90 }, 'B_FOOT_END')).toBeCloseTo(100);
+    expect(score({ minElbowAngle: 150, maxElbowAngle: 155, eccentricSec: 0.3, maxFlareAngle: 55 }, 'B_FOOT_END')).toBeLessThan(40);
+  });
+  it('knows when the hands are below the shoulders, as with dumbbells on the thighs', () => {
+    const at = (wristY: number) => ({ timestampMs: 0, width: 1, height: 1, points: Array.from({ length: 33 }, (_, i) => p(0, i === 15 || i === 16 ? wristY : 100)) });
+    expect(handsRaised(at(50))).toBe(true);
+    expect(handsRaised(at(180))).toBe(false);
+  });
+  it('hides only the arm that holds the post', () => {
+    const points = Array.from({ length: 33 }, () => p(0, 0));
+    const f = oneArm({ timestampMs: 0, points, width: 1, height: 1 }, 'LEFT');
+    expect(f.points.flatMap((q, i) => (q.visibility === 0 ? [i] : []))).toEqual([12, 14, 16]);
+  });
+});
+
 const rule = (metric: string, operator: FormRule['operator'], threshold: number, code: string, priority: number, tol = 0): FormRule => ({
   ruleId: `r_${code}`, exerciseId: 'flat', cameraPosition: 'BOTH', mistakeCode: code, metric, operator, threshold,
   beginnerTolerance: tol, priority, message: `msg ${code}`, source: 'test',
@@ -86,6 +142,11 @@ describe('RuleEngine', () => {
   it('judges lockout at completion', () => {
     const v = new RuleEngine(rules, false).evaluateCompletion({ minElbowAngle: 85, maxElbowAngle: 150, eccentricSec: 2, maxFlareAngle: null });
     expect(v.map((x) => x.rule.mistakeCode)).toEqual(['NO_LOCKOUT']);
+  });
+  it('flags a raise that is too low', () => {
+    const e = new RuleEngine([rule(RuleMetric.MAX_FLARE_ANGLE, '<', 75, 'LOW_RAISE', 1, 5)], false);
+    expect(e.evaluateBottom({ type: 'bottom', repIndex: 1, minElbowAngle: 150, eccentricSec: 1, maxFlareAngle: 60 })).toHaveLength(1);
+    expect(e.evaluateBottom({ type: 'bottom', repIndex: 1, minElbowAngle: 150, eccentricSec: 1, maxFlareAngle: 90 })).toHaveLength(0);
   });
   it('checks the bench angle range', () => {
     const e = new RuleEngine(rules, false);

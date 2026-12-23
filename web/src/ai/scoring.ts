@@ -21,6 +21,12 @@ export function repScore(m: RepMetrics, camera: CameraPosition): number {
   return score * 100;
 }
 
+/** Weighted average of components, as 0-100. For exercises other than the bench press. */
+export function weightedScore(parts: [weight: number, value: number, good: number, bad: number][]): number {
+  const total = parts.reduce((s, [w]) => s + w, 0);
+  return (parts.reduce((s, [w, value, good, bad]) => s + w * component(value, good, bad), 0) / total) * 100;
+}
+
 export function scoreLabel(score: number): string {
   if (score >= 90) return 'Excellent';
   if (score >= 75) return 'Good';

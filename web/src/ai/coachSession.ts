@@ -1,9 +1,9 @@
 import { extractBenchMetrics, MovingAverage } from './geometry';
+import { handsRaised, movementOf, oneArm, type Arm } from './movements';
 import { phaseFeatures } from './phaseFeatures';
 import { topProbability } from './phaseModel';
-import { RepCounter, type RepEvent } from './repCounter';
+import type { RepEvent } from './repCounter';
 import { RuleEngine } from './rules';
-import { repScore } from './scoring';
 import { FeedbackManager } from './feedback';
 import type { CameraPosition, PoseFrame, RepMetrics, Violation } from './types';
 
@@ -33,16 +33,13 @@ export interface CoachExercise {
 }
 
 export const NOT_VISIBLE_MESSAGE = 'Adjust the phone so both arms are fully visible';
-
-/** Trained model: how sure it is that the arms are at the top. Null when the frame cannot be judged. */
-const modelPhase = (frame: PoseFrame): number | null => {
-  const features = phaseFeatures(frame);
-  return features && topProbability(features);
-};
+export const ARM_NOT_VISIBLE_MESSAGE = 'Adjust the phone so your lifting arm is fully visible';
 
 /** Runs one set: landmarks in → reps, scores and corrections out. Feed frames in time order. */
 export class CoachSession {
-  private counter = new RepCounter();
+  private readonly movement;
+  private readonly counter;
+  private readonly phaseOf: (frame: PoseFrame) => number | null;
   private smoothElbow = new MovingAverage(5);
   private smoothFlare = new MovingAverage(5);
   private smoothTorso = new MovingAverage(15);
@@ -58,13 +55,25 @@ export class CoachSession {
     private readonly engine: RuleEngine,
     private readonly feedback: FeedbackManager,
     private readonly mistakeHighlightMs = 1000,
-    private readonly phaseOf = modelPhase,
-  ) {}
+    /** Replaces the trained model in tests. */
+    phaseOf?: (frame: PoseFrame) => number | null,
+    /** The arm holding the dumbbell, for one-arm exercises. */
+    private readonly arm: Arm | null = null,
+  ) {
+    this.movement = movementOf(exercise.exerciseId);
+    this.counter = this.movement.newCounter();
+    this.phaseOf = phaseOf ?? ((frame) => {
+      const features = phaseFeatures(frame);
+      return features && topProbability(features, this.movement.model);
+    });
+  }
 
-  onFrame(frame: PoseFrame): CoachState {
-    const m = extractBenchMetrics(frame, this.camera);
+  onFrame(input: PoseFrame): CoachState {
+    const frame = this.arm ? oneArm(input, this.arm) : input;
+    // One arm is measured the way the side camera does it: the best seen arm.
+    const m = extractBenchMetrics(frame, this.arm ? 'A_SIDE' : this.camera);
     if (!m.armsVisible) {
-      this.state = { ...this.state, armsVisible: false, showMistake: false, message: NOT_VISIBLE_MESSAGE };
+      this.state = { ...this.state, armsVisible: false, showMistake: false, message: this.arm ? ARM_NOT_VISIBLE_MESSAGE : NOT_VISIBLE_MESSAGE };
       return this.state;
     }
 
@@ -80,7 +89,7 @@ export class CoachSession {
     }
     if (this.counter.phase !== 'WAITING_FOR_TOP') this.benchChecked = true;
 
-    const top = this.phaseOf(frame);
+    const top = this.movement.overhead && !handsRaised(frame) ? 0 : this.phaseOf(frame);
     const events = top == null ? [] : this.counter.onFrame(frame.timestampMs, top, elbow, flare);
     for (const event of events) {
       let violations: Violation[];
@@ -145,7 +154,7 @@ export class CoachSession {
     this.results.push({
       repNo: event.repIndex,
       metrics: event.metrics,
-      score: repScore(event.metrics, this.camera),
+      score: this.movement.score(event.metrics, this.camera),
       mistakes: [...new Set(this.mistakesByRep.get(event.repIndex) ?? [])],
     });
     this.mistakesByRep.delete(event.repIndex);

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Minus, Plus } from 'lucide-react';
+import { ChevronDown, Minus, Plus } from 'lucide-react';
 import { unlockSpeech } from '@/ai/speech';
+import type { Arm } from '@/ai/movements';
 import type { CameraPosition } from '@/ai/types';
 import { useCatalog, useProfile, useStats, type Profile } from '@/lib/api';
 import { Button, Card, cn, PageHeader, Segmented, Spinner } from '@/components/ui';
@@ -9,14 +10,10 @@ import { PhonePlacement } from '@/components/Lifter';
 import { LiveCoach } from '@/coach/LiveCoach';
 import { VideoCoach } from '@/coach/VideoCoach';
 import { SetSummary } from '@/coach/SetSummary';
-import { unitLabel, weightStep, type SetOutcome } from '@/coach/shared';
+import { isBench, setupOf } from '@/coach/setup';
+import { shortName, unitLabel, weightStep, type SetOutcome } from '@/coach/shared';
 
 type Stage = { kind: 'setup' } | { kind: 'live' } | { kind: 'video'; file: File } | { kind: 'summary'; outcome: SetOutcome };
-
-const CAMERAS: { value: CameraPosition; label: string; hint: string }[] = [
-  { value: 'A_SIDE', label: 'Beside the bench', hint: 'About 2 m away, at bench height. Also checks your elbows and bench angle.' },
-  { value: 'B_FOOT_END', label: 'At the foot end', hint: 'Raised above your knees, facing your chest. Checks both arms.' },
-];
 
 export default function CoachPage() {
   const catalog = useCatalog();
@@ -49,7 +46,8 @@ function Coach({ profile }: { profile: Profile }) {
   };
   const exercises = catalog!.exercises.filter((e) => e.liveCoach).sort((a, b) => rank(a.name) - rank(b.name));
   const [exerciseId, setExerciseId] = useState(() => exercises.find((e) => e.exerciseId === params.get('exercise'))?.exerciseId ?? exercises[0]?.exerciseId);
-  const [camera, setCamera] = useState<CameraPosition>('A_SIDE');
+  const [chosenCamera, setCamera] = useState<CameraPosition>('A_SIDE');
+  const [chosenArm, setArm] = useState<Arm>('RIGHT');
   const [weight, setWeight] = useState<number | null>(null);
   const [stage, setStage] = useState<Stage>({ kind: 'setup' });
   const [sessionId, setSessionId] = useState<number | null>(null);
@@ -58,6 +56,11 @@ function Coach({ profile }: { profile: Profile }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const exercise = exercises.find((e) => e.exerciseId === exerciseId)!;
   const unit = unitLabel(profile);
+  const setup = setupOf(exerciseId);
+  // Not every exercise can be judged from both places.
+  const place = setup.cameras.find((c) => c.value === chosenCamera) ?? setup.cameras[0];
+  const camera = place.value;
+  const arm = setup.oneArm ? chosenArm : null;
 
   // Start from the weight used last time for this exercise.
   const lastWeight = stats?.records.find((r) => r.exerciseId === exerciseId)?.lastWeight;
@@ -80,6 +83,7 @@ function Coach({ profile }: { profile: Profile }) {
       <LiveCoach
         exercise={exercise}
         camera={camera}
+        arm={arm}
         weight={shownWeight}
         profile={profile}
         onDone={(outcome) => setStage({ kind: 'summary', outcome })}
@@ -93,6 +97,7 @@ function Coach({ profile }: { profile: Profile }) {
         file={stage.file}
         exercise={exercise}
         camera={camera}
+        arm={arm}
         weight={shownWeight}
         profile={profile}
         onDone={(outcome) => setStage({ kind: 'summary', outcome })}
@@ -133,18 +138,45 @@ function Coach({ profile }: { profile: Profile }) {
       />
 
       <section>
-        <h2 className="mb-2.5 font-semibold">Bench</h2>
-        <Segmented
-          value={exerciseId}
-          onChange={setExerciseId}
-          options={exercises.map((e) => ({ value: e.exerciseId, label: e.name.split(' ')[0] }))}
-        />
+        <label htmlFor="exercise" className="mb-2.5 block font-semibold">
+          Exercise
+        </label>
+        <span className="relative block">
+          <select
+            id="exercise"
+            value={exerciseId}
+            onChange={(e) => setExerciseId(e.target.value)}
+            className="min-h-14 w-full appearance-none rounded-[14px] border border-line bg-surface pl-4 pr-12 text-[17px] font-semibold text-ink"
+          >
+            {exercises.map((e) => (
+              <option key={e.exerciseId} value={e.exerciseId}>
+                {shortName(e.name)}
+              </option>
+            ))}
+          </select>
+          <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
+        </span>
+        {setup.note && <p className="mt-2.5 text-[15px] text-orange">{setup.note}</p>}
       </section>
+
+      {setup.oneArm && (
+        <section>
+          <h2 className="mb-2.5 font-semibold">Which arm lifts?</h2>
+          <Segmented
+            value={chosenArm}
+            onChange={setArm}
+            options={[
+              { value: 'LEFT', label: 'Left arm' },
+              { value: 'RIGHT', label: 'Right arm' },
+            ]}
+          />
+        </section>
+      )}
 
       <section>
         <h2 className="mb-2.5 font-semibold">Where is your phone?</h2>
         <div className="grid grid-cols-2 gap-3">
-          {CAMERAS.map((c) => (
+          {setup.cameras.map((c) => (
             <button
               key={c.value}
               type="button"
@@ -152,16 +184,16 @@ function Coach({ profile }: { profile: Profile }) {
               onClick={() => setCamera(c.value)}
               className={cn('rounded-[14px] border-2 bg-surface px-2 py-3 text-[15px] font-semibold', camera === c.value ? 'border-lime' : 'border-line')}
             >
-              <PhonePlacement side={c.value === 'A_SIDE'} />
-              <span className="mt-1.5 block">{c.label}</span>
+              {isBench(exerciseId) && <PhonePlacement side={c.value === 'A_SIDE'} />}
+              <span className={cn('block', isBench(exerciseId) && 'mt-1.5')}>{c.label}</span>
             </button>
           ))}
         </div>
-        <p className="mt-2.5 text-[15px] text-muted">{CAMERAS.find((c) => c.value === camera)!.hint}</p>
+        <p className="mt-2.5 text-[15px] text-muted">{place.hint}</p>
       </section>
 
       <section>
-        <h2 className="mb-2.5 font-semibold">Weight of each dumbbell</h2>
+        <h2 className="mb-2.5 font-semibold">{setup.oneArm ? 'Weight of the dumbbell' : 'Weight of each dumbbell'}</h2>
         <div className="flex items-center justify-between gap-3">
           <Button variant="secondary" size="icon" className="h-14 w-14" onClick={() => changeWeight(-weightStep(profile))} aria-label="Less weight">
             <Minus className="h-6 w-6" />

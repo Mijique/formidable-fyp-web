@@ -4,8 +4,10 @@ import { speak } from '@/ai/speech';
 import { useCatalog, useSaveSet, type Profile } from '@/lib/api';
 import { Button, Card, cn, PageHeader, scoreText } from '@/components/ui';
 import { repsCsv, shortName, unitLabel, weightStep, type SetOutcome } from './shared';
+import { isBench, setupOf } from './setup';
 
-const DEFAULT_TIP = 'Squeeze your shoulder blades together before every set.';
+const BENCH_TIP = 'Squeeze your shoulder blades together before every set.';
+const OTHER_TIP = 'Keep the same steady pace on every rep.';
 
 export function SetSummary({
   outcome,
@@ -28,6 +30,7 @@ export function SetSummary({
   const save = useSaveSet();
   const [saved, setSaved] = useState(false);
   const unit = unitLabel(profile);
+  const setup = setupOf(outcome.exercise.exerciseId);
   const mistakeInfo = (code: string) => catalog?.mistakeTypes.find((m) => m.code === code);
 
   if (outcome.reps.length === 0) {
@@ -37,8 +40,8 @@ export function SetSummary({
         <section>
           <h2 className="font-semibold">Check these, then try again</h2>
           <ul className="mt-2.5 list-disc space-y-2 pl-5 text-muted">
-            <li>{outcome.camera === 'A_SIDE' ? 'Your whole arm (shoulder, elbow, wrist) is in the frame.' : 'Both arms are in the frame.'}</li>
-            <li>You start each set with your arms fully straight.</li>
+            <li>{outcome.camera === 'A_SIDE' || setup.oneArm ? 'Your whole arm (shoulder, elbow, wrist) is in the frame.' : 'Both arms are in the frame.'}</li>
+            <li>{setup.startCheck}</li>
             <li>The room is bright and the phone does not move.</li>
           </ul>
         </section>
@@ -93,7 +96,7 @@ export function SetSummary({
       <Card>
         <h2 className="font-semibold">{top ? 'Fix this next set' : 'Keep it up'}</h2>
         <p className="mt-1.5 text-[22px] font-bold leading-tight">{top ? top.label : 'No mistakes found'}</p>
-        <p className="mt-1.5 text-muted">{top?.tip ?? DEFAULT_TIP}</p>
+        <p className="mt-1.5 text-muted">{top?.tip ?? (isBench(outcome.exercise.exerciseId) ? BENCH_TIP : OTHER_TIP)}</p>
       </Card>
 
       <section>
