@@ -32,7 +32,7 @@ export default function LoginPage() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-6 py-8">
       <Lifter label="A lifter pressing a dumbbell, with the arm highlighted" className="mx-auto max-w-[230px]" />
-      <h1 className="mt-5 text-[32px] font-bold leading-tight tracking-tight">Formidable</h1>
+      <h1 className="mt-5"><img src="/logo.svg" alt="Formidable" className="h-auto w-[270px] max-w-full" /></h1>
       <p className="mb-6 mt-2 text-muted">A coach that watches your bench press and tells you what to fix.</p>
 
       <form onSubmit={submit} className="space-y-4">
