@@ -2,7 +2,7 @@ import { lazy, Suspense, type ReactNode } from 'react';
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ChartLine, Dumbbell, House } from 'lucide-react';
 import { useAuth } from './lib/auth';
-import { cn, Spinner } from './components/ui';
+import { cn } from './components/ui';
 import logoSymbol from './assets/logo-symbol.svg';
 import HomePage from './pages/HomePage';
 import WorkoutsPage from './pages/WorkoutsPage';
@@ -22,9 +22,12 @@ const TABS = [
 
 function FullScreenSpinner() {
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-6">
-      <img src={logoSymbol} alt="" className="h-24 w-24" />
-      <Spinner className="h-7 w-7" />
+    <div className="flex min-h-dvh items-center justify-center">
+      {/* The ring turns around the logo, so both share the exact middle of the screen. */}
+      <div role="status" aria-label="Loading" className="relative flex h-40 w-40 items-center justify-center">
+        <span className="absolute inset-0 animate-spin rounded-full border-4 border-surface-2 border-t-lime" />
+        <img src={logoSymbol} alt="" className="h-[88px] w-[88px]" />
+      </div>
     </div>
   );
 }
