@@ -136,7 +136,7 @@ function Coach({ profile }: { profile: Profile }) {
 
       <Section title="Exercise">
         {/* The whole card opens the phone's own list: the real select lies on top, invisible. */}
-        <Card className="relative flex min-h-[72px] items-center gap-3 px-3.5 py-2.5 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ink">
+        <Card className="relative flex min-h-[72px] items-center gap-3 px-3.5 py-2.5 focus-within:bg-surface-2">
           <ExercisePicture exerciseId={exerciseId} className="h-[60px] w-20" />
           <span className="min-w-0 flex-1">
             <span className="block font-semibold">{shortName(exercise.name)}</span>

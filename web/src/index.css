@@ -35,6 +35,12 @@
     outline: 3px solid var(--color-ink);
     outline-offset: 2px;
   }
+  /* Browsers show the outline on every tap in a text box or menu; the lime cursor or brighter text marks it instead. */
+  input:focus-visible,
+  select:focus-visible {
+    outline: none;
+    caret-color: var(--color-lime);
+  }
   input[type='number'] {
     appearance: textfield;
   }
