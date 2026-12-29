@@ -9,7 +9,7 @@ start
 :Open Progress tab;
 |System|
 :Fetch statistics and workouts;
-:Show form trend, most common mistake,\npast workouts, last 7 days and heaviest dumbbells;
+:Show form trend, most common mistake,\npast workouts, last 7 days and heaviest weights;
 |User|
 if (Open a workout?) then (yes)
   |System|

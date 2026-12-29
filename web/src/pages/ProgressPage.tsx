@@ -77,14 +77,14 @@ export default function ProgressPage() {
             <dl>
               {stats?.avgScore7d != null && <Fact name="Average form" value={Math.round(stats.avgScore7d)} />}
               <Fact name="Sets and reps" value={`${stats?.week.sets ?? 0} sets, ${stats?.week.reps ?? 0} reps`} />
-              <Fact name="Weight lifted per arm" value={`${Math.round(stats?.week.volume ?? 0).toLocaleString()} ${unit}`} />
+              <Fact name="Weight lifted" value={`${Math.round(stats?.week.volume ?? 0).toLocaleString()} ${unit}`} />
               <Fact name="Day streak" value={days} />
             </dl>
           </section>
 
           {stats && stats.records.length > 0 && (
             <section>
-              <h2 className="font-semibold">Heaviest dumbbells</h2>
+              <h2 className="font-semibold">Heaviest weights</h2>
               <dl>
                 {stats.records.map((r) => (
                   <Fact key={r.exerciseId} name={shortName(r.name)} value={`${r.bestWeight} ${unit}${r.bestScore == null ? '' : `, best form ${Math.round(r.bestScore)}`}`} />

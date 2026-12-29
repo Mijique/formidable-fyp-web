@@ -1,0 +1,2800 @@
+{
+ "note": "Matched wrong / right clips from the folder, labelled by eye from strips at 4 frames per second BEFORE any model output was seen. top/bottom are cell ranges (cell / 4 = seconds). Curl: top = lowest point. rule = the app rule that should catch the mistake, null when the app has no such rule for this camera. seen = person already in the first training clips. person = same person in two videos of one exercise.",
+ "clips": {
+  "SP2w": {
+   "exercise": "db_shoulder_press",
+   "view": "SIDE",
+   "seen": null,
+   "form": "wrong",
+   "reps": 1,
+   "top": [
+    [
+     3,
+     3
+    ],
+    [
+     10,
+     10
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     7,
+     7
+    ],
+    [
+     15,
+     17
+    ]
+   ],
+   "mistake": "elbows out to the side instead of slightly forward",
+   "rule": null,
+   "end": 17
+  },
+  "SP3wa": {
+   "exercise": "db_shoulder_press",
+   "view": "SIDE",
+   "seen": null,
+   "form": "wrong",
+   "reps": 2,
+   "top": [
+    [
+     3,
+     5
+    ],
+    [
+     14,
+     16
+    ],
+    [
+     25,
+     27
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     10,
+     11
+    ],
+    [
+     20,
+     22
+    ]
+   ],
+   "mistake": "bench upright, dumbbells touch at the top",
+   "rule": null
+  },
+  "SP3ra": {
+   "exercise": "db_shoulder_press",
+   "view": "SIDE",
+   "seen": null,
+   "form": "right",
+   "reps": 2,
+   "top": [
+    [
+     4,
+     5
+    ],
+    [
+     15,
+     16
+    ],
+    [
+     26,
+     28
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     10,
+     12
+    ],
+    [
+     20,
+     22
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "SP3wb": {
+   "exercise": "db_shoulder_press",
+   "view": "FRONT",
+   "seen": null,
+   "form": "wrong",
+   "reps": 2,
+   "top": [
+    [
+     3,
+     5
+    ],
+    [
+     14,
+     16
+    ],
+    [
+     25,
+     27
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     10,
+     11
+    ],
+    [
+     20,
+     22
+    ]
+   ],
+   "mistake": "bench upright, dumbbells touch at the top",
+   "rule": null
+  },
+  "SP3rb": {
+   "exercise": "db_shoulder_press",
+   "view": "FRONT",
+   "seen": null,
+   "form": "right",
+   "reps": 2,
+   "top": [
+    [
+     4,
+     5
+    ],
+    [
+     15,
+     16
+    ],
+    [
+     26,
+     28
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     10,
+     12
+    ],
+    [
+     20,
+     22
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "SP4w": {
+   "exercise": "db_shoulder_press",
+   "view": "FRONT",
+   "seen": null,
+   "person": "P1",
+   "form": "wrong",
+   "reps": 1,
+   "top": [
+    [
+     5,
+     8
+    ],
+    [
+     21,
+     24
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     13,
+     15
+    ],
+    [
+     29,
+     29
+    ]
+   ],
+   "mistake": "shoulders shrug up",
+   "rule": null
+  },
+  "SP4r": {
+   "exercise": "db_shoulder_press",
+   "view": "FRONT",
+   "seen": null,
+   "person": "P1",
+   "form": "right",
+   "reps": 1,
+   "top": [
+    [
+     5,
+     7
+    ],
+    [
+     22,
+     24
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     14,
+     16
+    ],
+    [
+     29,
+     29
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "SP5w": {
+   "exercise": "db_shoulder_press",
+   "view": "SIDE",
+   "seen": null,
+   "person": "P1",
+   "form": "wrong",
+   "reps": 1,
+   "top": [
+    [
+     3,
+     4
+    ],
+    [
+     16,
+     17
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     9,
+     11
+    ],
+    [
+     20,
+     20
+    ]
+   ],
+   "mistake": "elbows out to the side instead of slightly forward",
+   "rule": null
+  },
+  "SP5r": {
+   "exercise": "db_shoulder_press",
+   "view": "SIDE",
+   "seen": null,
+   "person": "P1",
+   "form": "right",
+   "reps": 1,
+   "top": [
+    [
+     3,
+     4
+    ],
+    [
+     16,
+     17
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     9,
+     11
+    ],
+    [
+     20,
+     20
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "SP6wa": {
+   "exercise": "db_shoulder_press",
+   "view": "SIDE",
+   "seen": null,
+   "form": "wrong",
+   "reps": 1,
+   "top": [
+    [
+     4,
+     6
+    ],
+    [
+     17,
+     18
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     11,
+     12
+    ],
+    [
+     23,
+     23
+    ]
+   ],
+   "mistake": "bench upright, dumbbells touch at the top",
+   "rule": null
+  },
+  "SP6ra": {
+   "exercise": "db_shoulder_press",
+   "view": "SIDE",
+   "seen": null,
+   "form": "right",
+   "reps": 1,
+   "top": [
+    [
+     5,
+     6
+    ],
+    [
+     17,
+     18
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     1
+    ],
+    [
+     11,
+     12
+    ],
+    [
+     22,
+     23
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "SP6wb": {
+   "exercise": "db_shoulder_press",
+   "view": "FRONT",
+   "seen": null,
+   "form": "wrong",
+   "reps": 1,
+   "top": [
+    [
+     4,
+     6
+    ],
+    [
+     17,
+     18
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     11,
+     12
+    ],
+    [
+     23,
+     23
+    ]
+   ],
+   "mistake": "bench upright, dumbbells touch at the top",
+   "rule": null
+  },
+  "SP6rb": {
+   "exercise": "db_shoulder_press",
+   "view": "FRONT",
+   "seen": null,
+   "form": "right",
+   "reps": 1,
+   "top": [
+    [
+     5,
+     6
+    ],
+    [
+     17,
+     18
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     1
+    ],
+    [
+     11,
+     12
+    ],
+    [
+     22,
+     23
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "OE1w": {
+   "exercise": "overhead_extension",
+   "view": "FRONT",
+   "seen": null,
+   "form": "wrong",
+   "reps": 1,
+   "top": [
+    [
+     4,
+     5
+    ],
+    [
+     15,
+     16
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     10,
+     11
+    ],
+    [
+     21,
+     21
+    ]
+   ],
+   "mistake": "elbows flare out",
+   "rule": null
+  },
+  "OE1r": {
+   "exercise": "overhead_extension",
+   "view": "FRONT",
+   "seen": null,
+   "form": "right",
+   "reps": 1,
+   "top": [
+    [
+     3,
+     4
+    ],
+    [
+     15,
+     16
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     10,
+     11
+    ],
+    [
+     21,
+     21
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "OE2w": {
+   "exercise": "overhead_extension",
+   "view": "SIDE",
+   "seen": null,
+   "person": "P1",
+   "form": "wrong",
+   "reps": 1,
+   "top": [
+    [
+     3,
+     4
+    ],
+    [
+     13,
+     14
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     1
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     17,
+     17
+    ]
+   ],
+   "mistake": "dumbbell tilts back at the top (grip)",
+   "rule": null
+  },
+  "OE2r": {
+   "exercise": "overhead_extension",
+   "view": "SIDE",
+   "seen": null,
+   "person": "P1",
+   "form": "right",
+   "reps": 1,
+   "top": [
+    [
+     3,
+     4
+    ],
+    [
+     13,
+     14
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     17,
+     17
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "OE3w": {
+   "exercise": "overhead_extension",
+   "view": "FRONT",
+   "seen": null,
+   "person": "P1",
+   "form": "wrong",
+   "reps": 1,
+   "top": [
+    [
+     3,
+     3
+    ],
+    [
+     12,
+     12
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     7,
+     8
+    ]
+   ],
+   "mistake": "elbows flare out",
+   "rule": null
+  },
+  "OE3r": {
+   "exercise": "overhead_extension",
+   "view": "FRONT",
+   "seen": null,
+   "person": "P1",
+   "form": "right",
+   "reps": 1,
+   "top": [
+    [
+     3,
+     4
+    ],
+    [
+     12,
+     12
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     7,
+     8
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "OE4w": {
+   "exercise": "overhead_extension",
+   "view": "FRONT",
+   "seen": null,
+   "form": "wrong",
+   "reps": 2,
+   "top": [
+    [
+     0,
+     0
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     17,
+     17
+    ]
+   ],
+   "bottom": [
+    [
+     4,
+     4
+    ],
+    [
+     13,
+     14
+    ]
+   ],
+   "mistake": "elbows flare out",
+   "rule": null
+  },
+  "OE4r": {
+   "exercise": "overhead_extension",
+   "view": "FRONT",
+   "seen": null,
+   "form": "right",
+   "reps": 2,
+   "top": [
+    [
+     0,
+     1
+    ],
+    [
+     8,
+     10
+    ],
+    [
+     17,
+     17
+    ]
+   ],
+   "bottom": [
+    [
+     4,
+     5
+    ],
+    [
+     13,
+     14
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "OE5wa": {
+   "exercise": "overhead_extension",
+   "view": "FRONT",
+   "seen": null,
+   "form": "wrong",
+   "reps": 1,
+   "top": [
+    [
+     5,
+     5
+    ],
+    [
+     16,
+     16
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     10,
+     12
+    ],
+    [
+     21,
+     21
+    ]
+   ],
+   "mistake": "elbows flare out",
+   "rule": null
+  },
+  "OE5ra": {
+   "exercise": "overhead_extension",
+   "view": "FRONT",
+   "seen": null,
+   "form": "right",
+   "reps": 1,
+   "top": [
+    [
+     4,
+     5
+    ],
+    [
+     16,
+     17
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     10,
+     12
+    ],
+    [
+     21,
+     21
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "OE5wb": {
+   "exercise": "overhead_extension",
+   "view": "SIDE",
+   "seen": null,
+   "form": "wrong",
+   "reps": 1,
+   "top": [
+    [
+     5,
+     5
+    ],
+    [
+     16,
+     16
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     10,
+     12
+    ],
+    [
+     21,
+     21
+    ]
+   ],
+   "mistake": "elbows flare out",
+   "rule": null
+  },
+  "OE5rb": {
+   "exercise": "overhead_extension",
+   "view": "SIDE",
+   "seen": null,
+   "form": "right",
+   "reps": 1,
+   "top": [
+    [
+     4,
+     5
+    ],
+    [
+     16,
+     17
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     10,
+     12
+    ],
+    [
+     21,
+     21
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "OE6wa": {
+   "exercise": "overhead_extension",
+   "view": "FRONT",
+   "seen": null,
+   "form": "wrong",
+   "reps": 2,
+   "top": [
+    [
+     0,
+     0
+    ],
+    [
+     14,
+     16
+    ],
+    [
+     33,
+     33
+    ]
+   ],
+   "bottom": [
+    [
+     6,
+     9
+    ],
+    [
+     25,
+     27
+    ]
+   ],
+   "mistake": "elbows flare out",
+   "rule": null
+  },
+  "OE6ra": {
+   "exercise": "overhead_extension",
+   "view": "FRONT",
+   "seen": null,
+   "form": "right",
+   "reps": 2,
+   "top": [
+    [
+     0,
+     2
+    ],
+    [
+     16,
+     18
+    ],
+    [
+     32,
+     33
+    ]
+   ],
+   "bottom": [
+    [
+     8,
+     10
+    ],
+    [
+     24,
+     27
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "OE6wb": {
+   "exercise": "overhead_extension",
+   "view": "SIDE",
+   "seen": null,
+   "form": "wrong",
+   "reps": 2,
+   "top": [
+    [
+     0,
+     0
+    ],
+    [
+     14,
+     16
+    ],
+    [
+     33,
+     33
+    ]
+   ],
+   "bottom": [
+    [
+     6,
+     9
+    ],
+    [
+     25,
+     27
+    ]
+   ],
+   "mistake": "elbows flare out",
+   "rule": null
+  },
+  "OE6rb": {
+   "exercise": "overhead_extension",
+   "view": "SIDE",
+   "seen": null,
+   "form": "right",
+   "reps": 2,
+   "top": [
+    [
+     0,
+     2
+    ],
+    [
+     16,
+     18
+    ],
+    [
+     32,
+     33
+    ]
+   ],
+   "bottom": [
+    [
+     8,
+     10
+    ],
+    [
+     24,
+     27
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "LR1w": {
+   "exercise": "lean_away_lateral_raise",
+   "view": "FRONT",
+   "seen": null,
+   "form": "wrong",
+   "reps": 2,
+   "top": [
+    [
+     4,
+     4
+    ],
+    [
+     15,
+     15
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     10,
+     10
+    ],
+    [
+     20,
+     20
+    ]
+   ],
+   "mistake": "shoulders shrug up",
+   "rule": null,
+   "arm": "L"
+  },
+  "LR1r": {
+   "exercise": "lean_away_lateral_raise",
+   "view": "FRONT",
+   "seen": null,
+   "form": "right",
+   "reps": 2,
+   "top": [
+    [
+     4,
+     4
+    ],
+    [
+     14,
+     15
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     9,
+     10
+    ],
+    [
+     19,
+     20
+    ]
+   ],
+   "mistake": null,
+   "rule": null,
+   "arm": "L"
+  },
+  "LR2w": {
+   "exercise": "lean_away_lateral_raise",
+   "view": "FRONT",
+   "seen": null,
+   "person": "P1",
+   "form": "wrong",
+   "reps": 2,
+   "top": [
+    [
+     5,
+     6
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     1
+    ],
+    [
+     13,
+     15
+    ],
+    [
+     27,
+     27
+    ]
+   ],
+   "mistake": "arm raised far above the shoulder",
+   "rule": null,
+   "arm": "L"
+  },
+  "LR2r": {
+   "exercise": "lean_away_lateral_raise",
+   "view": "FRONT",
+   "seen": null,
+   "person": "P1",
+   "form": "right",
+   "reps": 2,
+   "top": [
+    [
+     5,
+     6
+    ],
+    [
+     21,
+     23
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     13,
+     15
+    ],
+    [
+     27,
+     27
+    ]
+   ],
+   "mistake": null,
+   "rule": null,
+   "arm": "L"
+  },
+  "LR3w": {
+   "exercise": "lean_away_lateral_raise",
+   "view": "SIDE",
+   "seen": null,
+   "form": "wrong",
+   "reps": 2,
+   "top": [
+    [
+     5,
+     5
+    ],
+    [
+     16,
+     16
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     10,
+     12
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "mistake": "arms straight out to the side instead of slightly forward",
+   "rule": null,
+   "arm": "L"
+  },
+  "LR3r": {
+   "exercise": "lean_away_lateral_raise",
+   "view": "SIDE",
+   "seen": null,
+   "form": "right",
+   "reps": 2,
+   "top": [
+    [
+     5,
+     5
+    ],
+    [
+     16,
+     16
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     10,
+     12
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "mistake": null,
+   "rule": null,
+   "arm": "L"
+  },
+  "LR4w": {
+   "exercise": "lean_away_lateral_raise",
+   "view": "SIDE",
+   "seen": null,
+   "person": "P1",
+   "form": "wrong",
+   "reps": 2,
+   "top": [
+    [
+     4,
+     5
+    ],
+    [
+     17,
+     18
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     10,
+     12
+    ],
+    [
+     21,
+     21
+    ]
+   ],
+   "mistake": "arms straight out to the side and too high",
+   "rule": null,
+   "arm": "L"
+  },
+  "LR4r": {
+   "exercise": "lean_away_lateral_raise",
+   "view": "SIDE",
+   "seen": null,
+   "person": "P1",
+   "form": "right",
+   "reps": 2,
+   "top": [
+    [
+     4,
+     5
+    ],
+    [
+     17,
+     18
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     10,
+     12
+    ],
+    [
+     21,
+     21
+    ]
+   ],
+   "mistake": null,
+   "rule": null,
+   "arm": "L"
+  },
+  "CU1w": {
+   "exercise": "db_bicep_curl",
+   "view": "SIDE",
+   "seen": null,
+   "form": "wrong",
+   "reps": 4,
+   "top": [
+    [
+     10,
+     14
+    ],
+    [
+     25,
+     27
+    ],
+    [
+     37,
+     39
+    ],
+    [
+     48,
+     49
+    ]
+   ],
+   "bottom": [
+    [
+     3,
+     3
+    ],
+    [
+     18,
+     19
+    ],
+    [
+     30,
+     30
+    ],
+    [
+     42,
+     43
+    ]
+   ],
+   "mistake": "arms never straighten at the bottom",
+   "rule": "ARMS_NOT_STRAIGHT",
+   "end": 49
+  },
+  "CU1r": {
+   "exercise": "db_bicep_curl",
+   "view": "SIDE",
+   "seen": null,
+   "form": "right",
+   "reps": 1,
+   "top": [
+    [
+     3,
+     9
+    ],
+    [
+     22,
+     24
+    ]
+   ],
+   "bottom": [
+    [
+     13,
+     14
+    ]
+   ],
+   "mistake": null,
+   "rule": null,
+   "end": 49
+  },
+  "CU2w": {
+   "exercise": "db_bicep_curl",
+   "view": "SIDE",
+   "seen": null,
+   "form": "wrong",
+   "reps": 6,
+   "top": [
+    [
+     0,
+     0
+    ],
+    [
+     9,
+     10
+    ],
+    [
+     18,
+     20
+    ],
+    [
+     30,
+     31
+    ],
+    [
+     41,
+     41
+    ],
+    [
+     50,
+     51
+    ],
+    [
+     60,
+     61
+    ]
+   ],
+   "bottom": [
+    [
+     4,
+     4
+    ],
+    [
+     13,
+     14
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     35,
+     36
+    ],
+    [
+     45,
+     45
+    ],
+    [
+     55,
+     56
+    ]
+   ],
+   "mistake": "reps 1-2 shrug, reps 3-4 elbows forward, reps 5-6 bent wrists",
+   "rule": "ELBOW_FORWARD",
+   "mistake_reps": [
+    3,
+    4
+   ]
+  },
+  "CU2r": {
+   "exercise": "db_bicep_curl",
+   "view": "SIDE",
+   "seen": null,
+   "form": "right",
+   "reps": 6,
+   "top": [
+    [
+     0,
+     0
+    ],
+    [
+     10,
+     10
+    ],
+    [
+     19,
+     20
+    ],
+    [
+     30,
+     30
+    ],
+    [
+     40,
+     41
+    ],
+    [
+     51,
+     51
+    ],
+    [
+     61,
+     61
+    ]
+   ],
+   "bottom": [
+    [
+     4,
+     4
+    ],
+    [
+     14,
+     14
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     34,
+     35
+    ],
+    [
+     45,
+     45
+    ],
+    [
+     55,
+     55
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "CU3w": {
+   "exercise": "db_bicep_curl",
+   "view": "SIDE",
+   "seen": null,
+   "form": "wrong",
+   "reps": 2,
+   "top": [
+    [
+     0,
+     0
+    ],
+    [
+     11,
+     12
+    ],
+    [
+     24,
+     24
+    ]
+   ],
+   "bottom": [
+    [
+     4,
+     5
+    ],
+    [
+     16,
+     17
+    ]
+   ],
+   "mistake": "elbows move forward and up",
+   "rule": "ELBOW_FORWARD"
+  },
+  "CU3r": {
+   "exercise": "db_bicep_curl",
+   "view": "SIDE",
+   "seen": null,
+   "form": "right",
+   "reps": 2,
+   "top": [
+    [
+     0,
+     0
+    ],
+    [
+     11,
+     12
+    ],
+    [
+     23,
+     24
+    ]
+   ],
+   "bottom": [
+    [
+     4,
+     4
+    ],
+    [
+     17,
+     17
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "CU4w": {
+   "exercise": "db_bicep_curl",
+   "view": "SIDE",
+   "seen": null,
+   "person": "P1",
+   "form": "wrong",
+   "reps": 2,
+   "top": [
+    [
+     0,
+     0
+    ],
+    [
+     12,
+     14
+    ],
+    [
+     26,
+     26
+    ]
+   ],
+   "bottom": [
+    [
+     6,
+     6
+    ],
+    [
+     19,
+     21
+    ]
+   ],
+   "mistake": "elbows move forward, front shoulder takes over",
+   "rule": "ELBOW_FORWARD"
+  },
+  "CU4r": {
+   "exercise": "db_bicep_curl",
+   "view": "SIDE",
+   "seen": null,
+   "person": "P1",
+   "form": "right",
+   "reps": 2,
+   "top": [
+    [
+     0,
+     1
+    ],
+    [
+     12,
+     14
+    ],
+    [
+     25,
+     26
+    ]
+   ],
+   "bottom": [
+    [
+     6,
+     6
+    ],
+    [
+     20,
+     20
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "CU5w": {
+   "exercise": "db_bicep_curl",
+   "view": "SIDE",
+   "seen": null,
+   "person": "P1",
+   "form": "wrong",
+   "reps": 2,
+   "top": [
+    [
+     0,
+     0
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     15,
+     15
+    ]
+   ],
+   "bottom": [
+    [
+     3,
+     4
+    ],
+    [
+     12,
+     13
+    ]
+   ],
+   "mistake": "body swings back and forth",
+   "rule": null
+  },
+  "CU5r": {
+   "exercise": "db_bicep_curl",
+   "view": "SIDE",
+   "seen": null,
+   "person": "P1",
+   "form": "right",
+   "reps": 2,
+   "top": [
+    [
+     0,
+     0
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     15,
+     15
+    ]
+   ],
+   "bottom": [
+    [
+     3,
+     3
+    ],
+    [
+     13,
+     13
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "SQ1wa": {
+   "exercise": "back_squat",
+   "view": "SIDE",
+   "seen": null,
+   "form": "wrong",
+   "reps": 1,
+   "top": [
+    [
+     0,
+     1
+    ],
+    [
+     15,
+     19
+    ]
+   ],
+   "bottom": [
+    [
+     8,
+     10
+    ]
+   ],
+   "mistake": "torso and brace (hips and back)",
+   "rule": null
+  },
+  "SQ1ra": {
+   "exercise": "back_squat",
+   "view": "SIDE",
+   "seen": null,
+   "form": "right",
+   "reps": 1,
+   "top": [
+    [
+     0,
+     1
+    ],
+    [
+     15,
+     19
+    ]
+   ],
+   "bottom": [
+    [
+     8,
+     10
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "SQ1wb": {
+   "exercise": "back_squat",
+   "view": "SIDE",
+   "seen": null,
+   "form": "wrong",
+   "reps": 1,
+   "top": [
+    [
+     0,
+     1
+    ],
+    [
+     15,
+     19
+    ]
+   ],
+   "bottom": [
+    [
+     8,
+     10
+    ]
+   ],
+   "mistake": "torso and brace (hips and back)",
+   "rule": null
+  },
+  "SQ1rb": {
+   "exercise": "back_squat",
+   "view": "SIDE",
+   "seen": null,
+   "form": "right",
+   "reps": 1,
+   "top": [
+    [
+     0,
+     1
+    ],
+    [
+     15,
+     19
+    ]
+   ],
+   "bottom": [
+    [
+     8,
+     10
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "SQ2w": {
+   "exercise": "back_squat",
+   "view": "SIDE",
+   "seen": "Q5",
+   "form": "wrong",
+   "reps": 2,
+   "top": [
+    [
+     0,
+     6
+    ],
+    [
+     21,
+     24
+    ],
+    [
+     38,
+     39
+    ]
+   ],
+   "bottom": [
+    [
+     12,
+     15
+    ],
+    [
+     31,
+     33
+    ]
+   ],
+   "mistake": "lower back arches",
+   "rule": null
+  },
+  "SQ2r": {
+   "exercise": "back_squat",
+   "view": "SIDE",
+   "seen": "Q5",
+   "form": "right",
+   "reps": 2,
+   "top": [
+    [
+     0,
+     5
+    ],
+    [
+     21,
+     25
+    ],
+    [
+     39,
+     39
+    ]
+   ],
+   "bottom": [
+    [
+     14,
+     16
+    ],
+    [
+     32,
+     34
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "SQ4w": {
+   "exercise": "back_squat",
+   "view": "SIDE",
+   "seen": null,
+   "person": "P1",
+   "form": "wrong",
+   "reps": 1,
+   "top": [
+    [
+     0,
+     1
+    ]
+   ],
+   "bottom": [
+    [
+     6,
+     12
+    ]
+   ],
+   "mistake": "heels lift",
+   "rule": null
+  },
+  "SQ4r": {
+   "exercise": "back_squat",
+   "view": "SIDE",
+   "seen": null,
+   "person": "P1",
+   "form": "right",
+   "reps": 1,
+   "top": [
+    [
+     0,
+     1
+    ],
+    [
+     15,
+     15
+    ]
+   ],
+   "bottom": [
+    [
+     6,
+     12
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "SQ5w": {
+   "exercise": "back_squat",
+   "view": "SIDE",
+   "seen": null,
+   "person": "P1",
+   "form": "wrong",
+   "reps": 1,
+   "top": [
+    [
+     0,
+     1
+    ],
+    [
+     15,
+     18
+    ]
+   ],
+   "bottom": [
+    [
+     8,
+     10
+    ]
+   ],
+   "mistake": "leans back at the top",
+   "rule": null
+  },
+  "SQ5r": {
+   "exercise": "back_squat",
+   "view": "SIDE",
+   "seen": null,
+   "person": "P1",
+   "form": "right",
+   "reps": 1,
+   "top": [
+    [
+     0,
+     1
+    ],
+    [
+     17,
+     18
+    ]
+   ],
+   "bottom": [
+    [
+     9,
+     13
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "DE1w": {
+   "exercise": "decline_db_press",
+   "view": "FRONT",
+   "seen": "D1m",
+   "form": "wrong",
+   "reps": 2,
+   "top": [
+    [
+     0,
+     0
+    ],
+    [
+     11,
+     13
+    ]
+   ],
+   "bottom": [
+    [
+     6,
+     8
+    ],
+    [
+     18,
+     20
+    ]
+   ],
+   "mistake": "weights lowered towards the shoulders, elbows out",
+   "rule": null
+  },
+  "DE1r": {
+   "exercise": "decline_db_press",
+   "view": "FRONT",
+   "seen": "D1m",
+   "form": "right",
+   "reps": 2,
+   "top": [
+    [
+     0,
+     0
+    ],
+    [
+     11,
+     13
+    ]
+   ],
+   "bottom": [
+    [
+     6,
+     7
+    ],
+    [
+     18,
+     20
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "DE2wa": {
+   "exercise": "decline_db_press",
+   "view": "FRONT",
+   "seen": null,
+   "form": "wrong",
+   "reps": 2,
+   "top": [
+    [
+     0,
+     0
+    ],
+    [
+     11,
+     12
+    ],
+    [
+     23,
+     23
+    ]
+   ],
+   "bottom": [
+    [
+     7,
+     8
+    ],
+    [
+     18,
+     21
+    ]
+   ],
+   "mistake": "elbows flare out (barbell, not dumbbells)",
+   "rule": null
+  },
+  "DE2ra": {
+   "exercise": "decline_db_press",
+   "view": "FRONT",
+   "seen": null,
+   "form": "right",
+   "reps": 2,
+   "top": [
+    [
+     0,
+     0
+    ],
+    [
+     11,
+     12
+    ],
+    [
+     23,
+     23
+    ]
+   ],
+   "bottom": [
+    [
+     7,
+     8
+    ],
+    [
+     18,
+     21
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "DE2wb": {
+   "exercise": "decline_db_press",
+   "view": "SIDE",
+   "seen": null,
+   "form": "wrong",
+   "reps": 2,
+   "top": [
+    [
+     0,
+     0
+    ],
+    [
+     11,
+     12
+    ],
+    [
+     23,
+     23
+    ]
+   ],
+   "bottom": [
+    [
+     7,
+     8
+    ],
+    [
+     18,
+     21
+    ]
+   ],
+   "mistake": "elbows flare out (barbell, not dumbbells)",
+   "rule": "ELBOW_FLARE"
+  },
+  "DE2rb": {
+   "exercise": "decline_db_press",
+   "view": "SIDE",
+   "seen": null,
+   "form": "right",
+   "reps": 2,
+   "top": [
+    [
+     0,
+     0
+    ],
+    [
+     11,
+     12
+    ],
+    [
+     23,
+     23
+    ]
+   ],
+   "bottom": [
+    [
+     7,
+     8
+    ],
+    [
+     18,
+     21
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "DE3wa": {
+   "exercise": "decline_db_press",
+   "view": "FRONT",
+   "seen": "D3m",
+   "form": "wrong",
+   "reps": 3,
+   "top": [
+    [
+     0,
+     1
+    ],
+    [
+     11,
+     12
+    ],
+    [
+     23,
+     24
+    ],
+    [
+     34,
+     35
+    ]
+   ],
+   "bottom": [
+    [
+     6,
+     7
+    ],
+    [
+     17,
+     18
+    ],
+    [
+     29,
+     29
+    ]
+   ],
+   "mistake": "flat back, dumbbells touch at the top",
+   "rule": null
+  },
+  "DE3ra": {
+   "exercise": "decline_db_press",
+   "view": "FRONT",
+   "seen": "D3m",
+   "form": "right",
+   "reps": 4,
+   "top": [
+    [
+     0,
+     1
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     17,
+     18
+    ],
+    [
+     25,
+     26
+    ],
+    [
+     33,
+     34
+    ]
+   ],
+   "bottom": [
+    [
+     5,
+     5
+    ],
+    [
+     13,
+     13
+    ],
+    [
+     21,
+     21
+    ],
+    [
+     29,
+     29
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "DE3wb": {
+   "exercise": "decline_db_press",
+   "view": "SIDE",
+   "seen": "D3m",
+   "form": "wrong",
+   "reps": 3,
+   "top": [
+    [
+     0,
+     1
+    ],
+    [
+     11,
+     12
+    ],
+    [
+     23,
+     24
+    ],
+    [
+     34,
+     35
+    ]
+   ],
+   "bottom": [
+    [
+     6,
+     7
+    ],
+    [
+     17,
+     18
+    ],
+    [
+     29,
+     29
+    ]
+   ],
+   "mistake": "flat back, dumbbells touch at the top",
+   "rule": null
+  },
+  "DE3rb": {
+   "exercise": "decline_db_press",
+   "view": "SIDE",
+   "seen": "D3m",
+   "form": "right",
+   "reps": 4,
+   "top": [
+    [
+     0,
+     1
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     17,
+     18
+    ],
+    [
+     25,
+     26
+    ],
+    [
+     33,
+     34
+    ]
+   ],
+   "bottom": [
+    [
+     5,
+     5
+    ],
+    [
+     13,
+     13
+    ],
+    [
+     21,
+     21
+    ],
+    [
+     29,
+     29
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "FL1w": {
+   "exercise": "flat_db_press",
+   "view": "FRONT",
+   "seen": "F1m",
+   "form": "wrong",
+   "reps": 2,
+   "top": [
+    [
+     0,
+     0
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     17,
+     17
+    ]
+   ],
+   "bottom": [
+    [
+     4,
+     4
+    ],
+    [
+     13,
+     14
+    ]
+   ],
+   "mistake": "weights travel in a wide arc",
+   "rule": null
+  },
+  "FL1r": {
+   "exercise": "flat_db_press",
+   "view": "FRONT",
+   "seen": "F1m",
+   "form": "right",
+   "reps": 2,
+   "top": [
+    [
+     0,
+     0
+    ],
+    [
+     8,
+     9
+    ],
+    [
+     17,
+     17
+    ]
+   ],
+   "bottom": [
+    [
+     4,
+     4
+    ],
+    [
+     13,
+     14
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "FL2w": {
+   "exercise": "flat_db_press",
+   "view": "FRONT",
+   "seen": "I3m",
+   "form": "wrong",
+   "reps": 1,
+   "top": [
+    [
+     0,
+     0
+    ],
+    [
+     7,
+     25
+    ]
+   ],
+   "bottom": [
+    [
+     3,
+     3
+    ],
+    [
+     30,
+     32
+    ]
+   ],
+   "mistake": "elbows locked at the top",
+   "rule": null
+  },
+  "FL2r": {
+   "exercise": "flat_db_press",
+   "view": "FRONT",
+   "seen": "I3m",
+   "form": "right",
+   "reps": 0,
+   "top": [
+    [
+     0,
+     7
+    ]
+   ],
+   "bottom": [
+    [
+     12,
+     12
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "FL3wa": {
+   "exercise": "flat_db_press",
+   "view": "FRONT",
+   "seen": "purplegym",
+   "form": "wrong",
+   "reps": 1,
+   "top": [
+    [
+     4,
+     6
+    ],
+    [
+     17,
+     18
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     12,
+     13
+    ]
+   ],
+   "mistake": "elbows flare out",
+   "rule": null
+  },
+  "FL3ra": {
+   "exercise": "flat_db_press",
+   "view": "FRONT",
+   "seen": "purplegym",
+   "form": "right",
+   "reps": 1,
+   "top": [
+    [
+     4,
+     6
+    ],
+    [
+     17,
+     18
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     12,
+     13
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "FL3wb": {
+   "exercise": "flat_db_press",
+   "view": "SIDE",
+   "seen": "purplegym",
+   "form": "wrong",
+   "reps": 1,
+   "top": [
+    [
+     4,
+     6
+    ],
+    [
+     17,
+     18
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     12,
+     13
+    ]
+   ],
+   "mistake": "elbows flare out",
+   "rule": "ELBOW_FLARE"
+  },
+  "FL3rb": {
+   "exercise": "flat_db_press",
+   "view": "SIDE",
+   "seen": "purplegym",
+   "form": "right",
+   "reps": 1,
+   "top": [
+    [
+     4,
+     6
+    ],
+    [
+     17,
+     18
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     12,
+     13
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "FL4w": {
+   "exercise": "flat_db_press",
+   "view": "FRONT",
+   "seen": "F4m",
+   "form": "wrong",
+   "reps": 3,
+   "top": [
+    [
+     0,
+     0
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     15,
+     15
+    ],
+    [
+     23,
+     26
+    ]
+   ],
+   "bottom": [
+    [
+     4,
+     5
+    ],
+    [
+     12,
+     12
+    ],
+    [
+     19,
+     20
+    ]
+   ],
+   "mistake": "elbows flare out",
+   "rule": null
+  },
+  "FL4r": {
+   "exercise": "flat_db_press",
+   "view": "FRONT",
+   "seen": "F4m",
+   "form": "right",
+   "reps": 3,
+   "top": [
+    [
+     0,
+     0
+    ],
+    [
+     7,
+     7
+    ],
+    [
+     14,
+     14
+    ],
+    [
+     21,
+     21
+    ]
+   ],
+   "bottom": [
+    [
+     4,
+     4
+    ],
+    [
+     10,
+     11
+    ],
+    [
+     18,
+     18
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "IN2w": {
+   "exercise": "incline_db_press",
+   "view": "SIDE",
+   "seen": "I3m",
+   "form": "wrong",
+   "reps": 2,
+   "top": [
+    [
+     0,
+     0
+    ],
+    [
+     10,
+     13
+    ],
+    [
+     23,
+     23
+    ]
+   ],
+   "bottom": [
+    [
+     5,
+     6
+    ],
+    [
+     16,
+     17
+    ]
+   ],
+   "mistake": "weights pressed straight up and down, elbows out",
+   "rule": "ELBOW_FLARE"
+  },
+  "IN2r": {
+   "exercise": "incline_db_press",
+   "view": "SIDE",
+   "seen": "I3m",
+   "form": "right",
+   "reps": 1,
+   "top": [
+    [
+     9,
+     9
+    ],
+    [
+     20,
+     20
+    ]
+   ],
+   "bottom": [
+    [
+     15,
+     15
+    ]
+   ],
+   "mistake": null,
+   "rule": null,
+   "start": 9
+  },
+  "IN4w": {
+   "exercise": "incline_db_press",
+   "view": "FRONT",
+   "seen": "I4m",
+   "form": "wrong",
+   "reps": 0,
+   "top": [
+    [
+     4,
+     9
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     0
+    ],
+    [
+     16,
+     22
+    ]
+   ],
+   "mistake": "not marked in the video",
+   "rule": null
+  },
+  "IN4r": {
+   "exercise": "incline_db_press",
+   "view": "FRONT",
+   "seen": "I4m",
+   "form": "right",
+   "reps": 1,
+   "top": [
+    [
+     8,
+     25
+    ],
+    [
+     47,
+     50
+    ]
+   ],
+   "bottom": [
+    [
+     0,
+     4
+    ],
+    [
+     35,
+     45
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  },
+  "IN6w": {
+   "exercise": "incline_db_press",
+   "view": "SIDE",
+   "seen": "purplegym",
+   "form": "wrong",
+   "reps": 2,
+   "top": [
+    [
+     0,
+     1
+    ],
+    [
+     10,
+     11
+    ],
+    [
+     21,
+     21
+    ]
+   ],
+   "bottom": [
+    [
+     6,
+     6
+    ],
+    [
+     15,
+     16
+    ]
+   ],
+   "mistake": "flat back, no arch",
+   "rule": null
+  },
+  "IN6r": {
+   "exercise": "incline_db_press",
+   "view": "SIDE",
+   "seen": "purplegym",
+   "form": "right",
+   "reps": 2,
+   "top": [
+    [
+     0,
+     1
+    ],
+    [
+     10,
+     12
+    ],
+    [
+     21,
+     21
+    ]
+   ],
+   "bottom": [
+    [
+     6,
+     6
+    ],
+    [
+     17,
+     18
+    ]
+   ],
+   "mistake": null,
+   "rule": null
+  }
+ }
+}

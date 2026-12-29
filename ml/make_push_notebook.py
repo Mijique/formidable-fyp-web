@@ -4,28 +4,29 @@ here = pathlib.Path(__file__).parent
 cells = []
 md = lambda s: cells.append({"cell_type": "markdown", "metadata": {}, "source": s.strip()})
 code = lambda s: cells.append({"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": s.strip()})
-md("""# Formidable: phase models for shoulder press, overhead extension and lateral raise
-**Goal.** Tell from body landmarks whether the arms are at the **top** (straight, or lifted in a raise) or the **bottom**. The app counts reps from this.
+md("""# Formidable: phase models for shoulder press, overhead extension, lateral raise, bicep curl and back squat
+**Goal.** Tell from body landmarks whether the arms are at the **top** (straight, or lifted in a raise) or the **bottom**. For the squat the same six inputs are measured on the legs (hip, knee, ankle), and the top is standing. The app counts reps from this.
 
 **Method.** Same six inputs and same random forest settings as the bench press model. Nothing was tuned for these exercises.
 
-**Files.** `push_dataset.csv` (new exercises) and `rep_phase_dataset.csv` (bench press).""")
+**Files.** `push_dataset.csv` (first clips, correct form), `pairs_dataset.csv` (matched wrong-form and right-form clips) and `rep_phase_dataset.csv` (bench press).""")
 code("""import os
-missing = [f for f in ('push_dataset.csv', 'rep_phase_dataset.csv') if not os.path.exists(f)]
+missing = [f for f in ('push_dataset.csv', 'pairs_dataset.csv', 'rep_phase_dataset.csv') if not os.path.exists(f)]
 if missing:
     from google.colab import files
     print('Choose these files:', missing)
     files.upload()""")
 md("## 1. Data\nFrames between the two phases have no label. They are not used for training.")
 code("""import json, numpy as np, pandas as pd
-push = pd.read_csv('push_dataset.csv')
+push = pd.concat([pd.read_csv('push_dataset.csv'), pd.read_csv('pairs_dataset.csv')], ignore_index=True)
+push = push[~push.exercise.isin(['flat_db_press', 'incline_db_press', 'decline_db_press'])]  # the bench press has its own notebook
 bench = pd.read_csv('rep_phase_dataset.csv').assign(exercise='bench')
 FEATURES = list(push.columns[5:])
 print(push.groupby('exercise').agg(frames=('label', 'size'), labelled=('label', 'count'), clips=('clip', 'nunique'), people=('group', 'nunique')))""")
 md("""## 2. Test on unseen people
 **Leave-one-person-out:** each person is tested by a model that never saw them.
 
-Overhead extension also trains on the bench press frames: with only five people, the model without them missed almost every rep of the one person filmed lying on an incline bench.""")
+Overhead extension also trains on the bench press frames: with only the first five people, the model without them missed almost every rep of the one person filmed lying on an incline bench.""")
 code("""from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
@@ -34,8 +35,10 @@ from sklearn.metrics import accuracy_score, f1_score
 
 FOREST = lambda: RandomForestClassifier(60, max_depth=6, min_samples_leaf=5, class_weight='balanced', random_state=0)
 LOGISTIC = lambda: make_pipeline(StandardScaler(), LogisticRegression(class_weight='balanced'))
-EXTRA = {'db_shoulder_press': False, 'overhead_extension': True, 'lean_away_lateral_raise': False}
-NAMES = {'db_shoulder_press': 'ShoulderPress', 'overhead_extension': 'OverheadExtension', 'lean_away_lateral_raise': 'LateralRaise'}
+EXTRA = {'db_shoulder_press': False, 'overhead_extension': True, 'lean_away_lateral_raise': False,
+         'db_bicep_curl': False, 'back_squat': False}
+NAMES = {'db_shoulder_press': 'ShoulderPress', 'overhead_extension': 'OverheadExtension', 'lean_away_lateral_raise': 'LateralRaise',
+         'db_bicep_curl': 'BicepCurl', 'back_squat': 'Squat'}
 
 def fit(make, d, use_bench):
     t = pd.concat([d, bench]) if use_bench else d
@@ -60,7 +63,7 @@ for ex, use_bench in EXTRA.items():
         rows.append([ex, name, accuracy_score(d.label[known] == 'top', p[known] > 0.5), f1_score(d.label[known] == 'top', p[known] > 0.5)])
     probs.append(pd.DataFrame({'clip': d['clip'], 'time_ms': d.time_ms, 'p': results['Random forest (used)'].round(4)}))
 print(pd.DataFrame(rows, columns=['Exercise', 'Model', 'Accuracy', 'F1']).set_index(['Exercise', 'Model']).round(3))""")
-md("## 3. Export for the app\nThe `phaseModel....json` files go to `web/src/ai/`. `heldout_push.csv` is used by `evaluate_push.ts`.")
+md("## 3. Export for the app\nThe `phaseModel....json` files go to `web/src/ai/`. `heldout_push.csv` is used by `evaluate_push.ts` and `evaluate_pairs.ts`.")
 code("""for ex, use_bench in EXTRA.items():
     trees = []
     for e in fit(FOREST, push[push.exercise == ex], use_bench).estimators_:
@@ -73,7 +76,7 @@ code("""for ex, use_bench in EXTRA.items():
     print(f, os.path.getsize(f) // 1024, 'KB')
 pd.concat(probs).to_csv('heldout_push.csv', index=False)""")
 md("""## 4. Limits
-- Five or six people per exercise is very few. Scores near 100% mean the two phases look very different, not that the model is perfect.
+- Eight to ten people per exercise is still few. Scores near 100% mean the two phases look very different, not that the model is perfect.
 - Frames between the phases are not labelled, so they are not part of the accuracy.
 - The videos are tutorial clips from the internet, labelled by one rater.""")
 src = "\n\n".join(c["source"] for c in cells if c["cell_type"] == "code")

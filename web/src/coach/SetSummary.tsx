@@ -40,7 +40,7 @@ export function SetSummary({
         <section>
           <h2 className="font-semibold">Check these, then try again</h2>
           <ul className="mt-2.5 list-disc space-y-2 pl-5 text-muted">
-            <li>{outcome.camera === 'A_SIDE' || setup.oneArm ? 'Your whole arm (shoulder, elbow, wrist) is in the frame.' : 'Both arms are in the frame.'}</li>
+            <li>{setup.legs ? 'Your hips, knees and feet are in the frame.' : outcome.camera === 'A_SIDE' || setup.oneArm ? 'Your whole arm (shoulder, elbow, wrist) is in the frame.' : 'Both arms are in the frame.'}</li>
             <li>{setup.startCheck}</li>
             <li>The room is bright and the phone does not move.</li>
           </ul>

@@ -37,18 +37,21 @@ describe('Formidable API', () => {
     expect(flat.rules).toHaveLength(5);
     expect(flat.steps.length).toBeGreaterThan(0);
     expect(res.body.schedule).toHaveLength(7);
-    expect(res.body.mistakeTypes).toHaveLength(7);
+    expect(res.body.mistakeTypes).toHaveLength(11);
   });
 
   it('adds new exercises to a database that is already in use', async () => {
     await db.query("DELETE FROM exercises WHERE exercise_id = 'lean_away_lateral_raise'");
     await db.query("DELETE FROM mistake_types WHERE mistake_code = 'LOW_RAISE'");
     await db.query("UPDATE exercises SET name = 'old name' WHERE exercise_id = 'flat_db_press'");
+    await db.query("INSERT INTO exercises (exercise_id, name, split_day, muscles) VALUES ('goblet_squat', 'placeholder', 'LEG', '')");
     await migrateAndSeed(db);
     const res = await request(app).get('/api/catalog').set('x-test-user', 'a').expect(200);
     const byId = (id: string) => res.body.exercises.find((e: { exerciseId: string }) => e.exerciseId === id);
     expect(byId('lean_away_lateral_raise').rules).toHaveLength(3);
     expect(byId('lean_away_lateral_raise').steps).toHaveLength(4);
+    expect(byId('goblet_squat')).toBeUndefined();
+    expect(byId('back_squat').rules).toHaveLength(2);
     expect(byId('flat_db_press').name).toBe('Flat Dumbbell Bench Press');
   });
 

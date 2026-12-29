@@ -5,6 +5,10 @@ export interface CoachSetup {
   cameras: { value: CameraPosition; label: string; hint: string }[];
   /** True when the user must say which arm holds the dumbbell. */
   oneArm: boolean;
+  /** True when the coach watches the legs. */
+  legs?: boolean;
+  /** Heading above the weight, when it is not one weight per dumbbell. */
+  weightLabel?: string;
   startCue: string;
   startCheck: string;
   note?: string;
@@ -16,8 +20,8 @@ const BENCH: CoachSetup = {
     { value: 'B_FOOT_END', label: 'At the foot end', hint: 'Raised above your knees, facing your chest. Checks both arms.' },
   ],
   oneArm: false,
-  startCue: 'Start when your arms are straight.',
-  startCheck: 'You start each set with your arms fully straight.',
+  startCue: 'Start when your arms are almost straight.',
+  startCheck: 'You start each set with your arms almost straight.',
 };
 
 const OTHERS: Record<string, CoachSetup> = {
@@ -38,6 +42,24 @@ const OTHERS: Record<string, CoachSetup> = {
     oneArm: true,
     startCue: 'Start with your arm down.',
     startCheck: 'You start each set with your arm hanging down.',
+  },
+  db_bicep_curl: {
+    cameras: [
+      { value: 'A_SIDE', label: 'Beside you', hint: 'About 2 m away, at chest height. The coach follows the arm nearest the phone.' },
+      { value: 'B_FOOT_END', label: 'In front of you', hint: 'About 2 m away, at chest height. Curl both arms together.' },
+    ],
+    oneArm: false,
+    startCue: 'Start with your arms hanging straight.',
+    startCheck: 'You start each set with your arms hanging straight.',
+  },
+  back_squat: {
+    cameras: [{ value: 'A_SIDE', label: 'Beside you', hint: 'About 3 m away, at hip height. Your whole body must be in view, from head to feet.' }],
+    oneArm: false,
+    legs: true,
+    weightLabel: 'Total weight on your back',
+    startCue: 'Start when you are standing with the bar on your back.',
+    startCheck: 'You stand up fully before the first rep and between reps.',
+    note: 'Stand up fully between reps, or two reps can count as one.',
   },
 };
 

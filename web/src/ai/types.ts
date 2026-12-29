@@ -30,6 +30,10 @@ export const LM = {
   RIGHT_WRIST: 16,
   LEFT_HIP: 23,
   RIGHT_HIP: 24,
+  LEFT_KNEE: 25,
+  RIGHT_KNEE: 26,
+  LEFT_ANKLE: 27,
+  RIGHT_ANKLE: 28,
 } as const;
 
 /** Lines drawn for the skeleton overlay (arms and torso). */
@@ -42,6 +46,18 @@ export const SKELETON: [number, number][] = [
   [LM.LEFT_SHOULDER, LM.LEFT_HIP],
   [LM.RIGHT_SHOULDER, LM.RIGHT_HIP],
   [LM.LEFT_HIP, LM.RIGHT_HIP],
+];
+
+/** Lines drawn when the coach watches the legs. */
+export const LEG_SKELETON: [number, number][] = [
+  [LM.LEFT_SHOULDER, LM.RIGHT_SHOULDER],
+  [LM.LEFT_SHOULDER, LM.LEFT_HIP],
+  [LM.RIGHT_SHOULDER, LM.RIGHT_HIP],
+  [LM.LEFT_HIP, LM.RIGHT_HIP],
+  [LM.LEFT_HIP, LM.LEFT_KNEE],
+  [LM.LEFT_KNEE, LM.LEFT_ANKLE],
+  [LM.RIGHT_HIP, LM.RIGHT_KNEE],
+  [LM.RIGHT_KNEE, LM.RIGHT_ANKLE],
 ];
 
 /** One technique rule from the knowledge base (table exercise_rules). */
@@ -67,7 +83,7 @@ export const RuleMetric = {
   TORSO_ANGLE_RANGE: 'torso_angle_range',
 } as const;
 
-/** Measurements for one finished rep. */
+/** Measurements for one finished rep. For a squat the elbow angles are knee angles. */
 export interface RepMetrics {
   minElbowAngle: number;
   maxElbowAngle: number;

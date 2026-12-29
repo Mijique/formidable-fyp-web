@@ -1,5 +1,5 @@
 {
- "note": "Labelled by eye from frame strips at 4 frames per second, before looking at any model output. top/bottom are inclusive cell ranges (cell / 4 = seconds from the clip start). top = arms extended (press, extension) or arm raised (lateral raise). reps = full cycles that start and end at the top (press, extension) or start and end with the arm down (raise). group = same person or source. video/start_s = where the clip is cut from. arm = the arm holding the dumbbell.",
+ "note": "Labelled by eye from frame strips at 4 frames per second, before looking at any model output. top/bottom are inclusive cell ranges (cell / 4 = seconds from the clip start). top = arms extended (press, extension) or arm raised (lateral raise). reps = full cycles that start and end at the top (press, extension) or start and end with the arm down (raise). group = same person or source. video/start_s = where the clip is cut from. arm = the arm holding the dumbbell. Curl: top = arms hanging straight, bottom = curled. Squat: top = standing, bottom = lowest position; Q1 has quick reps that do not fully straighten.",
  "clips": {
   "S1a": {"video":"S1","start_s":0.0,"exercise":"db_shoulder_press","group":"capgym","view":"FRONT","reps":0,"top":[[4,6]],"bottom":[[0,1]]},
   "S1b": {"video":"S1","start_s":7.5,"exercise":"db_shoulder_press","group":"capgym","view":"FRONT","reps":0,"top":[[1,7]],"bottom":[[9,12]]},
@@ -19,6 +19,18 @@
   "O2": {"video":"O2","start_s":0.0,"exercise":"overhead_extension","group":"O2","view":"FRONT","reps":1,"top":[[0,1],[57,59]],"bottom":[[6,54]]},
   "O3": {"video":"O3","start_s":12.0,"exercise":"overhead_extension","group":"O3","view":"FRONT","reps":2,"top":[[30,47],[69,74],[86,86]],"bottom":[[2,24],[56,65],[79,83]]},
   "O4": {"video":"O4","start_s":0.0,"exercise":"overhead_extension","group":"O4","view":"SIDE","reps":5,"top":[[0,0],[10,11],[21,22],[32,33],[44,45],[57,57]],"bottom":[[3,7],[15,18],[26,29],[37,41],[49,54]]},
-  "O5": {"video":"O5","start_s":0.0,"exercise":"overhead_extension","group":"O5","view":"FRONT","reps":4,"top":[[0,2],[11,13],[22,24],[31,34],[42,42]],"bottom":[[6,8],[16,18],[27,28],[37,39]]}
+  "O5": {"video":"O5","start_s":0.0,"exercise":"overhead_extension","group":"O5","view":"FRONT","reps":4,"top":[[0,2],[11,13],[22,24],[31,34],[42,42]],"bottom":[[6,8],[16,18],[27,28],[37,39]]},
+  "C1": {"video":"C1","start_s":1.0,"exercise":"db_bicep_curl","group":"C1","view":"SIDE","reps":4,"top":[[0,17],[30,41],[53,65],[77,88],[100,104]],"bottom":[[21,22],[44,46],[68,70],[91,93]]},
+  "C2": {"video":"C2","start_s":0.0,"exercise":"db_bicep_curl","group":"C2","view":"SIDE","reps":3,"top":[[6,8],[15,18],[26,29],[39,41]],"bottom":[[1,2],[11,12],[21,22],[33,34]]},
+  "C4": {"video":"C4","start_s":7.0,"exercise":"db_bicep_curl","group":"C4","view":"SIDE","reps":2,"top":[[0,9],[23,35],[49,52]],"bottom":[[14,16],[40,42]]},
+  "C5": {"video":"C5","start_s":14.0,"exercise":"db_bicep_curl","group":"C5","view":"FRONT","reps":3,"top":[[0,10],[29,36],[50,52],[65,77]],"bottom":[[18,22],[42,45],[56,58]]},
+  "Q1": {"video":"Q1","start_s":54.5,"exercise":"back_squat","group":"Q1","view":"SIDE","reps":9,"top":[[0,13],[26,26],[34,51],[63,64],[74,75],[84,84],[89,90],[95,95],[100,100],[106,108]],"bottom":[[21,22],[30,30],[58,60],[70,71],[80,82],[87,87],[92,92],[98,98],[103,104]]},
+  "Q2": {"video":"Q2","start_s":0.0,"exercise":"back_squat","group":"Q2","view":"SIDE","reps":3,"top":[[0,1],[9,11],[19,22],[30,30]],"bottom":[[4,6],[15,16],[26,27]]},
+  "Q3": {"video":"Q3","start_s":30.0,"exercise":"back_squat","group":"Q3","view":"SIDE","reps":2,"top":[[0,15],[26,35],[45,48]],"bottom":[[19,22],[39,41]]},
+  "Q4": {"video":"Q4","start_s":27.5,"exercise":"back_squat","group":"Q4","view":"SIDE","reps":2,"top":[[2,25],[59,72],[91,98]],"bottom":[[37,55],[81,88]]},
+  "Q5a": {"video":"Q5","start_s":0.0,"exercise":"back_squat","group":"Q5","view":"FRONT","reps":1,"top":[[0,1],[11,11]],"bottom":[[4,8]]},
+  "Q5b": {"video":"Q5","start_s":26.5,"exercise":"back_squat","group":"Q5","view":"SIDE","reps":1,"top":[[1,1],[16,16]],"bottom":[[4,12]]},
+  "Q6a": {"video":"Q6","start_s":3.5,"exercise":"back_squat","group":"Q6","view":"SIDE","reps":2,"top":[[1,1],[18,20],[36,36]],"bottom":[[8,14],[27,32]]},
+  "Q6b": {"video":"Q6","start_s":18.5,"exercise":"back_squat","group":"Q6","view":"SIDE","reps":1,"top":[[0,1],[18,19]],"bottom":[[8,14]]}
  }
 }

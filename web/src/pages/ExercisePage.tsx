@@ -22,8 +22,8 @@ export default function ExercisePage() {
       {e.exerciseId === 'flat_db_press' && (
         <div className="grid grid-cols-2 gap-4 text-center text-sm font-semibold">
           <figure>
-            <Lifter up label="Dumbbell above the chest, arm straight" />
-            <figcaption className="mt-1.5">Top: arms straight</figcaption>
+            <Lifter up label="Dumbbell above the chest, arm almost straight" />
+            <figcaption className="mt-1.5">Top: arms almost straight, elbows not locked</figcaption>
           </figure>
           <figure>
             <Lifter label="Dumbbell beside the chest, elbow bent" />

@@ -61,6 +61,7 @@ function Coach({ profile }: { profile: Profile }) {
   const place = setup.cameras.find((c) => c.value === chosenCamera) ?? setup.cameras[0];
   const camera = place.value;
   const arm = setup.oneArm ? chosenArm : null;
+  const weightLabel = setup.weightLabel ?? (setup.oneArm ? 'Weight of the dumbbell' : 'Weight of each dumbbell');
 
   // Start from the weight used last time for this exercise.
   const lastWeight = stats?.records.find((r) => r.exerciseId === exerciseId)?.lastWeight;
@@ -193,7 +194,7 @@ function Coach({ profile }: { profile: Profile }) {
       </section>
 
       <section>
-        <h2 className="mb-2.5 font-semibold">{setup.oneArm ? 'Weight of the dumbbell' : 'Weight of each dumbbell'}</h2>
+        <h2 className="mb-2.5 font-semibold">{weightLabel}</h2>
         <div className="flex items-center justify-between gap-3">
           <Button variant="secondary" size="icon" className="h-14 w-14" onClick={() => changeWeight(-weightStep(profile))} aria-label="Less weight">
             <Minus className="h-6 w-6" />
@@ -204,7 +205,7 @@ function Coach({ profile }: { profile: Profile }) {
               inputMode="decimal"
               min={0}
               step="0.5"
-              aria-label={`Weight of each dumbbell in ${unit}`}
+              aria-label={`${weightLabel} in ${unit}`}
               className="rounded-lg bg-transparent text-right"
               style={{ width: `${String(shownWeight).length + 0.5}ch` }}
               value={shownWeight}

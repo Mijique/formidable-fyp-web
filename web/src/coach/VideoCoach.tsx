@@ -8,6 +8,7 @@ import type { CameraPosition } from '@/ai/types';
 import type { Exercise, Profile } from '@/lib/api';
 import { Button, PageHeader, ProgressBar, Spinner } from '@/components/ui';
 import { buildSession, drawSkeleton, outcomeOf, shortName, sizeCanvas, type SetOutcome } from './shared';
+import { setupOf } from './setup';
 
 /** Analyses a recorded set from the gallery with the same AI as Live Coach (silent, no voice). */
 export function VideoCoach({
@@ -59,7 +60,7 @@ export function VideoCoach({
             sizeCanvas(canvas, source.width, source.height);
             const ctx = canvas.getContext('2d')!;
             ctx.drawImage(source, 0, 0);
-            drawSkeleton(ctx, frame.points, state.showMistake);
+            drawSkeleton(ctx, frame.points, state.showMistake, setupOf(exercise.exerciseId).legs);
           },
           setProgress,
           abort.signal,

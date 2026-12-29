@@ -1,5 +1,5 @@
 import { extractBenchMetrics, MovingAverage } from './geometry';
-import { handsRaised, movementOf, oneArm, type Arm } from './movements';
+import { handsRaised, legsAsArms, movementOf, oneArm, type Arm } from './movements';
 import { phaseFeatures } from './phaseFeatures';
 import { topProbability } from './phaseModel';
 import type { RepEvent } from './repCounter';
@@ -33,6 +33,7 @@ export interface CoachExercise {
 }
 
 export const NOT_VISIBLE_MESSAGE = 'Adjust the phone so both arms are fully visible';
+export const LEGS_NOT_VISIBLE_MESSAGE = 'Adjust the phone so your hips, knees and feet are fully visible';
 export const ARM_NOT_VISIBLE_MESSAGE = 'Adjust the phone so your lifting arm is fully visible';
 
 /** Runs one set: landmarks in → reps, scores and corrections out. Feed frames in time order. */
@@ -69,16 +70,18 @@ export class CoachSession {
   }
 
   onFrame(input: PoseFrame): CoachState {
-    const frame = this.arm ? oneArm(input, this.arm) : input;
+    const legs = this.movement.legs;
+    const frame = legs ? legsAsArms(input) : this.arm ? oneArm(input, this.arm) : input;
     // One arm is measured the way the side camera does it: the best seen arm.
     const m = extractBenchMetrics(frame, this.arm ? 'A_SIDE' : this.camera);
     if (!m.armsVisible) {
-      this.state = { ...this.state, armsVisible: false, showMistake: false, message: this.arm ? ARM_NOT_VISIBLE_MESSAGE : NOT_VISIBLE_MESSAGE };
+      this.state = { ...this.state, armsVisible: false, showMistake: false, message: legs ? LEGS_NOT_VISIBLE_MESSAGE : this.arm ? ARM_NOT_VISIBLE_MESSAGE : NOT_VISIBLE_MESSAGE };
       return this.state;
     }
 
     const elbow = this.smoothElbow.add(m.elbowAngle);
-    const flare = m.flareAngle != null ? this.smoothFlare.add(m.flareAngle) : null;
+    // For the legs this would be the hip angle, which no squat rule uses.
+    const flare = !legs && m.flareAngle != null ? this.smoothFlare.add(m.flareAngle) : null;
     let message = this.state.armsVisible ? this.state.message : null;
 
     // Bench angle check: side camera, before the first rep.

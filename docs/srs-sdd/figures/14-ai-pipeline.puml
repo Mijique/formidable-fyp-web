@@ -7,18 +7,18 @@ skinparam ArrowColor #333333
 start
 :Camera frame or video frame;
 :MediaPipe PoseLandmarker\n(33 landmarks, 2D and 3D);
-if (Arm landmarks visible?) then (yes)
-  :Calculate elbow, flare and torso angles\nand smooth them;
-  :Random Forest of the chosen exercise\nprobability that the arms are at the top; <<#FFE3D3>>
-  :RepCounter or RaiseCounter\ntop above 0.6, bottom below 0.4;
-  if (Arms back at the start?) then (yes)
+if (Arm (or leg) landmarks visible?) then (yes)
+  :Calculate elbow (or knee), flare and torso angles\nand smooth them;
+  :Random Forest of the chosen exercise\nprobability of the top position; <<#FFE3D3>>
+  :RepCounter or RaiseCounter\ntop above 0.6 (curl 0.8), bottom below 0.4;
+  if (Repetition counted?) then (yes)
     :RuleEngine\nrules from the database, beginner tolerance;
     :FeedbackManager\n3 s cooldown, 1.5 s gap;
     :Voice cue, text, red or green skeleton;
   else (no)
   endif
   if (Rep finished?) then (yes)
-    :Check lockout (press and extension);
+    :Check the top position (press, extension, curl);
     :FormScorer (0 to 100);
   else (no)
   endif

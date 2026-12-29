@@ -2,7 +2,7 @@ import { PHASE_MODELS, type PhaseModel } from './phaseModel';
 import { RaiseCounter } from './raiseCounter';
 import { RepCounter, type RepEvent } from './repCounter';
 import { repScore, weightedScore } from './scoring';
-import { LM, type CameraPosition, type PoseFrame, type RepMetrics } from './types';
+import { LM, type CameraPosition, type PoseFrame, type PosePoint, type RepMetrics } from './types';
 
 export type Arm = 'LEFT' | 'RIGHT';
 
@@ -18,6 +18,8 @@ export interface Movement {
   model: PhaseModel;
   /** The top position is above the head, so hands below the shoulders (dumbbells on the thighs) are never the top. */
   overhead?: boolean;
+  /** The knees do the work, not the elbows. */
+  legs?: boolean;
   newCounter(): Counter;
   score(m: RepMetrics, camera: CameraPosition): number;
 }
@@ -43,6 +45,18 @@ const OTHERS: Record<string, Movement> = {
     newCounter: () => new RaiseCounter(),
     score: (m) => weightedScore([[0.45, m.maxFlareAngle ?? 0, 80, 50], [0.2, m.minElbowAngle, 120, 90], [0.35, m.eccentricSec, 0.8, 0.3]]),
   },
+  db_bicep_curl: {
+    // Counted a little later than the others: at 0.6 the rep was counted halfway down and the lowering looked too fast.
+    model: PHASE_MODELS.bicepCurl,
+    newCounter: () => new RepCounter(0.8, undefined, undefined, undefined, true),
+    score: (m) => weightedScore([[0.3, m.minElbowAngle, 92, 125], [0.25, m.maxElbowAngle, 134, 105], [0.25, m.eccentricSec, 0.7, 0.2], [0.2, m.maxFlareAngle ?? 0, 29, 59]]),
+  },
+  back_squat: {
+    model: PHASE_MODELS.squat,
+    legs: true,
+    newCounter: () => new RepCounter(),
+    score: (m) => weightedScore([[0.6, m.minElbowAngle, 102, 135], [0.4, m.eccentricSec, 1, 0.4]]),
+  },
 };
 
 export const movementOf = (exerciseId: string): Movement => OTHERS[exerciseId] ?? BENCH;
@@ -52,6 +66,21 @@ export function handsRaised({ points: p }: PoseFrame): boolean {
   const [shoulder, wrist] =
     p[LM.LEFT_WRIST].visibility >= p[LM.RIGHT_WRIST].visibility ? [p[LM.LEFT_SHOULDER], p[LM.LEFT_WRIST]] : [p[LM.RIGHT_SHOULDER], p[LM.RIGHT_WRIST]];
   return wrist.y < shoulder.y;
+}
+
+const LEG_FOR_ARM: [arm: number, leg: number][] = [
+  [LM.LEFT_SHOULDER, LM.LEFT_HIP], [LM.LEFT_ELBOW, LM.LEFT_KNEE], [LM.LEFT_WRIST, LM.LEFT_ANKLE], [LM.LEFT_HIP, LM.LEFT_SHOULDER],
+  [LM.RIGHT_SHOULDER, LM.RIGHT_HIP], [LM.RIGHT_ELBOW, LM.RIGHT_KNEE], [LM.RIGHT_WRIST, LM.RIGHT_ANKLE], [LM.RIGHT_HIP, LM.RIGHT_SHOULDER],
+];
+
+/** Puts hip, knee and ankle where shoulder, elbow and wrist are expected, so a squat uses the same code as a press. */
+export function legsAsArms(frame: PoseFrame): PoseFrame {
+  const swap = (from: PosePoint[]) => {
+    const to = [...from];
+    if (from.length > LM.RIGHT_ANKLE) for (const [arm, leg] of LEG_FOR_ARM) to[arm] = from[leg];
+    return to;
+  };
+  return { ...frame, points: swap(frame.points), world: frame.world && swap(frame.world) };
 }
 
 /** Hides the other arm, so everything after this only sees the arm holding the dumbbell. */

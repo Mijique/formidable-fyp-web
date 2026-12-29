@@ -16,10 +16,10 @@ if (Permission granted?) then (yes)
   :Show 10-second countdown;
   repeat
     :Detect 33 pose landmarks;
-    if (Arms visible?) then (yes)
+    if (Body visible?) then (yes)
       :Calculate joint angles;
       :Random Forest predicts\ntop or bottom;
-      if (Arms back at the start?) then (yes)
+      if (Repetition counted?) then (yes)
         :Count rep and check rules;
         :Score rep, show text, speak cue,\ncolour skeleton;
       else (no)

@@ -34,11 +34,15 @@ interface KnowledgeBase {
 /** Names and coaching tips for each mistake the rules can detect. */
 const MISTAKE_TYPES: [code: string, label: string, tip: string][] = [
   ['SHALLOW_DEPTH', 'Not lowering deep enough', 'Lower the dumbbells all the way before you press again.'],
-  ['NO_LOCKOUT', 'Not extending fully at the top', 'Finish every rep with your arms straight.'],
+  ['NO_LOCKOUT', 'Stopping too low at the top', 'Finish every rep with your arms almost straight, without locking your elbows.'],
   ['FAST_ECCENTRIC', 'Lowering too fast', 'Take about 2 seconds on the way down. Control builds strength.'],
   ['ELBOW_FLARE', 'Elbows flaring out', 'Keep your elbows about 45-60 degrees from your body, like an arrow, not a T.'],
   ['LOW_RAISE', 'Not raising high enough', 'Lift until your arm is level with your shoulder.'],
   ['BENT_ELBOW', 'Bending the elbow too much', 'Keep only a slight bend in your elbow, and hold it for the whole set.'],
+  ['LOW_CURL', 'Not curling high enough', 'Bring the dumbbells up towards your shoulders on every rep.'],
+  ['ELBOW_FORWARD', 'Elbows moving forward', 'Keep your elbows beside your ribs, so your biceps do the work.'],
+  ['ARMS_NOT_STRAIGHT', 'Not lowering all the way', 'Finish every rep with your arms hanging straight.'],
+  ['SHALLOW_SQUAT', 'Not squatting deep enough', 'Sit down until your thighs are about level with the floor. Use less weight if you cannot.'],
   ['WRONG_BENCH_ANGLE', 'Wrong bench angle', 'Incline press works best at about 30 degrees.'],
 ];
 
@@ -74,6 +78,11 @@ async function saveKnowledgeBase(db: Pick<Db, 'query'>, kb: KnowledgeBase): Prom
       await db.query('INSERT INTO exercise_common_mistakes (exercise_id, position, description) VALUES ($1, $2, $3)', [e.exerciseId, i + 1, m]);
     }
   }
+  // The two placeholders from the first version. Kept if someone has a set saved with one.
+  await db.query(
+    `DELETE FROM exercises e WHERE exercise_id IN ('db_row', 'goblet_squat')
+       AND NOT EXISTS (SELECT 1 FROM set_records s WHERE s.exercise_id = e.exercise_id)`,
+  );
   for (const r of kb.rules) {
     await db.query(
       `INSERT INTO exercise_rules (rule_id, exercise_id, camera_position, mistake_code, metric, operator, threshold,

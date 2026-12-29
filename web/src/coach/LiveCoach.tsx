@@ -140,7 +140,7 @@ export function LiveCoach({
             sizeCanvas(canvas, frame.width, frame.height);
             const ctx = canvas.getContext('2d')!;
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            drawSkeleton(ctx, frame.points, state.showMistake);
+            drawSkeleton(ctx, frame.points, state.showMistake, setup.legs);
           }
           setHud(state);
         } catch (e) {
@@ -156,7 +156,7 @@ export function LiveCoach({
       alive = false;
       cancelAnimationFrame(raf);
     };
-  }, [phase]);
+  }, [phase, setup]);
 
   const endSet = useCallback(() => {
     const session = sessionRef.current;

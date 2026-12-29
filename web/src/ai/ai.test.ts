@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { angleAt, torsoInclineDeg } from './geometry';
 import { RepCounter, type RepEvent } from './repCounter';
 import { RaiseCounter } from './raiseCounter';
-import { handsRaised, movementOf, oneArm } from './movements';
+import { handsRaised, legsAsArms, movementOf, oneArm } from './movements';
 import model from './phaseModel.json';
 import { PHASE_FEATURES } from './phaseFeatures';
 import { PHASE_MODELS, topProbability } from './phaseModel';
@@ -46,6 +46,30 @@ describe('RepCounter', () => {
     const c = new RepCounter();
     feed(c, [80, 80, ...move(80, 150, 10), 150]);
     expect(c.repCount).toBe(0);
+  });
+
+  it('counts one rep when the model wavers at the top, and keeps the best lockout', () => {
+    const c = new RepCounter();
+    const events = feed(c, [150, 150, ...move(150, 80, 15), ...move(80, 135, 8), 135, 135, 120, 120, 120, 120, 150, 150, 150, 150]);
+    expect(c.repCount).toBe(1);
+    events.push(...c.finish());
+    const done = events.filter((e) => e.type === 'completed') as Extract<RepEvent, { type: 'completed' }>[];
+    expect(done.map((d) => d.metrics.maxElbowAngle)).toEqual([150]);
+  });
+
+  it('times the lowering of a curl after the arm bends, not before', () => {
+    const c = new RepCounter(undefined, undefined, undefined, undefined, true);
+    const events = feed(c, [160, 160, ...move(160, 70, 5), 70, 70, ...move(70, 160, 20), 160, 160]);
+    expect(c.repCount).toBe(1);
+    const bottom = events.find((e) => e.type === 'bottom') as Extract<RepEvent, { type: 'bottom' }>;
+    expect(bottom.eccentricSec).toBeGreaterThan(1.2); // 2 s down, cut short when the rep is counted at 130°
+  });
+
+  it('counts two real reps', () => {
+    const c = new RepCounter();
+    const rep = [...move(150, 80, 8), ...move(80, 150, 8)];
+    feed(c, [150, 150, ...rep, 150, 150, ...rep, 150, 150]);
+    expect(c.repCount).toBe(2);
   });
 
   it('ignores one wrong frame from the model', () => {
@@ -201,6 +225,15 @@ describe('streak', () => {
     expect(streak([now, now - day, now - 2 * day, now - 4 * day], now)).toBe(3);
     expect(streak([now - day, now - 2 * day], now)).toBe(2); // trained yesterday, not yet today
     expect(streak([now - 3 * day], now)).toBe(0);
+  });
+});
+
+describe('legsAsArms', () => {
+  it('measures the knee where the elbow is expected, and leaves the input alone', () => {
+    const points = Array.from({ length: 33 }, (_, i) => p(i, 0));
+    const out = legsAsArms({ timestampMs: 0, points, width: 1, height: 1 }).points;
+    expect([11, 13, 15, 23, 12, 14, 16, 24].map((i) => out[i].x)).toEqual([23, 25, 27, 11, 24, 26, 28, 12]);
+    expect(points[11].x).toBe(11);
   });
 });
 

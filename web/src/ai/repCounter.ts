@@ -20,6 +20,8 @@ const TRAVEL_MARGIN = 0.15;
  *   WAITING_FOR_TOP → (p > 0.6) → TOP → (p < 0.4) → BOTTOM → (p > 0.6) → TOP   rep counted, emits "bottom"
  *
  * "completed" is emitted when the next descent starts or on finish(), so the full lockout angle is captured.
+ * With `lowersToTop` (a curl) the weight is lowered on the way back to the top, so that part is timed instead.
+ * Reaching the top again within `minRepMs` is the same rep: the model wavered, nobody presses that fast.
  */
 export class RepCounter {
   phase: Phase = 'WAITING_FOR_TOP';
@@ -30,11 +32,14 @@ export class RepCounter {
   private samples: Sample[] = [];
   private maxAngle = 0;
   private pending: Bottom | null = null;
+  private countedAtMs = -Infinity;
 
   constructor(
     private readonly enterTop = 0.6,
     private readonly leaveTop = 0.4,
     private readonly smoothingMs = 250,
+    private readonly minRepMs = 1000,
+    private readonly lowersToTop = false,
   ) {}
 
   onFrame(timestampMs: number, topProbability: number, elbowAngle: number, flareAngle: number | null = null): RepEvent[] {
@@ -44,21 +49,24 @@ export class RepCounter {
     const p = this.window.reduce((s, w) => s + w.p, 0) / this.window.length;
 
     const events: RepEvent[] = [];
+    const sameRep = timestampMs - this.countedAtMs < this.minRepMs;
+    if (this.phase === 'BOTTOM' && !sameRep) this.finalizePending(events);
     if (this.phase !== 'WAITING_FOR_TOP') this.samples.push({ ms: timestampMs, elbow: elbowAngle, flare: flareAngle });
     if (this.phase === 'TOP') {
       this.maxAngle = Math.max(this.maxAngle, elbowAngle);
       if (p < this.leaveTop) {
-        this.finalizePending(events);
+        if (!sameRep) this.finalizePending(events);
         this.phase = 'BOTTOM';
       }
     } else if (p > this.enterTop) {
-      if (this.phase === 'BOTTOM') {
+      if (this.phase === 'BOTTOM' && !sameRep) {
         this.repCount++;
+        this.countedAtMs = timestampMs;
         this.pending = this.measure();
         events.push(this.pending);
       }
+      this.maxAngle = this.pending && sameRep ? Math.max(this.maxAngle, elbowAngle) : elbowAngle;
       this.phase = 'TOP';
-      this.maxAngle = elbowAngle;
       this.samples = [{ ms: timestampMs, elbow: elbowAngle, flare: flareAngle }];
     }
     return events;
@@ -76,7 +84,8 @@ export class RepCounter {
     const s = this.samples;
     let low = 0;
     for (let i = 1; i < s.length; i++) if (s[i].elbow < s[low].elbow) low = i;
-    const before = s.slice(0, low + 1);
+    // The lowering, always from straight to bent: read backwards for a curl.
+    const before = this.lowersToTop ? s.slice(low).reverse() : s.slice(0, low + 1);
     const top = Math.max(...before.map((x) => x.elbow));
     const margin = (top - s[low].elbow) * TRAVEL_MARGIN;
     const start = before.findLastIndex((x) => x.elbow >= top - margin);
@@ -88,7 +97,7 @@ export class RepCounter {
       repIndex: this.repCount,
       minElbowAngle: s[low].elbow,
       // The timed part is 70% of the way down; scale it up to the whole way.
-      eccentricSec: (s[end].ms - s[start].ms) / 1000 / (1 - 2 * TRAVEL_MARGIN),
+      eccentricSec: Math.abs(before[end].ms - before[start].ms) / 1000 / (1 - 2 * TRAVEL_MARGIN),
       maxFlareAngle: bent.length > 0 ? Math.max(...bent) : null,
     };
   }

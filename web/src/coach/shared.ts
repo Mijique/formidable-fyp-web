@@ -3,7 +3,7 @@ import type { Arm } from '@/ai/movements';
 import { FeedbackManager } from '@/ai/feedback';
 import { RuleEngine, rulesFor } from '@/ai/rules';
 import { MIN_VISIBILITY } from '@/ai/geometry';
-import { SKELETON, type CameraPosition, type PosePoint } from '@/ai/types';
+import { LEG_SKELETON, SKELETON, type CameraPosition, type PosePoint } from '@/ai/types';
 import type { Exercise, Profile } from '@/lib/api';
 
 /** Everything the summary screen needs about a finished set. */
@@ -50,9 +50,10 @@ export function sizeCanvas(canvas: HTMLCanvasElement, width: number, height: num
   }
 }
 
-/** Draws arms and torso. Lime when the form is fine, red right after a mistake. */
-export function drawSkeleton(ctx: CanvasRenderingContext2D, points: PosePoint[], mistake: boolean) {
+/** Draws the torso with the arms, or with the legs for a squat. Lime when the form is fine, red right after a mistake. */
+export function drawSkeleton(ctx: CanvasRenderingContext2D, points: PosePoint[], mistake: boolean, legs = false) {
   if (points.length === 0) return;
+  const lines = legs ? LEG_SKELETON : SKELETON;
   const color = mistake ? '#FF4D5E' : '#C6FF3D';
   const scale = Math.max(ctx.canvas.width, ctx.canvas.height);
   const seen = (i: number) => points[i] && points[i].visibility >= MIN_VISIBILITY;
@@ -61,7 +62,7 @@ export function drawSkeleton(ctx: CanvasRenderingContext2D, points: PosePoint[],
   ctx.lineWidth = Math.max(3, scale / 180);
   ctx.shadowColor = color;
   ctx.shadowBlur = scale / 60;
-  for (const [a, b] of SKELETON) {
+  for (const [a, b] of lines) {
     if (!seen(a) || !seen(b)) continue;
     ctx.beginPath();
     ctx.moveTo(points[a].x, points[a].y);
@@ -69,7 +70,7 @@ export function drawSkeleton(ctx: CanvasRenderingContext2D, points: PosePoint[],
     ctx.stroke();
   }
   ctx.shadowBlur = 0;
-  const joints = new Set(SKELETON.flat());
+  const joints = new Set(lines.flat());
   for (const i of joints) {
     if (!seen(i)) continue;
     ctx.beginPath();

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Depth, lowering time and lockout limits are calibrated on tutorial clips (ml/README.md). Elbow flare and bench angle limits come from the cited sources.",
+  "note": "Depth, lowering time and lockout limits are calibrated on tutorial clips (ml/README.md). Elbow flare and bench angle limits come from the cited sources. Arms almost straight, elbows not locked, is the project's own decision.",
   "exercises": [
     {
       "exerciseId": "flat_db_press",
@@ -14,14 +14,15 @@
         "Sit on a flat bench with dumbbells on your thighs.",
         "Lie back and bring the dumbbells to chest level, palms facing forward.",
         "Squeeze your shoulder blades together and keep your feet flat.",
-        "Press up until your arms are straight above your chest.",
+        "Press up until your arms are almost straight above your chest. Do not lock your elbows.",
         "Lower slowly (about 2 seconds) until the dumbbells reach the sides of your chest, elbows about 45-60 degrees from your body."
       ],
       "commonMistakes": [
         "Lowering only halfway",
         "Dropping the dumbbells too fast",
-        "Not extending the arms at the top",
-        "Flaring the elbows out to 90 degrees"
+        "Stopping too low at the top",
+        "Flaring the elbows out to 90 degrees",
+        "Locking the elbows at the top"
       ],
       "phonePlacement": "A: phone at bench height, beside the bench, whole body in frame. B: phone raised at the foot end of the bench, facing you, both arms in frame."
     },
@@ -37,14 +38,15 @@
         "Set the bench to about 30 degrees (30-45 degrees range).",
         "Sit back with the dumbbells at upper chest level.",
         "Squeeze your shoulder blades together and keep your feet flat.",
-        "Press up over your upper chest until your arms are straight.",
+        "Press up over your upper chest until your arms are almost straight. Do not lock your elbows.",
         "Lower slowly until the dumbbells reach the sides of your upper chest."
       ],
       "commonMistakes": [
         "Lowering only halfway",
         "Dropping the dumbbells too fast",
-        "Not extending the arms at the top",
-        "Flaring the elbows out to 90 degrees"
+        "Stopping too low at the top",
+        "Flaring the elbows out to 90 degrees",
+        "Locking the elbows at the top"
       ],
       "phonePlacement": "A: phone at bench height, beside the bench, whole body in frame. B: phone raised at the foot end of the bench, facing you, both arms in frame."
     },
@@ -60,14 +62,15 @@
         "Set the bench to a 15-30 degree decline and secure your legs.",
         "Lie back carefully with the dumbbells at lower chest level.",
         "Squeeze your shoulder blades and brace your core.",
-        "Press up until your arms are straight.",
+        "Press up until your arms are almost straight. Do not lock your elbows.",
         "Lower slowly until the dumbbells reach the sides of your lower chest. Use a spotter for heavy weights."
       ],
       "commonMistakes": [
         "Lowering only halfway",
         "Dropping the dumbbells too fast",
-        "Not extending the arms at the top",
-        "Flaring the elbows out to 90 degrees"
+        "Stopping too low at the top",
+        "Flaring the elbows out to 90 degrees",
+        "Locking the elbows at the top"
       ],
       "phonePlacement": "A: phone at bench height, beside the bench, whole body in frame. B: phone raised at the foot end of the bench, facing you, both arms in frame."
     },
@@ -80,12 +83,13 @@
       "steps": [
         "Set the bench almost upright and sit with your back against it.",
         "Bring the dumbbells to shoulder height, palms facing forward, elbows slightly in front of you.",
-        "Press up until your arms are straight above your shoulders.",
+        "Press up until your arms are almost straight above your shoulders. Do not lock your elbows.",
         "Lower slowly until the dumbbells are back at shoulder height."
       ],
       "commonMistakes": [
         "Stopping halfway down",
-        "Not straightening the arms at the top",
+        "Stopping too low at the top",
+        "Locking the elbows at the top",
         "Dropping the dumbbells too fast",
         "Arching the lower back"
       ],
@@ -98,14 +102,15 @@
       "muscles": "Triceps (long head)",
       "liveCoach": true,
       "steps": [
-        "Lie back on an incline bench and hold the dumbbells above your head with straight arms.",
+        "Lie back on an incline bench and hold the dumbbells above your head with your arms almost straight.",
         "Keep your upper arms still and bend only your elbows.",
         "Lower the dumbbells slowly behind your head.",
-        "Straighten your arms fully to finish the rep."
+        "Straighten your arms almost fully to finish the rep. Do not lock your elbows."
       ],
       "commonMistakes": [
         "Stopping halfway down",
-        "Not straightening the arms at the top",
+        "Stopping too low at the top",
+        "Locking the elbows at the top",
         "Dropping the dumbbells too fast",
         "Moving the upper arms"
       ],
@@ -132,24 +137,46 @@
       "phonePlacement": "Phone in front of you, about 2 m away, whole body and the raised arm in frame."
     },
     {
-      "exerciseId": "db_row",
-      "name": "One-Arm Dumbbell Row (example, replace)",
+      "exerciseId": "db_bicep_curl",
+      "name": "Dumbbell Bicep Curl",
       "splitDay": "PULL",
-      "muscles": "Upper back, lats, biceps",
-      "liveCoach": false,
+      "muscles": "Biceps, forearms",
+      "liveCoach": true,
       "steps": [
-        "Example exercise for Pull day. Replace with your chosen Pull exercises."
-      ]
+        "Stand tall with a dumbbell in each hand, arms hanging straight, palms facing forward.",
+        "Keep your elbows close to your ribs.",
+        "Curl the dumbbells up towards your shoulders without swinging your body.",
+        "Lower them slowly until your arms are straight again."
+      ],
+      "commonMistakes": [
+        "Stopping before the arms are straight",
+        "Curling only halfway up",
+        "Moving the elbows forward",
+        "Dropping the dumbbells too fast",
+        "Swinging the body"
+      ],
+      "phonePlacement": "Phone beside you or in front of you, about 2 m away, whole upper body and both hands in frame."
     },
     {
-      "exerciseId": "goblet_squat",
-      "name": "Goblet Squat (example, replace)",
+      "exerciseId": "back_squat",
+      "name": "Barbell Back Squat",
       "splitDay": "LEG",
-      "muscles": "Quadriceps, glutes",
-      "liveCoach": false,
+      "muscles": "Quadriceps, glutes, hamstrings",
+      "liveCoach": true,
       "steps": [
-        "Example exercise for Leg day. Replace with your chosen Leg exercises."
-      ]
+        "Rest the bar on your upper back, step away from the rack and stand with your feet about shoulder width apart.",
+        "Brace your core and keep your chest up.",
+        "Push your hips back and bend your knees until your thighs are about parallel to the floor.",
+        "Push through your feet and stand up fully before the next rep. Use safety bars or a spotter for heavy weights."
+      ],
+      "commonMistakes": [
+        "Not squatting deep enough",
+        "Dropping down too fast",
+        "Knees falling inwards",
+        "Leaning too far forward",
+        "Lifting the heels"
+      ],
+      "phonePlacement": "Phone beside you, about 3 m away, at hip height, whole body from head to feet in frame."
     }
   ],
   "rules": [
@@ -250,7 +277,7 @@
       "threshold": 138,
       "beginnerTolerance": 5,
       "priority": 4,
-      "message": "Fully extend your arms at the top",
+      "message": "Go higher, until your arms are almost straight",
       "source": "Human Kinetics (dumbbell bench press); Cleveland Clinic bench press form; limit calibrated for MediaPipe on 36 correct-form reps (ml/README.md)"
     },
     {
@@ -373,7 +400,7 @@
       "threshold": 138,
       "beginnerTolerance": 5,
       "priority": 4,
-      "message": "Fully extend your arms at the top",
+      "message": "Go higher, until your arms are almost straight",
       "source": "Human Kinetics (dumbbell bench press); Cleveland Clinic bench press form; limit calibrated for MediaPipe on 36 correct-form reps (ml/README.md)"
     },
     {
@@ -496,7 +523,7 @@
       "threshold": 138,
       "beginnerTolerance": 5,
       "priority": 4,
-      "message": "Fully extend your arms at the top",
+      "message": "Go higher, until your arms are almost straight",
       "source": "Human Kinetics (dumbbell bench press); Cleveland Clinic bench press form; limit calibrated for MediaPipe on 36 correct-form reps (ml/README.md)"
     },
     {
@@ -594,7 +621,7 @@
       "threshold": 118,
       "beginnerTolerance": 5,
       "priority": 3,
-      "message": "Fully extend your arms at the top",
+      "message": "Go higher, until your arms are almost straight",
       "source": "ACE Exercise Library, Seated Overhead Press; limit calibrated for MediaPipe on 10 correct-form reps (ml/README.md)"
     },
     {
@@ -669,7 +696,7 @@
       "threshold": 115,
       "beginnerTolerance": 5,
       "priority": 3,
-      "message": "Fully extend your arms at the top",
+      "message": "Go higher, until your arms are almost straight",
       "source": "BarBend, Overhead Triceps Extension guide; limit calibrated for MediaPipe on 16 correct-form reps (ml/README.md)"
     },
     {
@@ -746,6 +773,156 @@
       "priority": 3,
       "message": "Lower your arm more slowly",
       "source": "WebMD, How to Do Lateral Raises; limit calibrated for MediaPipe on 15 correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "db_bicep_curl_height",
+      "exerciseId": "db_bicep_curl",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "LOW_CURL",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "min_elbow_angle",
+      "operator": ">",
+      "threshold": 105,
+      "beginnerTolerance": 10,
+      "priority": 1,
+      "message": "Curl all the way up to your shoulders",
+      "source": "Peloton, How to Do Biceps Curls with Proper Form (2025); limit calibrated for MediaPipe on 12 correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "db_bicep_curl_elbow",
+      "exerciseId": "db_bicep_curl",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "ELBOW_FORWARD",
+      "joints": [
+        [
+          23,
+          11,
+          13
+        ],
+        [
+          24,
+          12,
+          14
+        ]
+      ],
+      "metric": "max_flare_angle",
+      "operator": ">",
+      "threshold": 39,
+      "beginnerTolerance": 5,
+      "priority": 2,
+      "message": "Keep your elbows beside your ribs",
+      "source": "Peloton, How to Do Biceps Curls with Proper Form (2025); limit calibrated for MediaPipe on wrong-form and correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "db_bicep_curl_tempo",
+      "exerciseId": "db_bicep_curl",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "FAST_ECCENTRIC",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "eccentric_sec",
+      "operator": "<",
+      "threshold": 0.4,
+      "beginnerTolerance": 0.1,
+      "priority": 3,
+      "message": "Lower the dumbbells more slowly",
+      "source": "Peloton, How to Do Biceps Curls with Proper Form (2025); limit calibrated for MediaPipe on wrong-form and correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "db_bicep_curl_extension",
+      "exerciseId": "db_bicep_curl",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "ARMS_NOT_STRAIGHT",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "max_elbow_angle",
+      "operator": "<",
+      "threshold": 125,
+      "beginnerTolerance": 5,
+      "priority": 4,
+      "message": "Lower until your arms are straight",
+      "source": "Peloton, How to Do Biceps Curls with Proper Form (2025); limit calibrated for MediaPipe on 12 correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "back_squat_depth",
+      "exerciseId": "back_squat",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "SHALLOW_SQUAT",
+      "joints": [
+        [
+          23,
+          25,
+          27
+        ],
+        [
+          24,
+          26,
+          28
+        ]
+      ],
+      "metric": "min_elbow_angle",
+      "operator": ">",
+      "threshold": 112,
+      "beginnerTolerance": 10,
+      "priority": 1,
+      "message": "Go lower, thighs level with the floor",
+      "source": "ACE Exercise Library, Bodyweight Squat (thighs about parallel to the floor); limit calibrated for MediaPipe on 17 correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "back_squat_tempo",
+      "exerciseId": "back_squat",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "FAST_ECCENTRIC",
+      "joints": [
+        [
+          23,
+          25,
+          27
+        ],
+        [
+          24,
+          26,
+          28
+        ]
+      ],
+      "metric": "eccentric_sec",
+      "operator": "<",
+      "threshold": 0.6,
+      "beginnerTolerance": 0.1,
+      "priority": 2,
+      "message": "Go down more slowly",
+      "source": "Project rule, no published limit; calibrated for MediaPipe on 17 correct-form reps (ml/README.md)"
     }
   ],
   "schedule": [
