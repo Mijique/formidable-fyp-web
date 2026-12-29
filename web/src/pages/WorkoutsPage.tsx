@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
-import { useCatalog, type SplitDay } from '@/lib/api';
+import { useCatalog, type Exercise, type SplitDay } from '@/lib/api';
 import { todayDayOfWeek } from '@/lib/dates';
-import { Card, cn, PageHeader, Segmented, Spinner } from '@/components/ui';
-import { shortName } from '@/coach/shared';
+import { Card, cn, PageHeader, RowCard, Section, Segmented, Spinner } from '@/components/ui';
+import { ExercisePicture } from '@/components/ExercisePicture';
+import { benchFirst, shortName } from '@/coach/shared';
 
 const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const SPLIT_NAME = { PUSH: 'Push', PULL: 'Pull', LEG: 'Legs', REST: 'Rest' } as const;
@@ -19,10 +20,10 @@ export default function WorkoutsPage() {
 
   if (isLoading) return <Spinner className="mx-auto mt-24" />;
   if (error) return <Card className="mt-24 text-center text-danger">{(error as Error).message}</Card>;
-  const list = catalog!.exercises.filter((e) => e.splitDay === split);
+  const list = benchFirst(catalog!.exercises.filter((e) => e.splitDay === split));
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <PageHeader title="Exercises" />
       <Segmented
         value={split}
@@ -34,32 +35,43 @@ export default function WorkoutsPage() {
         ]}
       />
 
-      <ul>
+      <RowCard>
         {list.map((e) => (
-          <li key={e.exerciseId} className="border-b border-line">
-            <Link to={`/workouts/${e.exerciseId}`} className="flex min-h-[84px] items-center justify-between gap-4 py-3">
-              <span>
-                <span className="block text-[17px] font-semibold">{shortName(e.name)}</span>
-                <span className="block text-sm text-muted">{e.muscles}</span>
-              </span>
-              <ChevronRight className="h-5 w-5 shrink-0 text-muted" />
-            </Link>
-          </li>
+          <ExerciseRow key={e.exerciseId} exercise={e} />
         ))}
-      </ul>
-      <p className="text-[15px] text-muted">{list.some((e) => e.liveCoach) ? 'The coach can watch these.' : 'Guide only. The coach does not watch these yet.'}</p>
+      </RowCard>
+      {!list.some((e) => e.liveCoach) && <p className="text-[15px] text-muted">Guide only. The coach does not watch these yet.</p>}
 
-      <section>
-        <h2 className="font-semibold">Your week</h2>
-        <ul className="mt-2.5 grid grid-cols-7 text-center">
-          {catalog!.schedule.map((d) => (
-            <li key={d.dayOfWeek} aria-current={d.dayOfWeek === today ? 'date' : undefined} className={cn('text-sm', d.dayOfWeek === today ? 'font-bold text-lime' : 'text-muted')}>
-              {DAY_NAMES[d.dayOfWeek - 1]}
-              <span className={cn('mt-1 block', d.dayOfWeek !== today && d.splitDay !== 'REST' && 'text-ink')}>{SPLIT_NAME[d.splitDay]}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Section title="Your week">
+        <Card className="p-2">
+          <ul className="grid grid-cols-7 text-center">
+            {catalog!.schedule.map((d) => (
+              <li
+                key={d.dayOfWeek}
+                aria-current={d.dayOfWeek === today ? 'date' : undefined}
+                className={cn('rounded-[10px] py-2 text-sm', d.dayOfWeek === today ? 'bg-lime-soft font-semibold text-lime' : 'text-muted')}
+              >
+                {DAY_NAMES[d.dayOfWeek - 1]}
+                <span className={cn('block font-semibold', d.dayOfWeek !== today && d.splitDay !== 'REST' && 'text-ink')}>{SPLIT_NAME[d.splitDay]}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </Section>
     </div>
+  );
+}
+
+/** Picture, name and muscles of an exercise, linking to its guide. */
+export function ExerciseRow({ exercise: e }: { exercise: Exercise }) {
+  return (
+    <Link to={`/workouts/${e.exerciseId}`} className="flex min-h-[68px] items-center gap-3 py-2">
+      <ExercisePicture exerciseId={e.exerciseId} />
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">{shortName(e.name)}</span>
+        <span className="block text-sm text-muted">{e.muscles}</span>
+      </span>
+      <ChevronRight className="h-5 w-5 shrink-0 text-muted" />
+    </Link>
   );
 }

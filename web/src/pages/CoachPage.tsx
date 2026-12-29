@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ChevronDown, Minus, Plus } from 'lucide-react';
+import { Film, Minus, Plus, Video } from 'lucide-react';
 import { unlockSpeech } from '@/ai/speech';
 import type { Arm } from '@/ai/movements';
 import type { CameraPosition } from '@/ai/types';
 import { useCatalog, useProfile, useStats, type Profile } from '@/lib/api';
-import { Button, Card, cn, PageHeader, Segmented, Spinner } from '@/components/ui';
+import { Button, Card, cn, PageHeader, Section, Segmented, Spinner } from '@/components/ui';
+import { ExercisePicture } from '@/components/ExercisePicture';
 import { PhonePlacement } from '@/components/Lifter';
 import { LiveCoach } from '@/coach/LiveCoach';
 import { VideoCoach } from '@/coach/VideoCoach';
 import { SetSummary } from '@/coach/SetSummary';
 import { isBench, setupOf } from '@/coach/setup';
-import { shortName, unitLabel, weightStep, type SetOutcome } from '@/coach/shared';
+import { benchFirst, shortName, unitLabel, weightStep, type SetOutcome } from '@/coach/shared';
 
 type Stage = { kind: 'setup' } | { kind: 'live' } | { kind: 'video'; file: File } | { kind: 'summary'; outcome: SetOutcome };
 
@@ -39,12 +40,7 @@ function Coach({ profile }: { profile: Profile }) {
   const { data: catalog } = useCatalog();
   const { data: stats } = useStats();
   const [params] = useSearchParams();
-  const ORDER = ['flat', 'incline', 'decline'];
-  const rank = (name: string) => {
-    const i = ORDER.indexOf(name.split(' ')[0].toLowerCase());
-    return i < 0 ? ORDER.length : i;
-  };
-  const exercises = catalog!.exercises.filter((e) => e.liveCoach).sort((a, b) => rank(a.name) - rank(b.name));
+  const exercises = benchFirst(catalog!.exercises.filter((e) => e.liveCoach));
   const [exerciseId, setExerciseId] = useState(() => exercises.find((e) => e.exerciseId === params.get('exercise'))?.exerciseId ?? exercises[0]?.exerciseId);
   const [chosenCamera, setCamera] = useState<CameraPosition>('A_SIDE');
   const [chosenArm, setArm] = useState<Arm>('RIGHT');
@@ -131,38 +127,35 @@ function Coach({ profile }: { profile: Profile }) {
   const changeWeight = (delta: number) => setWeight(Math.max(0, Math.round((shownWeight + delta) * 10) / 10));
 
   return (
-    <div className="flex flex-1 flex-col gap-6">
+    <div className="flex flex-1 flex-col gap-5">
       <PageHeader
         title="Set up"
         back={{ to: '/', label: 'Back to Today' }}
-        right={setsDone > 0 ? <span className="font-semibold text-lime">{setsDone} set{setsDone > 1 ? 's' : ''} saved</span> : undefined}
+        right={setsDone > 0 ? <span className="rounded-[10px] bg-lime-soft px-2.5 py-1 text-sm font-bold text-lime">{setsDone} set{setsDone > 1 ? 's' : ''} saved</span> : undefined}
       />
 
-      <section>
-        <label htmlFor="exercise" className="mb-2.5 block font-semibold">
-          Exercise
-        </label>
-        <span className="relative block">
-          <select
-            id="exercise"
-            value={exerciseId}
-            onChange={(e) => setExerciseId(e.target.value)}
-            className="min-h-14 w-full appearance-none rounded-[14px] border border-line bg-surface pl-4 pr-12 text-[17px] font-semibold text-ink"
-          >
+      <Section title="Exercise">
+        {/* The whole card opens the phone's own list: the real select lies on top, invisible. */}
+        <Card className="relative flex min-h-[72px] items-center gap-3 px-3.5 py-2.5 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ink">
+          <ExercisePicture exerciseId={exerciseId} />
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">{shortName(exercise.name)}</span>
+            <span className="block text-sm text-muted">{exercise.muscles}</span>
+          </span>
+          <span className="text-[15px] font-semibold text-lime">Change</span>
+          <select aria-label="Exercise" value={exerciseId} onChange={(e) => setExerciseId(e.target.value)} className="absolute inset-0 h-full w-full cursor-pointer bg-surface text-base text-ink opacity-0">
             {exercises.map((e) => (
               <option key={e.exerciseId} value={e.exerciseId}>
                 {shortName(e.name)}
               </option>
             ))}
           </select>
-          <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
-        </span>
+        </Card>
         {setup.note && <p className="mt-2.5 text-[15px] text-orange">{setup.note}</p>}
-      </section>
+      </Section>
 
       {setup.oneArm && (
-        <section>
-          <h2 className="mb-2.5 font-semibold">Which arm lifts?</h2>
+        <Section title="Which arm lifts?">
           <Segmented
             value={chosenArm}
             onChange={setArm}
@@ -171,11 +164,10 @@ function Coach({ profile }: { profile: Profile }) {
               { value: 'RIGHT', label: 'Right arm' },
             ]}
           />
-        </section>
+        </Section>
       )}
 
-      <section>
-        <h2 className="mb-2.5 font-semibold">Where is your phone?</h2>
+      <Section title="Where is your phone?">
         <div className="grid grid-cols-2 gap-3">
           {setup.cameras.map((c) => (
             <button
@@ -183,7 +175,7 @@ function Coach({ profile }: { profile: Profile }) {
               type="button"
               aria-pressed={camera === c.value}
               onClick={() => setCamera(c.value)}
-              className={cn('rounded-[14px] border-2 bg-surface px-2 py-3 text-[15px] font-semibold', camera === c.value ? 'border-lime' : 'border-line')}
+              className={cn('min-h-14 rounded-[18px] border-2 bg-surface px-2 py-3 text-[15px] font-semibold', camera === c.value ? 'border-lime' : 'border-surface')}
             >
               {isBench(exerciseId) && <PhonePlacement side={c.value === 'A_SIDE'} />}
               <span className={cn('block', isBench(exerciseId) && 'mt-1.5')}>{c.label}</span>
@@ -191,15 +183,14 @@ function Coach({ profile }: { profile: Profile }) {
           ))}
         </div>
         <p className="mt-2.5 text-[15px] text-muted">{place.hint}</p>
-      </section>
+      </Section>
 
-      <section>
-        <h2 className="mb-2.5 font-semibold">{weightLabel}</h2>
-        <div className="flex items-center justify-between gap-3">
+      <Section title={weightLabel}>
+        <Card className="flex items-center justify-between gap-3 p-3.5">
           <Button variant="secondary" size="icon" className="h-14 w-14" onClick={() => changeWeight(-weightStep(profile))} aria-label="Less weight">
             <Minus className="h-6 w-6" />
           </Button>
-          <label className="flex items-baseline justify-center gap-2 text-4xl font-bold tracking-tight">
+          <label className="flex items-baseline justify-center gap-2 text-3xl font-bold tracking-tight">
             <input
               type="number"
               inputMode="decimal"
@@ -216,8 +207,8 @@ function Coach({ profile }: { profile: Profile }) {
           <Button variant="secondary" size="icon" className="h-14 w-14" onClick={() => changeWeight(weightStep(profile))} aria-label="More weight">
             <Plus className="h-6 w-6" />
           </Button>
-        </div>
-      </section>
+        </Card>
+      </Section>
 
       <div className="mt-auto flex flex-col gap-1">
         <Button
@@ -228,9 +219,11 @@ function Coach({ profile }: { profile: Profile }) {
             setStage({ kind: 'live' });
           }}
         >
+          <Video aria-hidden="true" className="h-6 w-6" />
           Start set
         </Button>
         <Button variant="link" className="w-full" onClick={() => fileRef.current?.click()}>
+          <Film aria-hidden="true" className="h-5 w-5" />
           Use a recorded video
         </Button>
         {sessionId != null && (

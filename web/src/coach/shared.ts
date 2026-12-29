@@ -19,6 +19,11 @@ export interface SetOutcome {
   fileName?: string;
 }
 
+/** The last analysed video, so Profile can export its reps. Kept until the app is closed. */
+let lastVideo: SetOutcome | null = null;
+export const rememberVideo = (o: SetOutcome) => void (lastVideo = o);
+export const lastVideoOutcome = () => lastVideo;
+
 /** One row per rep for labelling and model training in Colab. `label` is left empty for a human to fill. */
 export function repsCsv(o: SetOutcome): string {
   const rows = [['file', 'exercise', 'camera', 'weight', 'rep_no', 'min_elbow', 'max_elbow', 'eccentric_sec', 'max_flare', 'rule_score', 'rule_mistakes', 'label']];
@@ -30,6 +35,16 @@ export function repsCsv(o: SetOutcome): string {
   }
   // Quote every cell: file names may contain commas.
   return rows.map((row) => row.map((c) => `"${c.replace(/"/g, '""')}"`).join(',')).join('\n') + '\n';
+}
+
+/** Saves the reps of a set as a CSV file. */
+export function downloadReps(outcome: SetOutcome) {
+  const url = URL.createObjectURL(new Blob([repsCsv(outcome)], { type: 'text/csv' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = (outcome.fileName ?? 'set').replace(/\.[^.]+$/, '') + '_reps.csv';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function buildSession(exercise: Exercise, camera: CameraPosition, profile: Profile, feedback: FeedbackManager, arm: Arm | null) {
@@ -94,8 +109,22 @@ export function cameraErrorMessage(e: unknown): string {
   return 'Could not start the camera or the AI model. Reload the page and try again.';
 }
 
-/** "Flat Dumbbell Bench Press" → "Flat bench press": every press in the app uses dumbbells. */
-export const shortName = (name: string) => name.replace(/ Dumbbell Bench Press/g, ' bench press');
+/** "Flat Dumbbell Bench Press" → "Flat bench press", "Barbell Back Squat" → "Back squat". Also takes a list of names. */
+export const shortName = (names: string) =>
+  names
+    .split(', ')
+    .map((name) => {
+      const short = name.replace(/(Dumbbell|Barbell|Lean-Away) /g, '');
+      return short.charAt(0) + short.slice(1).toLowerCase();
+    })
+    .join(', ');
+
+/** Flat, incline and decline bench press first, then the rest in their own order. */
+export function benchFirst<T extends { name: string }>(exercises: T[]): T[] {
+  const order = ['Flat', 'Incline', 'Decline'];
+  const rank = (e: T) => (order.indexOf(e.name.split(' ')[0]) + order.length + 1) % (order.length + 1);
+  return [...exercises].sort((a, b) => rank(a) - rank(b));
+}
 
 export const unitLabel = (p: Profile | undefined) => (p?.unit === 'LB' ? 'lb' : 'kg');
 export const weightStep = (p: Profile | undefined) => (p?.unit === 'LB' ? 5 : 2);

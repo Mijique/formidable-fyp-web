@@ -9,7 +9,7 @@ import { ChevronLeft, Loader2 } from 'lucide-react';
 export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
 export const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 rounded-[14px] font-semibold transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40 select-none',
+  'inline-flex items-center justify-center gap-2 rounded-2xl font-bold transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40 select-none',
   {
     variants: {
       variant: {
@@ -21,7 +21,7 @@ export const buttonVariants = cva(
         danger: 'bg-danger text-bg hover:brightness-110',
         warning: 'bg-orange text-bg hover:brightness-110',
       },
-      size: { sm: 'h-11 px-3 text-sm', md: 'h-12 px-4 text-base', lg: 'h-14 px-6 text-lg', icon: 'h-11 w-11' },
+      size: { sm: 'h-11 px-3 text-sm', md: 'h-12 px-4 text-base', lg: 'min-h-14 px-6 text-lg', icon: 'h-11 w-11' },
     },
     defaultVariants: { variant: 'primary', size: 'md' },
   },
@@ -40,7 +40,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(({ className, v
 Button.displayName = 'Button';
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('rounded-[14px] bg-surface-2 p-[18px]', className)} {...props} />;
+  return <div className={cn('rounded-[18px] bg-surface p-4', className)} {...props} />;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(({ className, ...props }, ref) => (
@@ -72,7 +72,7 @@ export function Segmented<T extends string>({
   className?: string;
 }) {
   return (
-    <div className={cn('grid gap-1 rounded-[14px] bg-surface-2 p-1', className)} style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+    <div className={cn('grid gap-1 rounded-[14px] bg-surface p-1', className)} style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -107,9 +107,9 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={cn('relative h-7 w-12 rounded-full transition', checked ? 'bg-lime' : 'bg-line')}
+      className={cn('relative h-7 w-12 rounded-full transition', checked ? 'bg-lime' : 'bg-muted')}
     >
-      <span className={cn('absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all', checked ? 'left-6' : 'left-1')} />
+      <span className={cn('absolute top-1 h-5 w-5 rounded-full bg-bg transition-all', checked ? 'left-6' : 'left-1')} />
     </button>
   );
 }
@@ -118,19 +118,25 @@ export function Spinner({ className }: { className?: string }) {
   return <Loader2 className={cn('h-6 w-6 animate-spin text-lime', className)} />;
 }
 
-export function PageHeader({ title, subtitle, right, back }: { title: ReactNode; subtitle?: ReactNode; right?: ReactNode; back?: { to: string; label: string } }) {
+export function PageHeader({ title, subtitle, right, back }: { title: ReactNode; subtitle?: ReactNode; right?: ReactNode; back?: { to?: string; label: string; onClick?: () => void } }) {
+  const backStyle = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-surface-2';
   return (
-    <header className={back ? 'pt-safe' : 'pt-7'}>
-      {back && (
-        <Link to={back.to} aria-label={back.label} className="-ml-2.5 mb-1 flex h-11 w-11 items-center justify-center">
-          <ChevronLeft className="h-6 w-6" />
-        </Link>
-      )}
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-[32px] font-bold leading-[1.15] tracking-tight">{title}</h1>
-        {right}
+    <header className="pt-safe flex items-center gap-3">
+      {back &&
+        (back.to ? (
+          <Link to={back.to} aria-label={back.label} className={backStyle}>
+            <ChevronLeft className="h-6 w-6" />
+          </Link>
+        ) : (
+          <button type="button" onClick={back.onClick} aria-label={back.label} className={backStyle}>
+            <ChevronLeft className="h-6 w-6" />
+          </button>
+        ))}
+      <div className="min-w-0 flex-1">
+        <h1 className="text-[28px] font-bold leading-[1.15] tracking-tight">{title}</h1>
+        {subtitle && <div className="mt-0.5 text-[15px] text-muted">{subtitle}</div>}
       </div>
-      {subtitle && <p className="mt-1.5 text-muted">{subtitle}</p>}
+      {right}
     </header>
   );
 }
@@ -172,7 +178,7 @@ export function ConfirmDialog({
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 backdrop-blur-sm sm:items-center" onClick={onCancel}>
-      <div role="dialog" aria-modal="true" className="w-full max-w-md rounded-[14px] bg-surface p-5" onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" className="w-full max-w-md rounded-[18px] bg-surface p-5" onClick={(e) => e.stopPropagation()}>
         <h2 className="text-lg font-bold">{title}</h2>
         <div className="mt-2 text-sm text-muted">{body}</div>
         <div className="mt-5 grid grid-cols-2 gap-2">
@@ -185,6 +191,55 @@ export function ConfirmDialog({
         </div>
       </div>
     </div>
+  );
+}
+
+/** Card holding a list of rows with thin lines between them. */
+export function RowCard({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
+  return <div className={cn('divide-y divide-line rounded-[18px] bg-surface px-3.5 py-0.5', className)} {...props} />;
+}
+
+/** Titled part of a screen. */
+export function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section>
+      <h2 className="mb-2.5 text-[17px] font-bold leading-snug">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+/** The mistake to work on next, or good news in green. */
+export function FixCard({ label, title, icon, good, children }: { label: string; title: string; icon: ReactNode; good?: boolean; children: ReactNode }) {
+  return (
+    <Card className="flex gap-3.5">
+      <span className={cn('flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px]', good ? 'bg-lime-soft text-lime' : 'bg-orange-soft text-orange')}>{icon}</span>
+      <div className="min-w-0 flex-1">
+        <h2 className={cn('text-sm font-semibold', good ? 'text-lime' : 'text-orange')}>{label}</h2>
+        <p className="mt-0.5 text-xl font-bold leading-tight">{title}</p>
+        <p className="mt-1.5 text-[15px] text-muted">{children}</p>
+      </div>
+    </Card>
+  );
+}
+
+/** One number in a summary card. */
+export function Stat({ label, value, note }: { label: string; value: ReactNode; note?: ReactNode }) {
+  return (
+    <div className="min-w-0 flex-1">
+      <p className="text-sm font-medium text-muted">{label}</p>
+      <p className="mt-0.5 text-[28px] font-bold leading-tight tracking-tight">{value}</p>
+      {note && <p className="mt-0.5 text-sm text-muted">{note}</p>}
+    </div>
+  );
+}
+
+/** Form score in a soft green, orange or red label. */
+export function ScorePill({ score, children }: { score: number; children?: ReactNode }) {
+  return (
+    <span className={cn('shrink-0 whitespace-nowrap rounded-[10px] px-2.5 py-1 text-sm font-bold tabular-nums', scoreText(score), score >= 75 ? 'bg-lime-soft' : score >= 50 ? 'bg-orange-soft' : 'bg-danger-soft')}>
+      {children ?? Math.round(score)}
+    </span>
   );
 }
 

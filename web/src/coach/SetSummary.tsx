@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
+import { Check, ChevronRight, CircleCheck, Equal, ThumbsUp, Timer, TrendingDown, TrendingUp } from 'lucide-react';
 import { scoreLabel, suggestNextWeight, TARGET_REPS } from '@/ai/scoring';
 import { speak } from '@/ai/speech';
 import { useCatalog, useSaveSet, type Profile } from '@/lib/api';
-import { Button, Card, cn, PageHeader, scoreText } from '@/components/ui';
-import { repsCsv, shortName, unitLabel, weightStep, type SetOutcome } from './shared';
+import { Button, Card, cn, FixCard, PageHeader, RowCard, ScorePill, scoreText, Section } from '@/components/ui';
+import { MistakeIcon } from '@/components/MistakeIcon';
+import { rememberVideo, shortName, unitLabel, weightStep, type SetOutcome } from './shared';
 import { isBench, setupOf } from './setup';
 
 const BENCH_TIP = 'Squeeze your shoulder blades together before every set.';
@@ -28,7 +30,11 @@ export function SetSummary({
 }) {
   const { data: catalog } = useCatalog();
   const save = useSaveSet();
-  const [saved, setSaved] = useState(false);
+  const [savedSetNo, setSavedSetNo] = useState<number | null>(null);
+  const [showReps, setShowReps] = useState(false);
+  useEffect(() => {
+    if (outcome.source === 'VIDEO' && outcome.reps.length > 0) rememberVideo(outcome);
+  }, [outcome]);
   const unit = unitLabel(profile);
   const setup = setupOf(outcome.exercise.exerciseId);
   const mistakeInfo = (code: string) => catalog?.mistakeTypes.find((m) => m.code === code);
@@ -36,15 +42,21 @@ export function SetSummary({
   if (outcome.reps.length === 0) {
     return (
       <div className="flex flex-1 flex-col gap-6">
-        <PageHeader title="No reps detected" subtitle={`Nothing was saved. Your weight stays at ${outcome.weight} ${unit}.`} />
-        <section>
-          <h2 className="font-semibold">Check these, then try again</h2>
-          <ul className="mt-2.5 list-disc space-y-2 pl-5 text-muted">
-            <li>{setup.legs ? 'Your hips, knees and feet are in the frame.' : outcome.camera === 'A_SIDE' || setup.oneArm ? 'Your whole arm (shoulder, elbow, wrist) is in the frame.' : 'Both arms are in the frame.'}</li>
-            <li>{setup.startCheck}</li>
-            <li>The room is bright and the phone does not move.</li>
-          </ul>
-        </section>
+        <PageHeader title="No reps found" subtitle={`Nothing was saved. Your weight stays at ${outcome.weight} ${unit}.`} />
+        <Section title="Check these, then try again">
+          <RowCard>
+            {[
+              setup.legs ? 'Your hips, knees and feet are in view.' : outcome.camera === 'A_SIDE' || setup.oneArm ? 'Your whole arm is in view: shoulder, elbow and wrist.' : 'Both arms are in view.',
+              setup.startCheck,
+              'The room is bright and the phone does not move.',
+            ].map((check) => (
+              <p key={check} className="flex min-h-16 items-center gap-3 py-2">
+                <Check aria-hidden="true" className="h-5 w-5 shrink-0 text-lime" />
+                {check}
+              </p>
+            ))}
+          </RowCard>
+        </Section>
         <Button size="lg" className="mt-auto w-full" onClick={onRetry}>
           Try again
         </Button>
@@ -74,79 +86,113 @@ export function SetSummary({
         mistakes: r.mistakes,
       })),
     });
-    setSaved(true);
+    setSavedSetNo(result.setNo);
     onSaved(result.sessionId);
   }
 
   const advice = next > outcome.weight ? `Go up to ${next} ${unit}` : next < outcome.weight ? `Drop to ${next} ${unit}` : `Stay at ${next} ${unit}`;
-  const label = scoreLabel(score);
+  const AdviceIcon = next > outcome.weight ? TrendingUp : next < outcome.weight ? TrendingDown : Equal;
+  const name = shortName(outcome.exercise.name);
+  const repCount = `${outcome.reps.length} rep${outcome.reps.length > 1 ? 's' : ''}`;
+
+  if (showReps) {
+    return (
+      <div className="flex flex-1 flex-col gap-5">
+        <PageHeader title="Each rep" subtitle={`${name}, ${repCount}`} back={{ label: 'Back to summary', onClick: () => setShowReps(false) }} />
+        <RowCard>
+          {outcome.reps.map((r) => (
+            <div key={r.repNo} className="flex min-h-[60px] items-center gap-3 py-2">
+              <span className="w-14 shrink-0 font-semibold">Rep {r.repNo}</span>
+              <span className="flex-1 text-[15px] text-muted">{r.mistakes.length === 0 ? 'No mistakes found' : r.mistakes.map((m) => mistakeInfo(m)?.label ?? m).join(', ')}</span>
+              <ScorePill score={r.score} />
+            </div>
+          ))}
+        </RowCard>
+        <Button variant="secondary" size="lg" className="mt-auto w-full" onClick={() => setShowReps(false)}>
+          Back to summary
+        </Button>
+      </div>
+    );
+  }
 
   return (
-    <div className="flex flex-1 flex-col gap-6">
-      <header className="pt-7">
-        <p className="text-muted">
-          {shortName(outcome.exercise.name)}, {outcome.reps.length} rep{outcome.reps.length > 1 ? 's' : ''} at {outcome.weight} {unit}
-        </p>
-        <h1 className="mt-1 flex items-baseline gap-3.5">
-          <span className="text-[88px] font-bold leading-none tracking-tighter">{Math.round(score)}</span>
-          <span className={cn('text-[28px] font-bold', scoreText(score))}>{score >= 75 ? `${label} form` : label}</span>
-        </h1>
-      </header>
+    <div className="flex flex-1 flex-col gap-[18px]">
+      <PageHeader title={savedSetNo ? 'Set saved' : 'Set finished'} subtitle={name} right={savedSetNo ? <CircleCheck aria-hidden="true" className="h-9 w-9 shrink-0 text-lime" /> : undefined} />
 
-      <Card>
-        <h2 className="font-semibold">{top ? 'Fix this next set' : 'Keep it up'}</h2>
-        <p className="mt-1.5 text-[22px] font-bold leading-tight">{top ? top.label : 'No mistakes found'}</p>
-        <p className="mt-1.5 text-muted">{top?.tip ?? (isBench(outcome.exercise.exerciseId) ? BENCH_TIP : OTHER_TIP)}</p>
+      <Card className="flex gap-4">
+        <div className="flex flex-[1.2] flex-col items-start gap-2">
+          <h2 className="text-sm font-medium text-muted">Form score</h2>
+          <p className="text-[60px] font-bold leading-[0.95] tracking-tighter">{Math.round(score)}</p>
+          <ScorePill score={score}>{scoreLabel(score)}</ScorePill>
+        </div>
+        <div className="w-px bg-line" />
+        <dl className="flex flex-1 flex-col justify-center gap-3">
+          <div>
+            <dt className="text-sm font-medium text-muted">Reps</dt>
+            <dd className="text-[22px] font-bold leading-tight">{outcome.reps.length}</dd>
+          </div>
+          <div>
+            <dt className="text-sm font-medium text-muted">Weight</dt>
+            <dd className="text-[22px] font-bold leading-tight">
+              {outcome.weight} {unit}
+            </dd>
+          </div>
+        </dl>
       </Card>
 
-      <section>
-        <h2 className="font-semibold">Score per rep</h2>
-        <RepBars scores={outcome.reps.map((r) => r.score)} />
-        <details className="mt-3">
-          <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-lime">Show mistakes in each rep</summary>
-          <ul className="divide-y divide-line">
-            {outcome.reps.map((r) => (
-              <li key={r.repNo} className="flex gap-4 py-3">
-                <span className="w-14 shrink-0 font-semibold">Rep {r.repNo}</span>
-                <span className="flex-1 text-muted">{r.mistakes.length === 0 ? 'Good rep' : r.mistakes.map((m) => mistakeInfo(m)?.label ?? m).join(', ')}</span>
-                <span className={cn('font-bold tabular-nums', scoreText(r.score))}>{Math.round(r.score)}</span>
-              </li>
-            ))}
-          </ul>
-        </details>
-      </section>
-
-      <div className="mt-auto flex flex-col gap-2">
-        <p className="text-muted">
-          Next set: <span className="font-semibold text-ink">{advice.toLowerCase()}</span>
-        </p>
-        {save.isError && <p role="alert" className="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{(save.error as Error).message}</p>}
-        {!saved ? (
-          <>
-            <Button size="lg" className="w-full" onClick={doSave} loading={save.isPending}>
-              Save set
-            </Button>
-            <Button variant="ghost" className="w-full" onClick={onRetry} disabled={save.isPending}>
-              Discard
-            </Button>
-          </>
-        ) : (
-          <>
-            <RestTimer seconds={profile.restSec} voice={profile.voiceOn} />
+      {savedSetNo ? (
+        <>
+          <RestTimer seconds={profile.restSec} voice={profile.voiceOn} />
+          <Card className="flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-medium text-muted">Next set</h2>
+              <p className="mt-0.5 flex items-center gap-2 text-xl font-bold">
+                <AdviceIcon aria-hidden="true" className="h-6 w-6 text-lime" />
+                {advice}
+              </p>
+            </div>
+            <span className="rounded-[10px] bg-surface-2 px-2.5 py-1 text-sm font-bold">Set {savedSetNo + 1}</span>
+          </Card>
+          <div className="mt-auto flex flex-col gap-1">
             <Button size="lg" className="w-full" onClick={() => onNext(next)}>
               Next set
             </Button>
             <Button variant="link" className="w-full" onClick={onFinish}>
               Finish workout
             </Button>
-          </>
-        )}
-        {outcome.source === 'VIDEO' && (
-          <Button variant="ghost" className="w-full" onClick={() => downloadCsv(outcome)}>
-            Export reps CSV
-          </Button>
-        )}
-      </div>
+          </div>
+        </>
+      ) : (
+        <>
+          <FixCard
+            good={!top}
+            icon={top ? <MistakeIcon code={top.code} className="h-6 w-6" /> : <ThumbsUp aria-hidden="true" className="h-6 w-6" />}
+            label={top ? 'Fix this next set' : 'Keep it up'} title={top ? top.label : 'No mistakes found'}>
+            {top?.tip ?? (isBench(outcome.exercise.exerciseId) ? BENCH_TIP : OTHER_TIP)}
+          </FixCard>
+          <Section title="Score per rep">
+            <Card className="pb-1">
+              <RepBars scores={outcome.reps.map((r) => r.score)} />
+              <button type="button" className="mt-3.5 flex min-h-12 w-full items-center justify-between border-t border-line text-left font-semibold" onClick={() => setShowReps(true)}>
+                Show mistakes in each rep
+                <ChevronRight aria-hidden="true" className="h-5 w-5 text-muted" />
+              </button>
+            </Card>
+          </Section>
+          <div className="mt-auto flex flex-col gap-1">
+            <p className="pb-2 text-center text-muted">
+              Next set: <span className="font-semibold text-ink">{advice.toLowerCase()}</span>
+            </p>
+            {save.isError && <p role="alert" className="mb-2 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{(save.error as Error).message}</p>}
+            <Button size="lg" className="w-full" onClick={doSave} loading={save.isPending}>
+              Save set
+            </Button>
+            <Button variant="ghost" className="w-full" onClick={onRetry} disabled={save.isPending}>
+              Discard
+            </Button>
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -157,7 +203,7 @@ function RepBars({ scores }: { scores: number[] }) {
     <div
       role="img"
       aria-label={`Score of each rep: ${scores.map(Math.round).join(', ')}`}
-      className="mt-3 grid h-[132px] items-end"
+      className="grid h-[124px] items-end"
       style={{ gridTemplateColumns: `repeat(${Math.max(scores.length, 5)}, minmax(0, 1fr))`, gap: roomy ? 6 : 2 }}
     >
       {scores.map((v, i) => (
@@ -183,23 +229,17 @@ function RestTimer({ seconds, voice }: { seconds: number; voice: boolean }) {
   const mm = Math.floor(Math.max(0, left) / 60);
   const ss = String(Math.max(0, left) % 60).padStart(2, '0');
   return (
-    <div className="flex items-center justify-between text-[17px] font-semibold">
-      <span role="status" className="text-lime">Set saved</span>
-      <span className="flex items-center">
-        <span className="tabular-nums">{left > 0 ? `Rest ${mm}:${ss}` : 'Rest over'}</span>
-        <Button variant="ghost" size="sm" onClick={() => setLeft(left > 0 ? 0 : seconds)}>
-          {left > 0 ? 'Skip' : 'Restart'}
-        </Button>
-      </span>
-    </div>
+    <Card className="flex flex-col items-center gap-1.5 pt-5">
+      <p className="flex items-center gap-2 font-semibold text-muted">
+        <Timer aria-hidden="true" className="h-5 w-5" />
+        {left > 0 ? 'Rest' : 'Rest over'}
+      </p>
+      <p className="text-[88px] font-bold leading-none tracking-tighter text-lime">
+        {mm}:{ss}
+      </p>
+      <Button variant="secondary" size="lg" className="mt-3 w-full" onClick={() => setLeft(left > 0 ? 0 : seconds)}>
+        {left > 0 ? 'Skip rest' : 'Restart rest'}
+      </Button>
+    </Card>
   );
-}
-
-function downloadCsv(outcome: SetOutcome) {
-  const url = URL.createObjectURL(new Blob([repsCsv(outcome)], { type: 'text/csv' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = (outcome.fileName ?? 'set').replace(/\.[^.]+$/, '') + '_reps.csv';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

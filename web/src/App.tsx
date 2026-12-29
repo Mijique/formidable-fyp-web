@@ -3,6 +3,7 @@ import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { ChartLine, Dumbbell, House } from 'lucide-react';
 import { useAuth } from './lib/auth';
 import { cn, Spinner } from './components/ui';
+import logoSymbol from './assets/logo-symbol.svg';
 import HomePage from './pages/HomePage';
 import WorkoutsPage from './pages/WorkoutsPage';
 import ExercisePage from './pages/ExercisePage';
@@ -21,15 +22,16 @@ const TABS = [
 
 function FullScreenSpinner() {
   return (
-    <div className="flex min-h-dvh items-center justify-center">
-      <Spinner className="h-8 w-8" />
+    <div className="flex min-h-dvh flex-col items-center justify-center gap-6">
+      <img src={logoSymbol} alt="" className="h-24 w-24" />
+      <Spinner className="h-7 w-7" />
     </div>
   );
 }
 
 function TabBar() {
   return (
-    <nav aria-label="Main" className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg">
+    <nav aria-label="Main" className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface">
       <div className="mx-auto grid max-w-lg grid-cols-3 px-4 pt-2">
         {TABS.map(({ to, label, icon: Icon }) => (
           <NavLink
@@ -54,7 +56,7 @@ function Shell({ children }: { children: ReactNode }) {
   const tabs = TABS.some((t) => t.to === useLocation().pathname);
   return (
     <>
-      <main className={cn('mx-auto flex min-h-dvh max-w-lg flex-col px-6', tabs ? 'pb-28' : 'pb-5')}>{children}</main>
+      <main className={cn('mx-auto flex min-h-dvh max-w-lg flex-col px-[18px]', tabs ? 'pb-28' : 'pb-5')}>{children}</main>
       {tabs && <TabBar />}
     </>
   );

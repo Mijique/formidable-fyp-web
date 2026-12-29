@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { ChartLine, ChevronDown } from 'lucide-react';
+import { ChartLine, ChevronDown, Dumbbell, Flame, Gauge, Repeat, type LucideIcon } from 'lucide-react';
 import { useCatalog, useDeleteSession, useProfile, useSession, useSessions, useStats, type SessionSummary } from '@/lib/api';
 import { formatDate, formatTime, streak } from '@/lib/dates';
 import { scoreLabel } from '@/ai/scoring';
-import { Button, Card, cn, ConfirmDialog, EmptyState, PageHeader, scoreText, Spinner } from '@/components/ui';
+import { Button, Card, cn, ConfirmDialog, EmptyState, FixCard, PageHeader, RowCard, ScorePill, scoreText, Section, Spinner } from '@/components/ui';
+import { MistakeIcon } from '@/components/MistakeIcon';
 import { shortName, unitLabel } from '@/coach/shared';
 
 export default function ProgressPage() {
@@ -27,11 +28,8 @@ export default function ProgressPage() {
   const shown = showAll ? history : history.slice(0, 3);
 
   return (
-    <div className="flex flex-col gap-7">
-      <PageHeader
-        title={scores.length > 1 && latest > first ? 'Your form is improving' : 'Progress'}
-        subtitle={scores.length > 1 ? `From ${first} to ${latest} over ${scores.length} workouts.` : undefined}
-      />
+    <div className="flex flex-col gap-5">
+      <PageHeader title="Progress" subtitle={scores.length > 1 && latest > first ? 'Your form is improving' : undefined} />
 
       {history.length === 0 ? (
         <EmptyState icon={<ChartLine className="h-10 w-10" />} title="No workouts yet">
@@ -39,58 +37,70 @@ export default function ProgressPage() {
         </EmptyState>
       ) : (
         <>
-          {scores.length > 1 && <ScoreLine scores={scores} />}
-
-          {stats && stats.topMistakes.length > 0 && (
-            <section>
-              <h2 className="font-semibold">Most common mistake</h2>
-              <p className="mt-1 text-xl font-bold">{stats.topMistakes[0].label}</p>
-              <ul className="mt-1 text-muted">
-                {stats.topMistakes.map((m, i) => (
-                  <li key={m.code}>{i === 0 ? `Found in ${m.count} reps` : `${m.label}: ${m.count} reps`}</li>
-                ))}
-              </ul>
-            </section>
+          {scores.length > 0 && (
+            <Card>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-sm font-medium text-muted">Latest form score</h2>
+                  <p className="mt-1 text-[44px] font-bold leading-none tracking-tight">{latest}</p>
+                </div>
+                <ScorePill score={latest}>{scoreLabel(latest)}</ScorePill>
+              </div>
+              {scores.length > 1 && (
+                <>
+                  <p className="mt-2 text-[15px] text-muted">
+                    {latest > first ? 'Up' : latest < first ? 'Down' : 'Same as'} {latest === first ? 'your first' : `from ${first}`} over {scores.length} workouts
+                  </p>
+                  <ScoreLine scores={scores} />
+                </>
+              )}
+            </Card>
           )}
 
-          <section>
-            <h2 className="font-semibold">Past workouts</h2>
-            {shown.map((s) => (
-              <SessionRow
-                key={s.sessionId}
-                session={s}
-                unit={unit}
-                open={open === s.sessionId}
-                onToggle={() => setOpen(open === s.sessionId ? null : s.sessionId)}
-                onDelete={() => setToDelete(s)}
-              />
-            ))}
-            {history.length > 3 && (
-              <Button variant="link" className="w-full" onClick={() => setShowAll(!showAll)}>
-                {showAll ? 'Show fewer' : `Show all ${history.length}`}
-              </Button>
-            )}
-          </section>
+          {stats && stats.topMistakes.length > 0 && (
+            <FixCard icon={<MistakeIcon code={stats.topMistakes[0].code} className="h-6 w-6" />} label="Most common mistake" title={stats.topMistakes[0].label}>
+              Found in {stats.topMistakes[0].count} rep{stats.topMistakes[0].count === 1 ? '' : 's'}.
+              {stats.topMistakes[1] && ` Next: ${stats.topMistakes[1].label.toLowerCase()}, ${stats.topMistakes[1].count} rep${stats.topMistakes[1].count === 1 ? '' : 's'}.`}
+            </FixCard>
+          )}
 
-          <section>
-            <h2 className="font-semibold">Last 7 days</h2>
-            <dl>
-              {stats?.avgScore7d != null && <Fact name="Average form" value={Math.round(stats.avgScore7d)} />}
-              <Fact name="Sets and reps" value={`${stats?.week.sets ?? 0} sets, ${stats?.week.reps ?? 0} reps`} />
-              <Fact name="Weight lifted" value={`${Math.round(stats?.week.volume ?? 0).toLocaleString()} ${unit}`} />
-              <Fact name="Day streak" value={days} />
-            </dl>
-          </section>
+          <Section title="Past workouts">
+            <RowCard>
+              {shown.map((s) => (
+                <SessionRow
+                  key={s.sessionId}
+                  session={s}
+                  unit={unit}
+                  open={open === s.sessionId}
+                  onToggle={() => setOpen(open === s.sessionId ? null : s.sessionId)}
+                  onDelete={() => setToDelete(s)}
+                />
+              ))}
+              {history.length > 3 && (
+                <button type="button" className="min-h-12 w-full font-semibold text-lime" onClick={() => setShowAll(!showAll)}>
+                  {showAll ? 'Show fewer' : `Show all ${history.length}`}
+                </button>
+              )}
+            </RowCard>
+          </Section>
+
+          <Section title="Last 7 days">
+            <RowCard>
+              {stats?.avgScore7d != null && <Fact icon={Gauge} name="Average form" value={Math.round(stats.avgScore7d)} />}
+              <Fact icon={Repeat} name="Sets and reps" value={`${stats?.week.sets ?? 0} sets, ${stats?.week.reps ?? 0} reps`} />
+              <Fact icon={Dumbbell} name="Weight lifted" value={`${Math.round(stats?.week.volume ?? 0).toLocaleString()} ${unit}`} />
+              <Fact icon={Flame} name="Day streak" value={days} />
+            </RowCard>
+          </Section>
 
           {stats && stats.records.length > 0 && (
-            <section>
-              <h2 className="font-semibold">Heaviest weights</h2>
-              <dl>
+            <Section title="Heaviest weights">
+              <RowCard>
                 {stats.records.map((r) => (
-                  <Fact key={r.exerciseId} name={shortName(r.name)} value={`${r.bestWeight} ${unit}${r.bestScore == null ? '' : `, best form ${Math.round(r.bestScore)}`}`} />
+                  <Fact key={r.exerciseId} name={shortName(r.name)} value={`${r.bestWeight} ${unit}`} />
                 ))}
-              </dl>
-            </section>
+              </RowCard>
+            </Section>
           )}
         </>
       )}
@@ -111,12 +121,15 @@ export default function ProgressPage() {
   );
 }
 
-function Fact({ name, value }: { name: string; value: React.ReactNode }) {
+function Fact({ name, value, icon: Icon }: { name: string; value: React.ReactNode; icon?: LucideIcon }) {
   return (
-    <div className="flex min-h-12 items-center justify-between gap-4 border-b border-line">
-      <dt className="text-muted">{name}</dt>
-      <dd className="text-right font-semibold tabular-nums">{value}</dd>
-    </div>
+    <p className="flex min-h-[50px] items-center justify-between gap-4">
+      <span className="flex items-center gap-3 text-[15px] text-muted">
+        {Icon && <Icon aria-hidden="true" className="h-5 w-5 text-lime" />}
+        {name}
+      </span>
+      <span className="text-right font-semibold">{value}</span>
+    </p>
   );
 }
 
@@ -134,9 +147,6 @@ function ScoreLine({ scores }: { scores: number[] }) {
       ))}
       <text x="4" y={y(scores[0]) - 14} fontSize="15" fontWeight="600" fill="var(--color-muted)">
         {scores[0]}
-      </text>
-      <text x="314" y={y(scores[last]) - 14} textAnchor="end" fontSize="20" fontWeight="700" fill="var(--color-ink)">
-        {scores[last]}
       </text>
     </svg>
   );
@@ -159,19 +169,19 @@ function SessionRow({
   const { data: catalog } = useCatalog();
   const label = (code: string) => catalog?.mistakeTypes.find((m) => m.code === code)?.label ?? code;
   return (
-    <div className="border-b border-line">
+    <div>
       <button className="flex min-h-16 w-full items-center gap-3 py-3 text-left" onClick={onToggle} aria-expanded={open}>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[17px] font-semibold">{shortName(s.exercises ?? 'Workout')}</span>
+          <span className="block truncate font-semibold">{shortName(s.exercises ?? 'Workout')}</span>
           <span className="block text-sm text-muted">
             {formatDate(s.startedAt)}, {s.sets} set{s.sets === 1 ? '' : 's'}
             {s.source === 'VIDEO' && ', from video'}
           </span>
         </span>
         {s.avgScore != null && (
-          <span className={cn('shrink-0 font-bold', scoreText(s.avgScore))}>
+          <ScorePill score={s.avgScore}>
             {Math.round(s.avgScore)} {scoreLabel(s.avgScore)}
-          </span>
+          </ScorePill>
         )}
         <ChevronDown className={cn('h-5 w-5 shrink-0 text-muted transition', open && 'rotate-180')} />
       </button>

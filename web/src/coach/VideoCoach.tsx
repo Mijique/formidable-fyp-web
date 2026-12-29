@@ -6,7 +6,7 @@ import { analyseVideo, VideoError } from '@/ai/videoAnalyzer';
 import type { Arm } from '@/ai/movements';
 import type { CameraPosition } from '@/ai/types';
 import type { Exercise, Profile } from '@/lib/api';
-import { Button, PageHeader, ProgressBar, Spinner } from '@/components/ui';
+import { Button, Card, PageHeader, ProgressBar, Spinner } from '@/components/ui';
 import { buildSession, drawSkeleton, outcomeOf, shortName, sizeCanvas, type SetOutcome } from './shared';
 import { setupOf } from './setup';
 
@@ -82,12 +82,12 @@ export function VideoCoach({
   }, [file]);
 
   return (
-    <div className="flex flex-1 flex-col gap-6">
+    <div className="flex flex-1 flex-col gap-5">
       <PageHeader
         title="Checking your video"
         subtitle={<span className="line-clamp-2 break-all">{shortName(exercise.name)}, {file.name}</span>}
         right={
-          <Button variant="ghost" size="icon" className="-mr-2.5 text-ink" onClick={onCancel} aria-label="Cancel">
+          <Button variant="secondary" size="icon" className="shrink-0 rounded-[14px]" onClick={onCancel} aria-label="Cancel">
             <X className="h-6 w-6" />
           </Button>
         }
@@ -103,7 +103,7 @@ export function VideoCoach({
         </div>
       ) : (
         <>
-          <div className="relative aspect-[9/16] max-h-[60dvh] w-full overflow-hidden rounded-[14px] bg-surface">
+          <div className="relative aspect-[9/16] max-h-[56dvh] w-full overflow-hidden rounded-[20px] bg-surface">
             <canvas ref={previewRef} className="h-full w-full object-contain" />
             {status === 'loading' && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
@@ -112,17 +112,17 @@ export function VideoCoach({
               </div>
             )}
           </div>
-          <p className="flex items-baseline justify-center gap-2 font-bold">
-            <span className="text-6xl leading-none tabular-nums">{reps}</span>
-            <span className="text-xl text-muted">{reps === 1 ? 'rep' : 'reps'}</span>
-          </p>
-          <div>
-            <div className="mb-2 flex justify-between text-sm">
-              <span className="text-muted">Checking every frame</span>
-              <span className="font-semibold tabular-nums">{Math.round(progress * 100)}%</span>
-            </div>
+          <Card className="space-y-3">
+            <p className="flex items-center justify-between font-bold">
+              <span className="flex items-baseline gap-2">
+                <span className="text-[52px] leading-none">{reps}</span>
+                <span className="text-lg text-muted">{reps === 1 ? 'rep' : 'reps'}</span>
+              </span>
+              <span className="text-xl tabular-nums">{Math.round(progress * 100)}%</span>
+            </p>
             <ProgressBar value={progress} />
-          </div>
+            <p className="text-[15px] text-muted">Checking every frame</p>
+          </Card>
         </>
       )}
     </div>

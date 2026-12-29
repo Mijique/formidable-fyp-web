@@ -1,5 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { repsCsv, type SetOutcome } from './shared';
+import { benchFirst, repsCsv, shortName, type SetOutcome } from './shared';
+
+describe('shortName', () => {
+  it('drops the equipment and keeps one style', () => {
+    expect(shortName('Flat Dumbbell Bench Press, Dumbbell Shoulder Press')).toBe('Flat bench press, Shoulder press');
+    expect(shortName('Lean-Away Lateral Raise')).toBe('Lateral raise');
+    expect(shortName('Barbell Back Squat')).toBe('Back squat');
+  });
+});
+
+describe('benchFirst', () => {
+  it('puts flat, incline and decline before the others', () => {
+    const names = ['Decline Dumbbell Bench Press', 'Dumbbell Shoulder Press', 'Flat Dumbbell Bench Press', 'Incline Dumbbell Bench Press'];
+    expect(benchFirst(names.map((name) => ({ name }))).map((e) => e.name.split(' ')[0])).toEqual(['Flat', 'Incline', 'Decline', 'Dumbbell']);
+  });
+});
 
 describe('repsCsv', () => {
   it('writes one quoted row per rep with an empty label', () => {

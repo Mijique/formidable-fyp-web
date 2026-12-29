@@ -4,17 +4,18 @@
 @theme {
   --font-sans: 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --color-bg: #0b0c0f;
-  --color-surface: #14161b;
-  --color-surface-2: #1c1f26;
+  --color-surface: #16181e;
+  --color-surface-2: #22262f;
   --color-selected: #3a404c;
-  --color-line: #272b34;
+  --color-line: #2a2e38;
   --color-ink: #f3f5f8;
-  --color-muted: #8b92a1;
+  --color-muted: #9aa1b0;
   --color-lime: #c6ff3d;
-  --color-lime-soft: rgb(198 255 61 / 0.12);
-  --color-orange: #ff8a3d;
-  --color-danger: #ff4d5e;
-  --color-danger-soft: rgb(255 77 94 / 0.14);
+  --color-lime-soft: #253012;
+  --color-orange: #ff9a57;
+  --color-orange-soft: #38261a;
+  --color-danger: #ff6b79;
+  --color-danger-soft: #3b1c22;
 }
 
 @layer base {
@@ -46,7 +47,7 @@
   padding-bottom: max(env(safe-area-inset-bottom), 0.75rem);
 }
 .pt-safe {
-  padding-top: max(env(safe-area-inset-top), 1rem);
+  padding-top: max(env(safe-area-inset-top), 1.5rem);
 }
 @keyframes pop {
   0% { transform: scale(0.6); opacity: 0; }
