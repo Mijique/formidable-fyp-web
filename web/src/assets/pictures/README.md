@@ -5,7 +5,7 @@ Put exercise pictures here as .jpg, .png or .webp. The app shows them automatica
 - Position pictures: `flat_db_press-top.jpg` and `flat_db_press-bottom.jpg`
 - Sign-in picture: `login.jpg` (wide)
 
-Exercise ids: flat_db_press, incline_db_press, decline_db_press, db_shoulder_press, overhead_extension, lean_away_lateral_raise, db_bicep_curl, back_squat
+Exercise ids: flat_db_press, incline_db_press, decline_db_press, db_shoulder_press, overhead_extension, lean_away_lateral_raise, db_bicep_curl, back_squat, barbell_row, rear_delt_row, lat_pulldown, reverse_grip_pulldown, leg_extension, leg_press, lying_leg_curl
 
 ## Photo sources
 
@@ -22,4 +22,4 @@ Exercise ids: flat_db_press, incline_db_press, decline_db_press, db_shoulder_pre
 | `flat_db_press` | https://unsplash.com/photos/a-man-doing-a-bench-press-with-a-dumbbell-fGAgXh6QQEU |
 | `incline_db_press` | https://unsplash.com/photos/man-in-black-and-yellow-adidas-jersey-shirt-and-black-pants-sitting-on-black-exercise-bench-u6wDM6tRhBs |
 
-All were cropped, and the app adds a green tint. The wall in `flat_db_press` was widened. `decline_db_press` has no photo yet, so the app shows a drawn figure.
+All were cropped, and the app adds a green tint. The wall in `flat_db_press` was widened. `decline_db_press` has no photo yet, so the app shows a drawn figure. The same goes for the seven newest exercises (rows, pulldowns and leg machines).

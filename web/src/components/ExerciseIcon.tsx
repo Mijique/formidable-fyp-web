@@ -23,6 +23,13 @@ const FIGURES: Record<string, Figure> = {
   lean_away_lateral_raise: { head: [24, 9], body: 'M25 17L20 31L13 43M20 31L24 43M25 17L9 21', gear: 'M8 6V43', limb: 'M25 17L41 16', bars: 'M42 11V21' },
   db_bicep_curl: { head: [20, 9], body: 'M20 16V31M15 44L20 31L25 44', limb: 'M20 17L21 28L32 22', weights: [[34, 20]] },
   back_squat: { head: [24, 8], body: 'M24 17V29M15 17H33', gear: 'M4 17H44', limb: 'M24 29L12 31L16 43M24 29L36 31L32 43', bars: 'M8 11V23M40 11V23' },
+  barbell_row: { head: [37, 13], body: 'M32 17L16 23L21 32L16 43', limb: 'M31 18L26 27L33 33', weights: [[33, 35]] },
+  rear_delt_row: { head: [11, 13], body: 'M16 18L31 30L42 41', gear: 'M14 25L31 38V43M14 25V43', limb: 'M18 20L27 14L22 7', weights: [[21, 6]] },
+  lat_pulldown: { head: [24, 18], body: 'M17 25H31M24 25V36M14 44L18 36H30L34 44', gear: 'M4 8H44M24 2V8', limb: 'M17 25L9 19L11 8M31 25L39 19L37 8' },
+  reverse_grip_pulldown: { head: [17, 13], body: 'M17 20V34H30V44', gear: 'M10 39H24M35 2V12M30 12H41', limb: 'M17 21L27 23L35 13' },
+  leg_extension: { head: [14, 8], body: 'M14 15V28', gear: 'M7 13V33H24M15 33V44', limb: 'M14 28H27L41 24', weights: [[41, 20]] },
+  leg_press: { head: [8, 21], body: 'M12 25L20 36', gear: 'M5 28L17 41M30 6L43 19', limb: 'M20 36L23 22L36 13' },
+  lying_leg_curl: { head: [6, 23], body: 'M11 26H26', gear: 'M9 32H30M14 32V43M26 32V43', limb: 'M26 26L39 27L35 13', weights: [[31, 12]] },
 };
 
 /** Drawing of one exercise, or a dumbbell for an exercise without one. */

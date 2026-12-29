@@ -41,8 +41,12 @@ const MISTAKE_TYPES: [code: string, label: string, tip: string][] = [
   ['BENT_ELBOW', 'Bending the elbow too much', 'Keep only a slight bend in your elbow, and hold it for the whole set.'],
   ['LOW_CURL', 'Not curling high enough', 'Bring the dumbbells up towards your shoulders on every rep.'],
   ['ELBOW_FORWARD', 'Elbows moving forward', 'Keep your elbows beside your ribs, so your biceps do the work.'],
-  ['ARMS_NOT_STRAIGHT', 'Not lowering all the way', 'Finish every rep with your arms hanging straight.'],
+  ['ARMS_NOT_STRAIGHT', 'Arms not straight between reps', 'Let your arms go almost straight before the next rep, without locking your elbows.'],
   ['SHALLOW_SQUAT', 'Not squatting deep enough', 'Sit down until your thighs are about level with the floor. Use less weight if you cannot.'],
+  ['SHORT_PULL', 'Not pulling far enough', 'Finish every pull. Use less weight if you cannot.'],
+  ['LEGS_NOT_STRAIGHT', 'Legs not straight enough', 'Let your legs go almost straight on every rep, without locking your knees.'],
+  ['SHALLOW_LEG_PRESS', 'Not lowering far enough', 'Lower the plate until your knees are at about 90 degrees, with your hips on the pad.'],
+  ['SHORT_LEG_CURL', 'Not curling far enough', 'Bring the pad close to your glutes on every rep. Use less weight if you cannot.'],
   ['WRONG_BENCH_ANGLE', 'Wrong bench angle', 'Incline press works best at about 30 degrees.'],
 ];
 

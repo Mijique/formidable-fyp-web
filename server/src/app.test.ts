@@ -32,12 +32,12 @@ describe('Formidable API', () => {
 
   it('serves the knowledge base from the database', async () => {
     const res = await request(app).get('/api/catalog').set('x-test-user', 'a').expect(200);
-    expect(res.body.exercises).toHaveLength(8);
+    expect(res.body.exercises).toHaveLength(15);
     const flat = res.body.exercises.find((e: { exerciseId: string }) => e.exerciseId === 'flat_db_press');
     expect(flat.rules).toHaveLength(5);
     expect(flat.steps.length).toBeGreaterThan(0);
     expect(res.body.schedule).toHaveLength(7);
-    expect(res.body.mistakeTypes).toHaveLength(11);
+    expect(res.body.mistakeTypes).toHaveLength(15);
   });
 
   it('adds new exercises to a database that is already in use', async () => {

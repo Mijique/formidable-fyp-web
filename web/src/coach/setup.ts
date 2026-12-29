@@ -24,6 +24,17 @@ const BENCH: CoachSetup = {
   startCheck: 'You start each set with your arms almost straight.',
 };
 
+const PULLDOWN: CoachSetup = {
+  cameras: [
+    { value: 'A_SIDE', label: 'Beside you', hint: 'About 2 m away, at chest height. Leave space above your head for your arms.' },
+    { value: 'B_FOOT_END', label: 'Behind you', hint: 'About 2 m away, at chest height. Leave space above your head for your arms.' },
+  ],
+  oneArm: false,
+  weightLabel: 'Weight on the machine',
+  startCue: 'Start with your arms up, almost straight.',
+  startCheck: 'You start each set with your arms up, almost straight.',
+};
+
 const OTHERS: Record<string, CoachSetup> = {
   db_shoulder_press: {
     ...BENCH,
@@ -60,6 +71,45 @@ const OTHERS: Record<string, CoachSetup> = {
     startCue: 'Start when you are standing with the bar on your back.',
     startCheck: 'You stand up fully before the first rep and between reps.',
     note: 'Stand up fully between reps, or two reps can count as one.',
+  },
+  barbell_row: {
+    cameras: [{ value: 'A_SIDE', label: 'Beside you', hint: 'About 2 m away, at hip height. Your arm must not be hidden behind the plates.' }],
+    oneArm: false,
+    weightLabel: 'Total weight on the bar',
+    startCue: 'Start bent over, with your arms hanging straight.',
+    startCheck: 'You start each set bent over, with your arms hanging straight.',
+  },
+  rear_delt_row: {
+    cameras: [{ value: 'A_SIDE', label: 'Beside the bench', hint: 'About 2 m away, at bench height. Your whole arm must be in view.' }],
+    oneArm: false,
+    startCue: 'Start with your arms hanging straight.',
+    startCheck: 'You start each set with your arms hanging straight.',
+  },
+  lat_pulldown: PULLDOWN,
+  reverse_grip_pulldown: PULLDOWN,
+  leg_extension: {
+    cameras: [{ value: 'A_SIDE', label: 'Beside the machine', hint: 'About 3 m away, at knee height. Your whole body, from head to feet, must be in view.' }],
+    oneArm: false,
+    legs: true,
+    weightLabel: 'Weight on the machine',
+    startCue: 'Start with your knees bent.',
+    startCheck: 'You start each set with your knees bent and your feet down.',
+  },
+  leg_press: {
+    cameras: [{ value: 'A_SIDE', label: 'Beside the machine', hint: 'About 3 m away, at seat height. Your whole body, from head to feet, must be in view.' }],
+    oneArm: false,
+    legs: true,
+    weightLabel: 'Total weight on the machine',
+    startCue: 'Start with your legs almost straight.',
+    startCheck: 'You start each set with your legs almost straight.',
+  },
+  lying_leg_curl: {
+    cameras: [{ value: 'A_SIDE', label: 'Beside the machine', hint: 'About 3 m away, at bench height. Your whole body, from head to feet, must be in view.' }],
+    oneArm: false,
+    legs: true,
+    weightLabel: 'Weight on the machine',
+    startCue: 'Start with your legs straight.',
+    startCheck: 'You start each set with your legs straight.',
   },
 };
 

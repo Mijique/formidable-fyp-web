@@ -228,6 +228,21 @@ describe('streak', () => {
   });
 });
 
+describe('leg extension', () => {
+  it('counts a rep that starts and ends with bent knees, and keeps how straight the legs got', () => {
+    const c = movementOf('leg_extension').newCounter();
+    let t = 0;
+    const reps = [];
+    for (const [p, knee] of [[0, 95], [1, 150], [0, 95], [1, 150], [0, 95]]) {
+      for (let i = 0; i < 10; i++, t += 100) {
+        for (const e of c.onFrame(t, p, knee, null)) if (e.type === 'completed') reps.push(e);
+      }
+    }
+    expect(reps).toHaveLength(2);
+    expect(reps[0].metrics.maxFlareAngle).toBeCloseTo(150);
+  });
+});
+
 describe('legsAsArms', () => {
   it('measures the knee where the elbow is expected, and leaves the input alone', () => {
     const points = Array.from({ length: 33 }, (_, i) => p(i, 0));

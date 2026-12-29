@@ -177,6 +177,153 @@
         "Lifting the heels"
       ],
       "phonePlacement": "Phone beside you, about 3 m away, at hip height, whole body from head to feet in frame."
+    },
+    {
+      "exerciseId": "barbell_row",
+      "name": "Barbell Bent-Over Row",
+      "splitDay": "PULL",
+      "muscles": "Upper back, lats, biceps",
+      "liveCoach": true,
+      "steps": [
+        "Hold the bar a little wider than your shoulders, palms facing you.",
+        "Bend your knees slightly, push your hips back and lean forward with a flat back.",
+        "Pull the bar to your lower ribs or stomach, elbows going back.",
+        "Lower the bar slowly until your arms are almost straight. Do not lock your elbows."
+      ],
+      "commonMistakes": [
+        "Not pulling the bar high enough",
+        "Dropping the bar too fast",
+        "Swinging the body or standing up",
+        "Rounding the back",
+        "Bending the neck to look up"
+      ],
+      "phonePlacement": "Phone beside you, about 2 m away, at hip height, arm not hidden behind the plates."
+    },
+    {
+      "exerciseId": "rear_delt_row",
+      "name": "Chest-Supported Rear Delt Row",
+      "splitDay": "PULL",
+      "muscles": "Rear shoulders, upper back",
+      "liveCoach": true,
+      "steps": [
+        "Set the bench to about 30 to 45 degrees and lie with your chest on it, a dumbbell in each hand.",
+        "Let your arms hang almost straight. Do not lock your elbows.",
+        "Pull your elbows up and out to the side, in line with your shoulders.",
+        "Lower the dumbbells slowly until your arms hang again."
+      ],
+      "commonMistakes": [
+        "Not pulling the elbows high enough",
+        "Dropping the dumbbells too fast",
+        "Stopping before the arms hang down",
+        "Shrugging the shoulders",
+        "Lifting the chest off the bench"
+      ],
+      "phonePlacement": "Phone beside the bench, about 2 m away, at bench height, whole arm in frame."
+    },
+    {
+      "exerciseId": "lat_pulldown",
+      "name": "Seated Lat Pulldown",
+      "splitDay": "PULL",
+      "muscles": "Lats, upper back, biceps",
+      "liveCoach": true,
+      "steps": [
+        "Sit with your thighs under the pads and hold the bar wider than your shoulders, palms facing forward.",
+        "Pull your shoulders down, then pull the bar to your upper chest.",
+        "Stop when the bar is near your chest. Do not lean far back.",
+        "Let the bar go up slowly until your arms are almost straight. Do not lock your elbows."
+      ],
+      "commonMistakes": [
+        "Not pulling the bar low enough",
+        "Letting the bar go up too fast",
+        "Not reaching up between reps",
+        "Leaning too far back",
+        "Pulling the bar down to the stomach"
+      ],
+      "phonePlacement": "Phone beside you or behind you, about 2 m away, whole upper body and both hands in frame, with space above your head."
+    },
+    {
+      "exerciseId": "reverse_grip_pulldown",
+      "name": "Reverse-Grip Lat Pulldown",
+      "splitDay": "PULL",
+      "muscles": "Lats, biceps",
+      "liveCoach": true,
+      "steps": [
+        "Sit with your thighs under the pads and hold the bar about shoulder width, palms facing you.",
+        "Pull the bar to your upper chest and keep your elbows close to your body.",
+        "Stop when the bar is near your chest. Do not lean far back.",
+        "Let the bar go up slowly until your arms are almost straight. Do not lock your elbows."
+      ],
+      "commonMistakes": [
+        "Not pulling the bar low enough",
+        "Letting the bar go up too fast",
+        "Not reaching up between reps",
+        "Leaning too far back",
+        "Elbows going out to the side"
+      ],
+      "phonePlacement": "Phone beside you or behind you, about 2 m away, whole upper body and both hands in frame, with space above your head."
+    },
+    {
+      "exerciseId": "leg_extension",
+      "name": "Leg Extension",
+      "splitDay": "LEG",
+      "muscles": "Quadriceps",
+      "liveCoach": true,
+      "steps": [
+        "Set the seat so your knees line up with the machine's turning point, with the pad just above your ankles.",
+        "Sit with your back and hips against the pads and hold the handles.",
+        "Lift until your legs are almost straight. Do not lock your knees.",
+        "Lower the weight slowly until your knees are bent again."
+      ],
+      "commonMistakes": [
+        "Not straightening the legs enough",
+        "Dropping the weight too fast",
+        "Swinging the weight",
+        "Leaning forward off the back pad",
+        "Lifting the hips"
+      ],
+      "phonePlacement": "Phone beside the machine, about 3 m away, at knee height, whole body from head to feet in frame."
+    },
+    {
+      "exerciseId": "leg_press",
+      "name": "Leg Press",
+      "splitDay": "LEG",
+      "muscles": "Quadriceps, glutes",
+      "liveCoach": true,
+      "steps": [
+        "Sit with your back and hips flat on the pads and your feet about hip width on the plate.",
+        "Press until your legs are almost straight, then release the safety handles. Do not lock your knees.",
+        "Lower the plate slowly until your knees are at about 90 degrees.",
+        "Push through your whole foot and stop just before your knees lock."
+      ],
+      "commonMistakes": [
+        "Not lowering far enough",
+        "Lowering too fast",
+        "Locking the knees at the top",
+        "Lifting the hips off the pad",
+        "Knees falling inwards"
+      ],
+      "phonePlacement": "Phone beside the machine, about 3 m away, at seat height, whole body from head to feet in frame."
+    },
+    {
+      "exerciseId": "lying_leg_curl",
+      "name": "Lying Leg Curl",
+      "splitDay": "LEG",
+      "muscles": "Hamstrings",
+      "liveCoach": true,
+      "steps": [
+        "Lie face down with your knees just past the edge of the bench and the pad just above your heels.",
+        "Keep your hips and chest on the bench and hold the handles.",
+        "Bend your knees and curl the pad towards your glutes.",
+        "Lower the pad slowly until your legs are almost straight. Do not lock your knees."
+      ],
+      "commonMistakes": [
+        "Not curling far enough",
+        "Dropping the weight too fast",
+        "Stopping before the legs are straight",
+        "Lifting the hips",
+        "Lifting the head and chest"
+      ],
+      "phonePlacement": "Phone beside the machine, about 3 m away, at bench height, whole body from head to feet in frame."
     }
   ],
   "rules": [
@@ -923,6 +1070,481 @@
       "priority": 2,
       "message": "Go down more slowly",
       "source": "Project rule, no published limit; calibrated for MediaPipe on 17 correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "barbell_row_depth",
+      "exerciseId": "barbell_row",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "SHORT_PULL",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "min_elbow_angle",
+      "operator": ">",
+      "threshold": 138,
+      "beginnerTolerance": 10,
+      "priority": 1,
+      "message": "Pull the bar higher, to your lower ribs",
+      "source": "WebMD, How to Do a Barbell Row; limit calibrated for MediaPipe on 18 correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "barbell_row_tempo",
+      "exerciseId": "barbell_row",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "FAST_ECCENTRIC",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "eccentric_sec",
+      "operator": "<",
+      "threshold": 0.4,
+      "beginnerTolerance": 0.1,
+      "priority": 2,
+      "message": "Lower the bar more slowly",
+      "source": "Project rule, no published limit; calibrated for MediaPipe on 18 correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "barbell_row_extension",
+      "exerciseId": "barbell_row",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "ARMS_NOT_STRAIGHT",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "max_elbow_angle",
+      "operator": "<",
+      "threshold": 135,
+      "beginnerTolerance": 5,
+      "priority": 3,
+      "message": "Lower until your arms are almost straight",
+      "source": "WebMD, How to Do a Barbell Row; limit calibrated for MediaPipe on 18 correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "rear_delt_row_depth",
+      "exerciseId": "rear_delt_row",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "SHORT_PULL",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "min_elbow_angle",
+      "operator": ">",
+      "threshold": 126,
+      "beginnerTolerance": 10,
+      "priority": 1,
+      "message": "Pull your elbows higher",
+      "source": "ExRx.net, Rear Delt Row; Legion Athletics, Rear Delt Row; limit calibrated for MediaPipe on 27 correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "rear_delt_row_tempo",
+      "exerciseId": "rear_delt_row",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "FAST_ECCENTRIC",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "eccentric_sec",
+      "operator": "<",
+      "threshold": 0.4,
+      "beginnerTolerance": 0.1,
+      "priority": 2,
+      "message": "Lower the dumbbells more slowly",
+      "source": "Project rule, no published limit; calibrated for MediaPipe on 27 correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "rear_delt_row_extension",
+      "exerciseId": "rear_delt_row",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "ARMS_NOT_STRAIGHT",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "max_elbow_angle",
+      "operator": "<",
+      "threshold": 145,
+      "beginnerTolerance": 5,
+      "priority": 3,
+      "message": "Let your arms hang down between reps",
+      "source": "ExRx.net, Rear Delt Row; Legion Athletics, Rear Delt Row; limit calibrated for MediaPipe on 27 correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "lat_pulldown_depth",
+      "exerciseId": "lat_pulldown",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "SHORT_PULL",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "min_elbow_angle",
+      "operator": ">",
+      "threshold": 128,
+      "beginnerTolerance": 10,
+      "priority": 1,
+      "message": "Pull the bar lower, to your upper chest",
+      "source": "ACE Exercise Library, Seated Lat Pulldown; limit calibrated for MediaPipe on 20 correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "lat_pulldown_tempo",
+      "exerciseId": "lat_pulldown",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "FAST_ECCENTRIC",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "eccentric_sec",
+      "operator": "<",
+      "threshold": 0.35,
+      "beginnerTolerance": 0.1,
+      "priority": 2,
+      "message": "Let the bar go up more slowly",
+      "source": "Project rule, no published limit; calibrated for MediaPipe on 20 correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "lat_pulldown_extension",
+      "exerciseId": "lat_pulldown",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "ARMS_NOT_STRAIGHT",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "max_elbow_angle",
+      "operator": "<",
+      "threshold": 135,
+      "beginnerTolerance": 5,
+      "priority": 3,
+      "message": "Reach up fully between reps",
+      "source": "ACE Exercise Library, Seated Lat Pulldown; limit calibrated for MediaPipe on 20 correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "reverse_grip_pulldown_depth",
+      "exerciseId": "reverse_grip_pulldown",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "SHORT_PULL",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "min_elbow_angle",
+      "operator": ">",
+      "threshold": 115,
+      "beginnerTolerance": 10,
+      "priority": 1,
+      "message": "Pull the bar lower, to your upper chest",
+      "source": "ACE Exercise Library, Seated Lat Pulldown (lists the reverse grip as a variation); limit calibrated for MediaPipe on 18 correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "reverse_grip_pulldown_tempo",
+      "exerciseId": "reverse_grip_pulldown",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "FAST_ECCENTRIC",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "eccentric_sec",
+      "operator": "<",
+      "threshold": 0.35,
+      "beginnerTolerance": 0.1,
+      "priority": 2,
+      "message": "Let the bar go up more slowly",
+      "source": "Project rule, no published limit; calibrated for MediaPipe on 18 correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "reverse_grip_pulldown_extension",
+      "exerciseId": "reverse_grip_pulldown",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "ARMS_NOT_STRAIGHT",
+      "joints": [
+        [
+          11,
+          13,
+          15
+        ],
+        [
+          12,
+          14,
+          16
+        ]
+      ],
+      "metric": "max_elbow_angle",
+      "operator": "<",
+      "threshold": 128,
+      "beginnerTolerance": 5,
+      "priority": 3,
+      "message": "Reach up fully between reps",
+      "source": "ACE Exercise Library, Seated Lat Pulldown (lists the reverse grip as a variation); limit calibrated for MediaPipe on 18 correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "leg_extension_height",
+      "exerciseId": "leg_extension",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "LEGS_NOT_STRAIGHT",
+      "joints": [
+        [
+          23,
+          25,
+          27
+        ],
+        [
+          24,
+          26,
+          28
+        ]
+      ],
+      "metric": "max_flare_angle",
+      "operator": "<",
+      "threshold": 136,
+      "beginnerTolerance": 5,
+      "priority": 1,
+      "message": "Lift until your legs are almost straight",
+      "source": "Livestrong, How to Do Leg Extensions; limit calibrated for MediaPipe on 21 correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "leg_extension_tempo",
+      "exerciseId": "leg_extension",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "FAST_ECCENTRIC",
+      "joints": [
+        [
+          23,
+          25,
+          27
+        ],
+        [
+          24,
+          26,
+          28
+        ]
+      ],
+      "metric": "eccentric_sec",
+      "operator": "<",
+      "threshold": 0.5,
+      "beginnerTolerance": 0.1,
+      "priority": 2,
+      "message": "Lower the weight more slowly",
+      "source": "Project rule, no published limit; calibrated for MediaPipe on 21 correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "leg_press_depth",
+      "exerciseId": "leg_press",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "SHALLOW_LEG_PRESS",
+      "joints": [
+        [
+          23,
+          25,
+          27
+        ],
+        [
+          24,
+          26,
+          28
+        ]
+      ],
+      "metric": "min_elbow_angle",
+      "operator": ">",
+      "threshold": 108,
+      "beginnerTolerance": 10,
+      "priority": 1,
+      "message": "Lower the plate a little further",
+      "source": "UMass Memorial Health, Leg and Knee Exercises: Leg Press; Mayo Clinic, Leg press; limit calibrated for MediaPipe on 10 correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "leg_press_tempo",
+      "exerciseId": "leg_press",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "FAST_ECCENTRIC",
+      "joints": [
+        [
+          23,
+          25,
+          27
+        ],
+        [
+          24,
+          26,
+          28
+        ]
+      ],
+      "metric": "eccentric_sec",
+      "operator": "<",
+      "threshold": 0.7,
+      "beginnerTolerance": 0.1,
+      "priority": 2,
+      "message": "Lower the weight more slowly",
+      "source": "Project rule, no published limit; calibrated for MediaPipe on 10 correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "lying_leg_curl_height",
+      "exerciseId": "lying_leg_curl",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "SHORT_LEG_CURL",
+      "joints": [
+        [
+          23,
+          25,
+          27
+        ],
+        [
+          24,
+          26,
+          28
+        ]
+      ],
+      "metric": "min_elbow_angle",
+      "operator": ">",
+      "threshold": 110,
+      "beginnerTolerance": 10,
+      "priority": 1,
+      "message": "Curl the pad closer to your glutes",
+      "source": "NASM Exercise Library, Lying Leg Curl; limit calibrated for MediaPipe on 17 correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "lying_leg_curl_tempo",
+      "exerciseId": "lying_leg_curl",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "FAST_ECCENTRIC",
+      "joints": [
+        [
+          23,
+          25,
+          27
+        ],
+        [
+          24,
+          26,
+          28
+        ]
+      ],
+      "metric": "eccentric_sec",
+      "operator": "<",
+      "threshold": 0.4,
+      "beginnerTolerance": 0.1,
+      "priority": 2,
+      "message": "Lower the weight more slowly",
+      "source": "Project rule, no published limit; calibrated for MediaPipe on 17 correct-form reps (ml/README.md)"
+    },
+    {
+      "ruleId": "lying_leg_curl_extension",
+      "exerciseId": "lying_leg_curl",
+      "cameraPosition": "BOTH",
+      "mistakeCode": "LEGS_NOT_STRAIGHT",
+      "joints": [
+        [
+          23,
+          25,
+          27
+        ],
+        [
+          24,
+          26,
+          28
+        ]
+      ],
+      "metric": "max_elbow_angle",
+      "operator": "<",
+      "threshold": 135,
+      "beginnerTolerance": 5,
+      "priority": 3,
+      "message": "Lower until your legs are almost straight",
+      "source": "NASM Exercise Library, Lying Leg Curl; limit calibrated for MediaPipe on 17 correct-form reps (ml/README.md)"
     }
   ],
   "schedule": [

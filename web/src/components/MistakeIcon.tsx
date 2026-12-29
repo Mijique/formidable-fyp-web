@@ -1,4 +1,4 @@
-import { ArrowDownToLine, ArrowUpToLine, MoveHorizontal, Ruler, Timer, TriangleAlert, TriangleRight, type LucideIcon } from 'lucide-react';
+import { ArrowDownToLine, ArrowUpToLine, MoveHorizontal, MoveVertical, Ruler, Timer, TriangleAlert, TriangleRight, type LucideIcon } from 'lucide-react';
 
 /* One picture per kind of fix: go lower, go higher, slow down, elbow position, bench angle. */
 const ICONS: Record<string, LucideIcon> = {
@@ -9,6 +9,10 @@ const ICONS: Record<string, LucideIcon> = {
   LOW_RAISE: ArrowUpToLine,
   LOW_CURL: ArrowUpToLine,
   FAST_ECCENTRIC: Timer,
+  SHORT_PULL: MoveVertical,
+  LEGS_NOT_STRAIGHT: MoveHorizontal,
+  SHALLOW_LEG_PRESS: ArrowDownToLine,
+  SHORT_LEG_CURL: ArrowUpToLine,
   ELBOW_FLARE: MoveHorizontal,
   ELBOW_FORWARD: MoveHorizontal,
   BENT_ELBOW: Ruler,

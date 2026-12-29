@@ -23,7 +23,7 @@ export default function HomePage() {
       <div className="pt-safe flex items-center justify-between">
         <img src="/logo.svg" alt="Formidable" className="h-9 w-auto" />
         <Link to="/profile" aria-label="Profile" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-surface-2">
-          <UserRound className="h-6 w-6" />
+          <UserRound className="h-6 w-6 text-lime" />
         </Link>
       </div>
       {split === 'REST' ? (

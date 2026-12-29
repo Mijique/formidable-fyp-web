@@ -46,7 +46,7 @@ export function SetSummary({
         <Section title="Check these, then try again">
           <RowCard>
             {[
-              setup.legs ? 'Your hips, knees and feet are in view.' : outcome.camera === 'A_SIDE' || setup.oneArm ? 'Your whole arm is in view: shoulder, elbow and wrist.' : 'Both arms are in view.',
+              setup.legs ? 'Your whole body is in view, from head to feet.' : outcome.camera === 'A_SIDE' || setup.oneArm ? 'Your whole arm is in view: shoulder, elbow and wrist.' : 'Both arms are in view.',
               setup.startCheck,
               'The room is bright and the phone does not move.',
             ].map((check) => (

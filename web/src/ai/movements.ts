@@ -26,6 +26,16 @@ export interface Movement {
 
 const BENCH: Movement = { model: PHASE_MODELS.bench, newCounter: () => new RepCounter(), score: repScore };
 
+/** Straight arms or legs are the resting position, and the weight is lowered on the way back to it. */
+const pullCounter = () => new RepCounter(0.6, undefined, undefined, undefined, true);
+
+/** Leg extension: a rep starts and ends with bent knees, so it is counted like a raise with the knee angle as the height. */
+class KneeRaiseCounter extends RaiseCounter {
+  onFrame(timestampMs: number, straightProbability: number, kneeAngle: number) {
+    return super.onFrame(timestampMs, straightProbability, kneeAngle, kneeAngle);
+  }
+}
+
 /** Exercises that are not a bench press. */
 const OTHERS: Record<string, Movement> = {
   db_shoulder_press: {
@@ -57,6 +67,46 @@ const OTHERS: Record<string, Movement> = {
     newCounter: () => new RepCounter(),
     score: (m) => weightedScore([[0.6, m.minElbowAngle, 102, 135], [0.4, m.eccentricSec, 1, 0.4]]),
   },
+  barbell_row: {
+    model: PHASE_MODELS.barbellRow,
+    newCounter: pullCounter,
+    score: (m) => weightedScore([[0.4, m.minElbowAngle, 115, 145], [0.3, m.maxElbowAngle, 140, 115], [0.3, m.eccentricSec, 0.6, 0.2]]),
+  },
+  rear_delt_row: {
+    model: PHASE_MODELS.rearDeltRow,
+    newCounter: pullCounter,
+    score: (m) => weightedScore([[0.4, m.minElbowAngle, 112, 140], [0.3, m.maxElbowAngle, 150, 125], [0.3, m.eccentricSec, 0.6, 0.2]]),
+  },
+  lat_pulldown: {
+    model: PHASE_MODELS.pulldown,
+    overhead: true,
+    newCounter: pullCounter,
+    score: (m) => weightedScore([[0.4, m.minElbowAngle, 105, 135], [0.3, m.maxElbowAngle, 140, 115], [0.3, m.eccentricSec, 0.6, 0.2]]),
+  },
+  reverse_grip_pulldown: {
+    model: PHASE_MODELS.pulldown,
+    overhead: true,
+    newCounter: pullCounter,
+    score: (m) => weightedScore([[0.4, m.minElbowAngle, 105, 135], [0.3, m.maxElbowAngle, 140, 115], [0.3, m.eccentricSec, 0.6, 0.2]]),
+  },
+  leg_extension: {
+    model: PHASE_MODELS.legExtension,
+    legs: true,
+    newCounter: () => new KneeRaiseCounter(),
+    score: (m) => weightedScore([[0.6, m.maxFlareAngle ?? 0, 145, 115], [0.4, m.eccentricSec, 0.7, 0.2]]),
+  },
+  leg_press: {
+    model: PHASE_MODELS.legPress,
+    legs: true,
+    newCounter: () => new RepCounter(),
+    score: (m) => weightedScore([[0.4, m.minElbowAngle, 100, 130], [0.3, m.maxElbowAngle, 140, 115], [0.3, m.eccentricSec, 1, 0.3]]),
+  },
+  lying_leg_curl: {
+    model: PHASE_MODELS.legCurl,
+    legs: true,
+    newCounter: pullCounter,
+    score: (m) => weightedScore([[0.4, m.minElbowAngle, 95, 125], [0.3, m.maxElbowAngle, 145, 120], [0.3, m.eccentricSec, 0.6, 0.2]]),
+  },
 };
 
 export const movementOf = (exerciseId: string): Movement => OTHERS[exerciseId] ?? BENCH;
@@ -73,7 +123,7 @@ const LEG_FOR_ARM: [arm: number, leg: number][] = [
   [LM.RIGHT_SHOULDER, LM.RIGHT_HIP], [LM.RIGHT_ELBOW, LM.RIGHT_KNEE], [LM.RIGHT_WRIST, LM.RIGHT_ANKLE], [LM.RIGHT_HIP, LM.RIGHT_SHOULDER],
 ];
 
-/** Puts hip, knee and ankle where shoulder, elbow and wrist are expected, so a squat uses the same code as a press. */
+/** Puts hip, knee and ankle where shoulder, elbow and wrist are expected, so a leg exercise uses the same code as a press. */
 export function legsAsArms(frame: PoseFrame): PoseFrame {
   const swap = (from: PosePoint[]) => {
     const to = [...from];

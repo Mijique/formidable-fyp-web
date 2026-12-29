@@ -57,7 +57,7 @@ Shoulder press, lean-away lateral raise, overhead triceps extension, dumbbell bi
 |---|---|
 | `labels_push.json`, `landmarks_push/` | Labels and landmarks of the first 31 tutorial clips (26 people, 81 reps); the files keep the name "push" from the first three exercises |
 | `extract_push.ts` → `push_dataset.csv` | Training table |
-| `train_push_models.ipynb` | Training and test notebook (written by `make_push_notebook.py`). In Colab, choose `push_dataset.csv`, `pairs_dataset.csv` and `rep_phase_dataset.csv` |
+| `train_push_models.ipynb` | Training and test notebook (written by `make_push_notebook.py`). In Colab, choose `push_dataset.csv`, `pairs_dataset.csv`, `pull_leg_dataset.csv` and `rep_phase_dataset.csv` |
 | `evaluate_push.ts` → `evaluation_push.csv` | The whole app engine on every clip, using models that never saw that person |
 
 On 29 December 2026 these five models were trained again with the matched wrong-form and right-form clips added (see the last section), so each now has 8 to 10 people. The bench press model was not: its new clips are mostly re-cuts of videos it already knew, and a trial changed little (accuracy 0.850 to 0.857, exact clips 21 to 22 of 25).
@@ -144,3 +144,48 @@ Limits:
 - The new curl elbow limit also warns one correct rep in the first clips (C4). No clip shows a curl that is truly dropped, so how well the lowering limit catches one is not measured.
 - **Locked elbows** are treated as a mistake (the author's decision, 29 December 2026; some sources ask for full extension). The app tells users to stop with the arms almost straight. It cannot warn about a locked elbow: MediaPipe reads the locked reps at 149-166 degrees and correct reps at up to 171, so no limit separates them.
 - Phase accuracy covers labelled frames only. Two views of one take count as two clips.
+
+## Rows, pulldowns and leg machines
+
+Seven more exercises, trained on 29 December 2026 the same way. The models above did not change. Both pulldowns share one model, because they are the same movement with a different grip.
+
+| File | What it is |
+|---|---|
+| `labels_pull_leg.json`, `landmarks_pull_leg/` | 103 clips labelled by eye before seeing any tracking or model output; `skip` marks 9 clips that are not used, and why |
+| `pull_leg_dataset.csv` | Training table (`npx tsx ml/evaluate_pairs.ts pull_leg features`) |
+| `evaluation_pull_leg.csv` | Every rep with its measurements, score and warnings (`npx tsx ml/evaluate_pairs.ts pull_leg`) |
+
+Every person is tested by a model that never saw them:
+
+| Exercise | People | Clips | Phase accuracy | F1 | Exact clips | Reps found / true |
+|---|---|---|---|---|---|---|
+| Barbell row | 11 | 15 | 0.958 | 0.967 | 13 of 15 | 30 / 34 |
+| Rear delt row | 9 | 15 | 0.948 | 0.956 | 10 of 15 | 35 / 38 |
+| Lat pulldown | 15 (both) | 20 | 0.983 (both) | 0.985 (both) | 19 of 20 | 28 / 27 |
+| Reverse-grip pulldown | | 12 | | | 9 of 12 | 23 / 27 |
+| Leg extension | 8 | 12 | 0.938 | 0.931 | 9 of 12 | 34 / 39 |
+| Leg press | 7 | 11 | 0.982 | 0.982 | 8 of 11 | 13 / 12 |
+| Lying leg curl | 8 | 9 | 0.937 | 0.947 | 8 of 9 | 20 / 19 |
+| All | | 94 | | | 76 of 94 | 183 / 196 |
+
+**Nine clips were left out after the first training run**, so this is not a fully independent result. With all 103 clips the barbell row had 0.805 accuracy and the lying leg curl 0.710; the other five were the same as above. Two of the nine show an upright row, which is another exercise. In one the weight plate hides the arm. In six the head and shoulders are outside the picture, and MediaPipe then puts the skeleton in the wrong place. The same check was made on every clip, not only on those that scored badly. It is also why the app now asks for the whole body, head to feet, in a leg exercise.
+
+| Reps warned | Result |
+|---|---|
+| Any warning, wrong form | 11 of 52 |
+| Any warning, right form (false) | 13 of 131 |
+| Legs not straightened in a leg extension (wrong) | 2 of 3 |
+| Leg extension swung too fast (wrong) | 0 of 9 |
+| Rear delt row stopped short (wrong) | 0 of 1 |
+
+Limits:
+
+- **These exercises count reps well but catch few mistakes.** Most mistakes in the clips have no rule: body swing, rounded back, leaning back, shrugging, locked knees, a bar pulled too low, and the seat or knee position on a machine.
+- The warning limits and score ranges were set on the same correct reps they are reported on, so the few false warnings are partly expected.
+- The app reads more frames per second than this test (10), so its measurements differ by a few degrees. A correct barbell row clip got a false "not pulling far enough" in the app, because one rep read about 132 degrees there and 126 here. The barbell row limit is now 138, and the other pull limits sit about 6 degrees past the worst well-tracked correct rep.
+- No clip shows a shallow leg press, a short leg curl or a pull that is clearly too short, so how well the app catches those is not measured.
+- Fast lowering: in the leg extension the fast reps (0.57-0.71 s) overlap the correct ones (0.57-1.86 s), so no limit separates them.
+- For the leg extension and the lying leg curl, simpler models score the same or slightly higher than the forest. With eight people the difference is too small to choose on.
+- Leg press has only 12 full reps. Five clips show only part of a rep, so their true count is 0; the app counts one rep in two of them.
+- The barbell row clip BR2c (filmed from behind) gives 3 of 8 reps, the rear delt row clip RD5c 0 of 3 and the leg extension clip LE4c 0 of 3. The app therefore asks for the phone straight beside the user.
+- The BR5 clips look computer-generated. The clips were labelled by one rater with AI help and must be checked by the author.
