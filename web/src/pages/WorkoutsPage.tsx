@@ -38,10 +38,9 @@ export default function WorkoutsPage() {
     <div className="flex flex-col gap-5">
       <PageHeader title="Exercises" />
       <div className="space-y-3.5">
-        {DAYS.map((d, i) => {
-          const count = catalog.exercises.filter((e) => e.splitDay === d).length;
-          return <DayCard key={d} split={d} left={i % 2 === 1} note={`${count} exercise${count === 1 ? '' : 's'}`} />;
-        })}
+        {DAYS.map((d, i) => (
+          <DayCard key={d} split={d} left={i % 2 === 1} />
+        ))}
       </div>
 
       <Section title="Your week">

@@ -31,9 +31,9 @@ export function DayCard({ split, note, left, heading: Heading = 'h2' }: { split:
       <svg aria-hidden="true" viewBox="0 0 230 100" preserveAspectRatio="none" className={cn('absolute bottom-0 h-[86px] w-[212px] text-lime', left ? 'left-0 -scale-x-100' : 'right-0')}>
         <path fill="currentColor" d="M0 100C34 98 40 78 46 52C54 16 84 0 128 0C180 0 212 14 230 44V100Z" />
       </svg>
-      <span className={cn('absolute bottom-0 flex h-[86px] w-[160px] flex-col justify-center text-bg', left ? 'left-0 pl-5 pr-6' : 'right-0 pl-3 pr-6')}>
+      <span className={cn('absolute bottom-0 flex h-[86px] w-[160px] flex-col justify-center text-bg', left ? 'left-0 pl-5 pr-6' : 'right-0 pl-3 pr-6', !note && 'pt-3')}>
         <Heading className="text-[25px] font-extrabold leading-tight tracking-tight">{day.title}</Heading>
-        <span className="mt-0.5 text-sm font-semibold leading-snug">{note ?? day.body}</span>
+        {note && <span className="mt-0.5 text-sm font-semibold leading-snug">{note}</span>}
       </span>
     </Link>
   );

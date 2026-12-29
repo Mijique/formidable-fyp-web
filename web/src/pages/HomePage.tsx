@@ -4,7 +4,7 @@ import { useCatalog, useStats } from '@/lib/api';
 import { todayDayOfWeek } from '@/lib/dates';
 import { scoreLabel } from '@/ai/scoring';
 import { buttonVariants, Card, FixCard, Section, Stat } from '@/components/ui';
-import { DayCard } from '@/components/DayCard';
+import { DAY, DayCard } from '@/components/DayCard';
 import { Loading } from '@/components/Loading';
 import { MistakeIcon } from '@/components/MistakeIcon';
 import { benchFirst } from '@/coach/shared';
@@ -46,7 +46,7 @@ export default function HomePage() {
           <p className="mt-0.5 text-[15px] text-muted">Recovery is training too.</p>
         </header>
       ) : (
-        <DayCard split={split} heading="h1" />
+        <DayCard split={split} note={DAY[split].body} heading="h1" />
       )}
       <Link to={list[0] ? `/coach?exercise=${list[0].exerciseId}` : '/coach'} className={buttonVariants({ size: 'lg' })}>
         <Video aria-hidden="true" className="h-6 w-6" />
