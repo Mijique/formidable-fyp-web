@@ -3,17 +3,11 @@ import { UserRound, Video } from 'lucide-react';
 import { useCatalog, useStats } from '@/lib/api';
 import { todayDayOfWeek } from '@/lib/dates';
 import { scoreLabel } from '@/ai/scoring';
-import { buttonVariants, Card, cn, FixCard, RowCard, Section, Stat } from '@/components/ui';
+import { buttonVariants, Card, FixCard, Section, Stat } from '@/components/ui';
+import { DayCard } from '@/components/DayCard';
 import { MistakeIcon } from '@/components/MistakeIcon';
 import { benchFirst } from '@/coach/shared';
 import { ExerciseRow } from './WorkoutsPage';
-
-const DAY = {
-  PUSH: { title: 'Push day', body: 'Chest, shoulders and triceps' },
-  PULL: { title: 'Pull day', body: 'Back and biceps' },
-  LEG: { title: 'Leg day', body: 'Legs and glutes' },
-  REST: { title: 'Rest day', body: 'Recovery is training too.' },
-} as const;
 
 export default function HomePage() {
   const { data: catalog } = useCatalog();
@@ -32,10 +26,18 @@ export default function HomePage() {
           <UserRound className="h-6 w-6" />
         </Link>
       </div>
-      <header>
-        <h1 className="text-[28px] font-bold leading-[1.15] tracking-tight">{DAY[split].title}</h1>
-        <p className="mt-0.5 text-[15px] text-muted">{DAY[split].body}</p>
-      </header>
+      {split === 'REST' ? (
+        <header>
+          <h1 className="text-[28px] font-bold leading-[1.15] tracking-tight">Rest day</h1>
+          <p className="mt-0.5 text-[15px] text-muted">Recovery is training too.</p>
+        </header>
+      ) : (
+        <DayCard split={split} heading="h1" />
+      )}
+      <Link to={list[0] ? `/coach?exercise=${list[0].exerciseId}` : '/coach'} className={buttonVariants({ size: 'lg' })}>
+        <Video aria-hidden="true" className="h-6 w-6" />
+        Start coaching
+      </Link>
 
       {score != null && stats && (
         <Card className="flex gap-4">
@@ -55,23 +57,18 @@ export default function HomePage() {
 
       {list.length > 0 && (
         <Section title="Today's exercises">
-          <RowCard>
+          <div className="space-y-3">
             {list.slice(0, 3).map((e) => (
               <ExerciseRow key={e.exerciseId} exercise={e} />
             ))}
             {list.length > 3 && (
-              <Link to="/workouts" className="flex min-h-12 items-center justify-center font-semibold text-lime">
+              <Link to={`/workouts?day=${split}`} className="flex min-h-12 items-center justify-center font-semibold text-lime">
                 See all {list.length}
               </Link>
             )}
-          </RowCard>
+          </div>
         </Section>
       )}
-
-      <Link to={list[0] ? `/coach?exercise=${list[0].exerciseId}` : '/coach'} className={cn(buttonVariants({ size: 'lg' }), 'mt-auto')}>
-        <Video aria-hidden="true" className="h-6 w-6" />
-        Start coaching
-      </Link>
     </div>
   );
 }

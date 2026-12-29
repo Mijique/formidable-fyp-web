@@ -25,7 +25,7 @@ export default function ExercisePage() {
 
   return (
     <div className="flex flex-1 flex-col gap-5">
-      <PageHeader title={shortName(e.name)} subtitle={e.muscles} back={{ to: '/workouts', label: 'Back to Exercises' }} />
+      <PageHeader title={shortName(e.name)} subtitle={e.muscles} back={{ to: `/workouts?day=${e.splitDay}`, label: 'Back to the exercise list' }} />
 
       {positions.length > 0 ? (
         <div className="grid grid-cols-2 gap-3 text-center text-sm font-medium text-muted">
