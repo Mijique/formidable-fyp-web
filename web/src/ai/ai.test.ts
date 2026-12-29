@@ -9,7 +9,7 @@ import { PHASE_MODELS, topProbability } from './phaseModel';
 import { RuleEngine } from './rules';
 import { repScore, suggestNextWeight } from './scoring';
 import { FeedbackManager } from './feedback';
-import { streak } from '../lib/dates';
+import { sameDay, streak, weekDate } from '../lib/dates';
 import { RuleMetric, type FormRule } from './types';
 
 const p = (x: number, y: number) => ({ x, y, visibility: 1 });
@@ -259,5 +259,15 @@ describe('angleAt in 3D', () => {
     const b = { x: 0, y: 0, z: 0, visibility: 1 };
     const c = { x: 0, y: 0, z: -1, visibility: 1 };
     expect(angleAt(a, b, c)).toBeCloseTo(90);
+  });
+});
+
+describe('week days', () => {
+  it('finds the dates of the current week, also over a new year and on a Sunday', () => {
+    const wed = new Date(2026, 11, 30, 23, 30);
+    expect([1, 3, 7].map((d) => weekDate(d, wed).toDateString())).toEqual(['Mon Dec 28 2026', 'Wed Dec 30 2026', 'Sun Jan 03 2027']);
+    expect(weekDate(1, new Date(2027, 0, 3)).toDateString()).toBe('Mon Dec 28 2026');
+    expect(sameDay(new Date(2026, 11, 30, 0, 1).toISOString(), weekDate(3, wed))).toBe(true);
+    expect(sameDay(new Date(2026, 11, 29, 23, 59).toISOString(), weekDate(3, wed))).toBe(false);
   });
 });

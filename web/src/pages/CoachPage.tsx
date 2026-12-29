@@ -5,8 +5,9 @@ import { unlockSpeech } from '@/ai/speech';
 import type { Arm } from '@/ai/movements';
 import type { CameraPosition } from '@/ai/types';
 import { useCatalog, useProfile, useStats, type Profile } from '@/lib/api';
-import { Button, Card, cn, PageHeader, Section, Segmented, Spinner } from '@/components/ui';
+import { Button, Card, cn, PageHeader, Section, Segmented } from '@/components/ui';
 import { ExercisePicture } from '@/components/ExercisePicture';
+import { Loading } from '@/components/Loading';
 import { PhonePlacement } from '@/components/Lifter';
 import { LiveCoach } from '@/coach/LiveCoach';
 import { VideoCoach } from '@/coach/VideoCoach';
@@ -19,17 +20,11 @@ type Stage = { kind: 'setup' } | { kind: 'live' } | { kind: 'video'; file: File 
 export default function CoachPage() {
   const catalog = useCatalog();
   const profile = useProfile();
-  if (catalog.isError || profile.isError) {
-    return (
-      <div className="pt-safe">
-        <Card className="mt-6 text-center text-sm text-danger">{((catalog.error ?? profile.error) as Error).message}</Card>
-      </div>
-    );
-  }
   if (!catalog.data || !profile.data) {
     return (
-      <div className="flex min-h-dvh items-center justify-center">
-        <Spinner className="h-8 w-8" />
+      <div className="flex flex-1 flex-col">
+        <PageHeader title="Set up" back={{ to: '/', label: 'Back to Today' }} />
+        <Loading queries={[catalog, profile]} />
       </div>
     );
   }

@@ -1,26 +1,25 @@
 import { useState } from 'react';
-import { ChartLine, ChevronDown, Dumbbell, Flame, Gauge, Repeat, type LucideIcon } from 'lucide-react';
-import { useCatalog, useDeleteSession, useProfile, useSession, useSessions, useStats, type SessionSummary } from '@/lib/api';
-import { formatDate, formatTime, streak } from '@/lib/dates';
+import { ChartLine, Dumbbell, Flame, Gauge, Repeat, type LucideIcon } from 'lucide-react';
+import { useProfile, useSessions, useStats } from '@/lib/api';
+import { streak } from '@/lib/dates';
 import { scoreLabel } from '@/ai/scoring';
-import { Button, Card, cn, ConfirmDialog, EmptyState, FixCard, PageHeader, RowCard, ScorePill, scoreText, Section, Spinner } from '@/components/ui';
+import { Card, EmptyState, FixCard, PageHeader, RowCard, ScorePill, Section } from '@/components/ui';
 import { MistakeIcon } from '@/components/MistakeIcon';
+import { Loading } from '@/components/Loading';
+import { WorkoutRows } from '@/components/WorkoutRows';
 import { shortName, unitLabel } from '@/coach/shared';
 
 export default function ProgressPage() {
-  const { data: stats, isLoading: statsLoading } = useStats();
-  const { data: sessions, isLoading, error } = useSessions();
+  const statsQuery = useStats();
+  const sessionsQuery = useSessions();
+  const stats = statsQuery.data;
   const { data: profile } = useProfile();
-  const del = useDeleteSession();
-  const [toDelete, setToDelete] = useState<SessionSummary | null>(null);
-  const [open, setOpen] = useState<number | null>(null);
   const [showAll, setShowAll] = useState(false);
   const unit = unitLabel(profile);
 
-  if (isLoading || statsLoading) return <Spinner className="mx-auto mt-24" />;
-  if (error) return <Card className="mt-24 text-center text-danger">{(error as Error).message}</Card>;
+  if (!sessionsQuery.data || !stats) return <Loading queries={[sessionsQuery, statsQuery]} />;
 
-  const history = sessions ?? [];
+  const history = sessionsQuery.data;
   const scores = history.filter((s) => s.avgScore != null).slice(0, 12).reverse().map((s) => Math.round(s.avgScore!));
   const first = scores[0];
   const latest = scores[scores.length - 1];
@@ -66,16 +65,7 @@ export default function ProgressPage() {
 
           <Section title="Past workouts">
             <RowCard>
-              {shown.map((s) => (
-                <SessionRow
-                  key={s.sessionId}
-                  session={s}
-                  unit={unit}
-                  open={open === s.sessionId}
-                  onToggle={() => setOpen(open === s.sessionId ? null : s.sessionId)}
-                  onDelete={() => setToDelete(s)}
-                />
-              ))}
+              <WorkoutRows sessions={shown} unit={unit} />
               {history.length > 3 && (
                 <button type="button" className="min-h-12 w-full font-semibold text-lime" onClick={() => setShowAll(!showAll)}>
                   {showAll ? 'Show fewer' : `Show all ${history.length}`}
@@ -104,19 +94,6 @@ export default function ProgressPage() {
           )}
         </>
       )}
-
-      <ConfirmDialog
-        open={toDelete != null}
-        title="Delete this workout?"
-        body={toDelete && `${formatDate(toDelete.startedAt)}: ${toDelete.sets} set${toDelete.sets === 1 ? '' : 's'} and every rep will be removed. This cannot be undone.`}
-        confirmLabel="Delete"
-        loading={del.isPending}
-        onCancel={() => setToDelete(null)}
-        onConfirm={async () => {
-          if (toDelete) await del.mutateAsync(toDelete.sessionId);
-          setToDelete(null);
-        }}
-      />
     </div>
   );
 }
@@ -149,67 +126,5 @@ function ScoreLine({ scores }: { scores: number[] }) {
         {scores[0]}
       </text>
     </svg>
-  );
-}
-
-function SessionRow({
-  session: s,
-  unit,
-  open,
-  onToggle,
-  onDelete,
-}: {
-  session: SessionSummary;
-  unit: string;
-  open: boolean;
-  onToggle: () => void;
-  onDelete: () => void;
-}) {
-  const { data: detail, isLoading } = useSession(open ? s.sessionId : null);
-  const { data: catalog } = useCatalog();
-  const label = (code: string) => catalog?.mistakeTypes.find((m) => m.code === code)?.label ?? code;
-  return (
-    <div>
-      <button className="flex min-h-16 w-full items-center gap-3 py-3 text-left" onClick={onToggle} aria-expanded={open}>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate font-semibold">{shortName(s.exercises ?? 'Workout')}</span>
-          <span className="block text-sm text-muted">
-            {formatDate(s.startedAt)}, {s.sets} set{s.sets === 1 ? '' : 's'}
-            {s.source === 'VIDEO' && ', from video'}
-          </span>
-        </span>
-        {s.avgScore != null && (
-          <ScorePill score={s.avgScore}>
-            {Math.round(s.avgScore)} {scoreLabel(s.avgScore)}
-          </ScorePill>
-        )}
-        <ChevronDown className={cn('h-5 w-5 shrink-0 text-muted transition', open && 'rotate-180')} />
-      </button>
-      {open && (
-        <div className="space-y-4 pb-4">
-          <p className="text-sm text-muted">
-            Started {formatTime(s.startedAt)}, {s.reps} reps in total
-          </p>
-          {isLoading && <Spinner className="mx-auto" />}
-          {detail?.sets.map((set) => {
-            const mistakes = [...new Set(set.reps.flatMap((r) => r.mistakes))];
-            return (
-              <div key={set.setId}>
-                <p className="flex justify-between gap-3 font-semibold">
-                  <span>
-                    {shortName(set.exerciseName)}, {set.repsCount} reps at {set.weight} {unit}
-                  </span>
-                  {set.setScore != null && <span className={cn('tabular-nums', scoreText(set.setScore))}>{Math.round(set.setScore)}</span>}
-                </p>
-                <p className="text-sm text-muted">{mistakes.length === 0 ? 'No mistakes' : mistakes.map(label).join(', ')}</p>
-              </div>
-            );
-          })}
-          <Button variant="ghost" size="sm" className="-ml-3 text-danger hover:text-danger" onClick={onDelete}>
-            Delete workout
-          </Button>
-        </div>
-      )}
-    </div>
   );
 }

@@ -19,6 +19,11 @@ export function streak(timestamps: number[], now = Date.now()): number {
 /** 1 = Monday … 7 = Sunday, matching the schedule table. */
 export const todayDayOfWeek = (d = new Date()) => ((d.getDay() + 6) % 7) + 1;
 
+/** Date of a weekday in the week that contains `now`, Monday first. Local time. */
+export const weekDate = (dayOfWeek: number, now = new Date()) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayOfWeek - todayDayOfWeek(now));
+
+export const sameDay = (iso: string, day: Date) => dayKey(new Date(iso).getTime()) === dayKey(day.getTime());
+
 export const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
 

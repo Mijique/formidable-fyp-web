@@ -21,5 +21,11 @@ Exercise ids: flat_db_press, incline_db_press, decline_db_press, db_shoulder_pre
 | `pull` | https://unsplash.com/photos/a-man-sitting-on-a-bench-in-a-gym-F39NFcC7R-E |
 | `flat_db_press` | https://unsplash.com/photos/a-man-doing-a-bench-press-with-a-dumbbell-fGAgXh6QQEU |
 | `incline_db_press` | https://unsplash.com/photos/man-in-black-and-yellow-adidas-jersey-shirt-and-black-pants-sitting-on-black-exercise-bench-u6wDM6tRhBs |
+| `decline_db_press` | https://www.pexels.com/photo/7289245/ |
+| `reverse_grip_pulldown` | https://unsplash.com/photos/topless-man-with-black-tattoo-on-his-back-kndVDkYGiGg |
+| `lat_pulldown` | https://unsplash.com/photos/man-doing-a-lat-pulldown-exercise-at-the-gym-P1WKUiOl7xg |
+| `leg_extension` | https://www.pexels.com/photo/legs-of-man-exercising-at-gym-19254709/ |
+| `leg_press` | https://unsplash.com/photos/man-is-working-out-on-a-leg-press-machine-bWxf0-B_Hao |
+| `barbell_row` | https://unsplash.com/photos/woman-lifting-a-heavy-barbell-in-a-gym-78E-sY8mVsM |
 
-All were cropped, and the app adds a green tint. The wall in `flat_db_press` was widened. `decline_db_press` has no photo yet, so the app shows a drawn figure. The same goes for the seven newest exercises (rows, pulldowns and leg machines).
+All were cropped, and the app adds a green tint. The wall in `flat_db_press` was widened, and `decline_db_press` has blurred sides added. `rear_delt_row` and `lying_leg_curl` have no photo yet, so the app shows a drawn figure.

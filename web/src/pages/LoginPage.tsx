@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { wakeServer } from '@/lib/api';
 import { authErrorMessage, useAuth } from '@/lib/auth';
 import { Button, Card, Input, Label } from '@/components/ui';
 import { pictureOf } from '@/components/ExercisePicture';
@@ -12,6 +13,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(wakeServer, []);
 
   async function run(action: () => Promise<void>) {
     setBusy(true);

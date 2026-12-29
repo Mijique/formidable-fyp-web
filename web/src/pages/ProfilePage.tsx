@@ -1,18 +1,20 @@
-import { useEffect, useState } from 'react';
-import { Lock } from 'lucide-react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { Check, ChevronDown, Lock } from 'lucide-react';
 import { authEnabled, useAuth } from '@/lib/auth';
 import { useDeleteAllData, useProfile, useUpdateProfile, type Profile } from '@/lib/api';
 import { downloadReps, lastVideoOutcome } from '@/coach/shared';
 import { speak, speechSupported } from '@/ai/speech';
-import { Button, Card, ConfirmDialog, PageHeader, RowCard, Section, Spinner, Switch } from '@/components/ui';
+import { Button, Card, ConfirmDialog, PageHeader, RowCard, Section, Switch, cn } from '@/components/ui';
+import { Loading } from '@/components/Loading';
+import { TimeWheel } from '@/components/TimeWheel';
 
 type Draft = Omit<Profile, 'userId' | 'photoUrl'>;
 
-const REST_OPTIONS = Array.from({ length: 19 }, (_, i) => 30 + i * 15); // 0:30 to 5:00
 const field = 'h-14 w-full min-w-0 rounded-lg bg-surface text-right text-muted placeholder:text-muted focus:text-ink';
 
 export default function ProfilePage() {
-  const { data: profile, isLoading } = useProfile();
+  const query = useProfile();
+  const profile = query.data;
   const { user, signOut } = useAuth();
   const update = useUpdateProfile();
   const wipe = useDeleteAllData();
@@ -30,7 +32,24 @@ export default function ProfilePage() {
     }
   }, [profile]);
 
-  if (isLoading || !draft) return <Spinner className="mx-auto mt-24" />;
+  const header = <PageHeader title="Profile" subtitle={user?.email ?? (authEnabled ? undefined : 'Local development mode (no sign-in)')} back={{ to: '/', label: 'Back to Today' }} />;
+  const signOutButton = authEnabled && (
+    <Button variant="secondary" size="lg" className="w-full" onClick={() => signOut()}>
+      Sign out
+    </Button>
+  );
+
+  // Signing out does not need the server, so it stays possible while the rest loads.
+  if (!draft) {
+    return (
+      <div className="flex flex-1 flex-col">
+        {header}
+        <Loading queries={[query]} />
+        <div className="mt-auto">{signOutButton}</div>
+      </div>
+    );
+  }
+
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => {
     setSaved(false);
     setDraft({ ...draft, [k]: v });
@@ -45,7 +64,7 @@ export default function ProfilePage() {
 
   return (
     <div className="flex flex-1 flex-col gap-5">
-      <PageHeader title="Profile" subtitle={user?.email ?? (authEnabled ? undefined : 'Local development mode (no sign-in)')} back={{ to: '/', label: 'Back to Today' }} />
+      {header}
 
       <Section title="About you">
         <RowCard>
@@ -63,27 +82,22 @@ export default function ProfilePage() {
 
       <Section title="Coaching">
         <RowCard>
-          <Row label="Experience" hint="Beginners get more tolerance">
-            <select className={field} value={draft.level} onChange={(e) => set('level', e.target.value as Draft['level'])}>
-              <option value="BEGINNER">Beginner</option>
-              <option value="INTERMEDIATE">Intermediate</option>
-            </select>
-          </Row>
-          <Row label="Rest between sets">
-            <select className={field} value={draft.restSec} onChange={(e) => set('restSec', Number(e.target.value))}>
-              {[...new Set([...REST_OPTIONS, draft.restSec])].sort((a, b) => a - b).map((s) => (
-                <option key={s} value={s}>
-                  {Math.floor(s / 60)}:{String(s % 60).padStart(2, '0')}
-                </option>
-              ))}
-            </select>
-          </Row>
-          <Row label="Weight unit">
-            <select className={field} value={draft.unit} onChange={(e) => set('unit', e.target.value as Draft['unit'])}>
-              <option value="KG">kg</option>
-              <option value="LB">lb</option>
-            </select>
-          </Row>
+          <MenuRow
+            label="Experience"
+            hint="Beginners get more tolerance"
+            value={draft.level}
+            options={{ BEGINNER: 'Beginner', INTERMEDIATE: 'Intermediate' }}
+            onChange={(v) => set('level', v)}
+          />
+          <PopRow label="Rest between sets" value={`${Math.floor(draft.restSec / 60)}:${String(draft.restSec % 60).padStart(2, '0')}`}>
+            {() => (
+              <div className="w-52">
+                <TimeWheel value={draft.restSec} min={30} max={300} onChange={(v) => set('restSec', v)} />
+                <p className="pb-1 pt-1 text-center text-[13px] text-muted">Scroll, then stop on a time.</p>
+              </div>
+            )}
+          </PopRow>
+          <MenuRow label="Weight unit" value={draft.unit} options={{ KG: 'kg', LB: 'lb' }} onChange={(v) => set('unit', v)} />
           <div className="flex min-h-16 items-center justify-between gap-4">
             <div>
               <p className="font-semibold">Voice coaching</p>
@@ -126,11 +140,7 @@ export default function ProfilePage() {
       )}
 
       <div className="mt-auto flex flex-col gap-1">
-        {authEnabled && (
-          <Button variant="secondary" size="lg" className="w-full" onClick={() => signOut()}>
-            Sign out
-          </Button>
-        )}
+        {signOutButton}
         <Button variant="ghost" className="w-full text-danger hover:text-danger" onClick={() => setConfirmWipe(true)}>
           Delete all workout data
         </Button>
@@ -152,14 +162,104 @@ export default function ProfilePage() {
   );
 }
 
-function Row({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="grid min-h-14 grid-cols-[5fr_3fr] items-center gap-2">
-      <span className="font-semibold">
-        {label}
-        {hint && <span className="block text-sm font-normal text-muted">{hint}</span>}
-      </span>
+      <span className="font-semibold">{label}</span>
       {children}
     </label>
+  );
+}
+
+/** A setting that opens a small floating card under the row. The page itself does not move. */
+function PopRow({ label, hint, value, menu, children }: { label: string; hint?: string; value: string; menu?: boolean; children: (close: () => void) => ReactNode }) {
+  const [state, setState] = useState<'closed' | 'open' | 'closing'>('closed');
+  const button = useRef<HTMLButtonElement>(null);
+  const card = useRef<HTMLDivElement>(null);
+  const open = state === 'open';
+
+  useEffect(() => {
+    if (!open) return;
+    card.current?.querySelector<HTMLElement>('[aria-checked=true], [role=spinbutton]')?.focus({ preventScroll: true });
+    card.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [open]);
+
+  function close() {
+    setState('closing');
+    button.current?.focus({ preventScroll: true });
+  }
+
+  function onKeyDown(e: KeyboardEvent) {
+    if (e.key === 'Escape') return close();
+    if (!menu) return;
+    if (e.key === 'Tab') return setState('closing');
+    const next = { ArrowDown: 'nextElementSibling', ArrowUp: 'previousElementSibling' }[e.key] as 'nextElementSibling' | undefined;
+    if (!next) return;
+    e.preventDefault();
+    (document.activeElement?.[next] as HTMLElement | null)?.focus();
+  }
+
+  return (
+    <div className="relative">
+      <button
+        ref={button}
+        type="button"
+        aria-expanded={open}
+        aria-haspopup={menu ? 'menu' : 'dialog'}
+        onClick={() => (open ? close() : setState('open'))}
+        className="flex min-h-14 w-full items-center justify-between gap-2 text-left"
+      >
+        <span className="font-semibold">
+          {label}
+          {hint && <span className="block text-sm font-normal text-muted">{hint}</span>}
+        </span>
+        <span className={cn('flex items-center gap-1 transition-colors', open ? 'text-lime' : 'text-muted')}>
+          {value}
+          <ChevronDown aria-hidden="true" className={cn('h-4 w-4 transition-transform', open && 'rotate-180')} />
+        </span>
+      </button>
+      {open && <div className="fixed inset-0 z-10" onClick={close} />}
+      {state !== 'closed' && (
+        <div
+          ref={card}
+          role={menu ? 'menu' : 'dialog'}
+          aria-label={label}
+          onKeyDown={onKeyDown}
+          onAnimationEnd={() => state === 'closing' && setState('closed')}
+          className={cn('absolute right-0 top-full z-20 -mt-1 min-w-44 origin-top-right rounded-2xl border border-line bg-surface-2 p-1.5 shadow-2xl shadow-black/60', open ? 'pop-in' : 'pop-out pointer-events-none')}
+        >
+          {children(close)}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** A setting with a few choices. */
+function MenuRow<T extends string>({ label, hint, value, options, onChange }: { label: string; hint?: string; value: T; options: Record<T, string>; onChange: (v: T) => void }) {
+  return (
+    <PopRow menu label={label} hint={hint} value={options[value]}>
+      {(close) =>
+        (Object.keys(options) as T[]).map((o) => (
+          <button
+            key={o}
+            type="button"
+            role="menuitemradio"
+            aria-checked={o === value}
+            onClick={() => {
+              if (o !== value) onChange(o);
+              close();
+            }}
+            className={cn(
+              'flex min-h-11 w-full items-center justify-between gap-6 rounded-[10px] px-3 text-left outline-none focus-visible:bg-line',
+              o === value ? 'bg-selected font-semibold focus-visible:bg-selected' : 'hover:bg-line',
+            )}
+          >
+            {options[o]}
+            {o === value && <Check aria-hidden="true" className="h-[18px] w-[18px] text-lime" />}
+          </button>
+        ))
+      }
+    </PopRow>
   );
 }

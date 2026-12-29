@@ -1,9 +1,10 @@
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { Check, ChevronDown, Video } from 'lucide-react';
 import { useCatalog } from '@/lib/api';
-import { buttonVariants, Card, cn, PageHeader, RowCard, Section, Spinner } from '@/components/ui';
+import { buttonVariants, Card, cn, PageHeader, RowCard, Section } from '@/components/ui';
 import { pictureOf } from '@/components/ExercisePicture';
 import { ExerciseIcon } from '@/components/ExerciseIcon';
+import { Loading } from '@/components/Loading';
 import { Lifter } from '@/components/Lifter';
 import { shortName } from '@/coach/shared';
 
@@ -11,10 +12,10 @@ const CAMERA_NOTE = { BOTH: '', A_SIDE: 'Needs the phone beside the bench.', B_F
 
 export default function ExercisePage() {
   const { exerciseId } = useParams();
-  const { data: catalog, isLoading, error } = useCatalog();
-  if (isLoading) return <Spinner className="mx-auto mt-24" />;
-  if (error) return <Card className="mt-24 text-center text-danger">{(error as Error).message}</Card>;
-  const e = catalog!.exercises.find((x) => x.exerciseId === exerciseId);
+  const query = useCatalog();
+  const catalog = query.data;
+  if (!catalog) return <Loading queries={[query]} />;
+  const e = catalog.exercises.find((x) => x.exerciseId === exerciseId);
   if (!e) return <Navigate to="/workouts" replace />;
 
   const positions = [

@@ -11,6 +11,15 @@ export class ApiError extends Error {
   }
 }
 
+const NO_SERVER = 'Cannot reach the server. Check your internet connection and try again.';
+
+/** The free server sleeps when unused and answers 502 to 504, or not at all, while it starts. Keep trying for about a minute. */
+export const retryRequest = (failures: number, error: Error) =>
+  error instanceof ApiError && (error.status === 0 || (error.status >= 502 && error.status <= 504)) ? failures < 6 : failures < 1;
+
+/** Start the sleeping server early, so it is ready after signing in. */
+export const wakeServer = () => void fetch(`${API_BASE}/api/health`).catch(() => {});
+
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = await getIdToken();
   let res: Response;
@@ -24,9 +33,10 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
       },
     });
   } catch {
-    throw new ApiError(0, 'Cannot reach the server. Check your connection (the free server may take ~30 s to wake up).');
+    throw new ApiError(0, NO_SERVER);
   }
   if (res.status === 204) return undefined as T;
+  if (res.status >= 502 && res.status <= 504) throw new ApiError(res.status, NO_SERVER);
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(res.status, (body as { error?: string }).error ?? `Request failed (${res.status})`);
   return body as T;

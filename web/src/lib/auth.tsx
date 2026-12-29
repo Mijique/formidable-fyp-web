@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { initializeApp, type FirebaseApp } from 'firebase/app';
 import {
   createUserWithEmailAndPassword,
@@ -54,14 +55,16 @@ const AuthContext = createContext<AuthState | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(!authEnabled);
   const [user, setUser] = useState<User | null>(null);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     if (!auth) return;
     return onAuthStateChanged(auth, (u) => {
+      if (!u) queryClient.clear(); // the next account must not see this one's workouts
       setUser(u);
       setReady(true);
     });
-  }, []);
+  }, [queryClient]);
 
   const value: AuthState = {
     ready,
