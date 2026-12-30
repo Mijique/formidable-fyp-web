@@ -172,7 +172,7 @@ export function useDeleteAllData() {
 export function useUpdateProfile() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (patch: Partial<Omit<Profile, 'userId' | 'photoUrl'>>) => api<Profile>('/me', { method: 'PATCH', body: JSON.stringify(patch) }),
+    mutationFn: (patch: Partial<Omit<Profile, 'userId'>>) => api<Profile>('/me', { method: 'PATCH', body: JSON.stringify(patch) }),
     onSuccess: (me) => qc.setQueryData(['me'], me),
   });
 }

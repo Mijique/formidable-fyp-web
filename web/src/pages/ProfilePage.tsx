@@ -6,6 +6,7 @@ import { downloadReps, lastVideoOutcome } from '@/coach/shared';
 import { speak, speechSupported } from '@/ai/speech';
 import { Button, Card, ConfirmDialog, PageHeader, RowCard, Section, Switch, cn } from '@/components/ui';
 import { Loading } from '@/components/Loading';
+import { ProfilePhoto } from '@/components/ProfilePhoto';
 import { TimeWheel } from '@/components/TimeWheel';
 
 type Draft = Omit<Profile, 'userId' | 'photoUrl'>;
@@ -28,7 +29,7 @@ export default function ProfilePage() {
       const { userId: _u, photoUrl: _p, ...rest } = profile;
       void _u;
       void _p;
-      setDraft(rest);
+      setDraft((d) => d ?? rest); // a new photo must not undo edits that are not saved yet
     }
   }, [profile]);
 
@@ -40,7 +41,7 @@ export default function ProfilePage() {
   );
 
   // Signing out does not need the server, so it stays possible while the rest loads.
-  if (!draft) {
+  if (!draft || !profile) {
     return (
       <div className="flex flex-1 flex-col">
         {header}
@@ -58,13 +59,17 @@ export default function ProfilePage() {
 
   async function save() {
     if (!draft) return;
-    await update.mutateAsync({ ...draft, displayName: draft.displayName?.trim() || 'Athlete' });
+    const next = { ...draft, displayName: draft.displayName?.trim() || 'Athlete' };
+    await update.mutateAsync(next);
+    setDraft(next);
     setSaved(true);
   }
 
   return (
     <div className="flex flex-1 flex-col gap-5">
       {header}
+
+      <ProfilePhoto name={profile.displayName ?? 'Athlete'} url={profile.photoUrl} />
 
       <Section title="About you">
         <RowCard>
@@ -91,9 +96,9 @@ export default function ProfilePage() {
           />
           <PopRow label="Rest between sets" value={`${Math.floor(draft.restSec / 60)}:${String(draft.restSec % 60).padStart(2, '0')}`}>
             {() => (
-              <div className="w-52">
+              <div className="px-1">
                 <TimeWheel value={draft.restSec} min={30} max={300} onChange={(v) => set('restSec', v)} />
-                <p className="pb-1 pt-1 text-center text-[13px] text-muted">Scroll, then stop on a time.</p>
+                <p className="whitespace-nowrap pb-0.5 pt-1 text-center text-xs text-muted">Minutes and seconds</p>
               </div>
             )}
           </PopRow>
@@ -226,7 +231,7 @@ function PopRow({ label, hint, value, menu, children }: { label: string; hint?: 
           aria-label={label}
           onKeyDown={onKeyDown}
           onAnimationEnd={() => state === 'closing' && setState('closed')}
-          className={cn('absolute right-0 top-full z-20 -mt-1 min-w-44 origin-top-right rounded-2xl border border-line bg-surface-2 p-1.5 shadow-2xl shadow-black/60', open ? 'pop-in' : 'pop-out pointer-events-none')}
+          className={cn('absolute right-0 top-full z-20 -mt-1 origin-top-right rounded-2xl border border-line bg-surface-2 p-1.5 shadow-2xl shadow-black/60', menu && 'min-w-44', open ? 'pop-in' : 'pop-out pointer-events-none')}
         >
           {children(close)}
         </div>

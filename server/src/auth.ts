@@ -48,11 +48,12 @@ export function requireUser(authenticate: Authenticator, db: Db) {
       res.status(401).json({ error: 'Sign in required' });
       return;
     }
+    // The sign-in name and photo only fill gaps, so they never replace what the user saved in Profile.
     await db.query(
       `INSERT INTO users (user_id, display_name, photo_url) VALUES ($1, $2, $3)
        ON CONFLICT (user_id) DO UPDATE
-         SET display_name = COALESCE(EXCLUDED.display_name, users.display_name),
-             photo_url = COALESCE(EXCLUDED.photo_url, users.photo_url)`,
+         SET display_name = COALESCE(users.display_name, EXCLUDED.display_name),
+             photo_url = COALESCE(users.photo_url, EXCLUDED.photo_url)`,
       [user.uid, user.name, user.picture],
     );
     req.user = user;

@@ -31,6 +31,8 @@ const SetInput = z.object({
 const ProfileInput = z
   .object({
     displayName: z.string().trim().min(1).max(60),
+    // A small JPEG made by the app. Empty means removed, so the sign-in photo does not come back.
+    photoUrl: z.string().max(190_000).regex(/^(data:image\/jpeg;base64,[A-Za-z0-9+/]+=*)?$/),
     level: z.enum(['BEGINNER', 'INTERMEDIATE']),
     unit: z.enum(['KG', 'LB']),
     voiceOn: z.boolean(),
@@ -42,6 +44,7 @@ const ProfileInput = z
 
 const PROFILE_COLUMNS: Record<keyof z.infer<typeof ProfileInput>, string> = {
   displayName: 'display_name',
+  photoUrl: 'photo_url',
   level: 'level',
   unit: 'unit',
   voiceOn: 'voice_on',

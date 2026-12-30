@@ -1,8 +1,9 @@
 Put exercise pictures here as .jpg, .png or .webp. The app shows them automatically.
 
 - Training day pictures: `push`, `pull` and `legs` (wide, 2:1, at least 1200 x 600)
-- List picture: the exercise id, for example `flat_db_press.jpg` (4:3, at least 480 x 360)
+- Exercise picture for the list and the top of its page: the exercise id, for example `flat_db_press.jpg` (4:3, best 800 x 600)
 - Position pictures: `flat_db_press-top.jpg` and `flat_db_press-bottom.jpg`
+- Instruction card pictures: the exercise id and the step, for example `flat_db_press-1.webp` (transparent background, 432 high). Steps without one show an icon.
 - Sign-in picture: `login.jpg` (wide)
 
 Exercise ids: flat_db_press, incline_db_press, decline_db_press, db_shoulder_press, overhead_extension, lean_away_lateral_raise, db_bicep_curl, back_squat, barbell_row, rear_delt_row, lat_pulldown, reverse_grip_pulldown, leg_extension, leg_press, lying_leg_curl
@@ -27,5 +28,7 @@ Exercise ids: flat_db_press, incline_db_press, decline_db_press, db_shoulder_pre
 | `leg_extension` | https://www.pexels.com/photo/legs-of-man-exercising-at-gym-19254709/ |
 | `leg_press` | https://unsplash.com/photos/man-is-working-out-on-a-leg-press-machine-bWxf0-B_Hao |
 | `barbell_row` | https://unsplash.com/photos/woman-lifting-a-heavy-barbell-in-a-gym-78E-sY8mVsM |
+
+The instruction card pictures (names ending in a step number, such as `flat_db_press-1`) were made with Google Gemini.
 
 All were cropped, and the app adds a green tint. The wall in `flat_db_press` was widened, and `decline_db_press` has blurred sides added. `rear_delt_row` and `lying_leg_curl` have no photo yet, so the app shows a drawn figure.

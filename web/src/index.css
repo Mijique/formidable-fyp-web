@@ -55,12 +55,13 @@
 .pt-safe {
   padding-top: max(env(safe-area-inset-top), 1.5rem);
 }
-/* Time wheel: no scrollbar, and the numbers fade towards the top and bottom. */
-.wheel {
+/* Time wheel and step cards: no scrollbar. */
+.wheel,
+.no-scrollbar {
   scrollbar-width: none;
-  mask-image: linear-gradient(transparent, #000 34%, #000 66%, transparent);
 }
-.wheel::-webkit-scrollbar {
+.wheel::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
   display: none;
 }
 /* Floating cards grow from their row and shrink back into it. */

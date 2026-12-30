@@ -1,26 +1,27 @@
-/* Scroll wheel for a time in minutes and seconds, like the timer on a phone. */
+/* Scroll wheel for a time in minutes and seconds. Layout from https://21st.dev/@serayudigital/components/time-picker */
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { cn } from '@/components/ui';
 
-const ITEM = 40; // row height in px; three rows show, the middle one is chosen
+const ITEM = 32; // row height in px; five rows show, the middle one is chosen
 const MINUTES = [0, 1, 2, 3, 4, 5];
-const SECONDS = Array.from({ length: 12 }, (_, i) => i * 5);
+const SECONDS = Array.from({ length: 60 }, (_, i) => i);
 
 export function TimeWheel({ value, min, max, onChange }: { value: number; min: number; max: number; onChange: (sec: number) => void }) {
   const m = Math.floor(value / 60);
   const s = value % 60;
-  // A time outside the limits becomes the nearest allowed one, and the wheels roll back to it.
+  // Only seconds inside the limits are listed, so the wheel never jumps back from a time that is not allowed.
+  const seconds = SECONDS.filter((x) => m * 60 + x >= min && m * 60 + x <= max);
   const pick = (sec: number) => onChange(Math.min(max, Math.max(min, sec)));
   return (
-    <div className="relative grid grid-cols-2">
-      <div aria-hidden="true" className="absolute inset-x-0 rounded-[10px] bg-selected" style={{ top: ITEM, height: ITEM }} />
-      <Wheel label="Minutes" unit="min" options={MINUTES} value={m} onChange={(v) => pick(v * 60 + s)} />
-      <Wheel label="Seconds" unit="sec" options={SECONDS} value={s} onChange={(v) => pick(m * 60 + v)} />
+    <div className="flex items-center justify-center gap-1.5">
+      <Wheel label="Minutes" options={MINUTES} value={m} onChange={(v) => pick(v * 60 + s)} />
+      <span aria-hidden="true" className="text-xl font-semibold">:</span>
+      <Wheel key={seconds.length} label="Seconds" options={seconds} value={s} onChange={(v) => pick(m * 60 + v)} />
     </div>
   );
 }
 
-function Wheel({ label, unit, options, value, onChange }: { label: string; unit: string; options: number[]; value: number; onChange: (v: number) => void }) {
+function Wheel({ label, options, value, onChange }: { label: string; options: number[]; value: number; onChange: (v: number) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const timer = useRef(0);
   const pending = useRef<number | null>(null); // where the wheel is, until it has stopped
@@ -66,15 +67,16 @@ function Wheel({ label, unit, options, value, onChange }: { label: string; unit:
   }
 
   function onKeyDown(e: KeyboardEvent) {
-    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
-    if (!step) return;
+    const i = { ArrowDown: chosen + 1, ArrowUp: chosen - 1, Home: 0, End: options.length - 1 }[e.key];
+    if (i === undefined) return;
     e.preventDefault();
-    const next = options[chosen + step];
+    const next = options[i];
     if (next !== undefined) onChange(next);
   }
 
   return (
-    <div className="relative">
+    <div className="relative w-12">
+      <div aria-hidden="true" className="absolute inset-x-0 rounded-md bg-selected" style={{ top: ITEM * 2, height: ITEM }} />
       <div
         ref={ref}
         role="spinbutton"
@@ -85,8 +87,8 @@ function Wheel({ label, unit, options, value, onChange }: { label: string; unit:
         aria-valuemax={options[options.length - 1]}
         onScroll={onScroll}
         onKeyDown={onKeyDown}
-        className="wheel snap-y snap-mandatory overflow-y-scroll overscroll-contain rounded-xl"
-        style={{ height: ITEM * 3, paddingBlock: ITEM }}
+        className="wheel relative snap-y snap-mandatory overflow-y-scroll overscroll-contain rounded-xl"
+        style={{ height: ITEM * 5, paddingBlock: ITEM * 2 }}
       >
         {options.map((o, i) => (
           <div
@@ -94,17 +96,14 @@ function Wheel({ label, unit, options, value, onChange }: { label: string; unit:
             onClick={() => roll(i)}
             style={{ height: ITEM }}
             className={cn(
-              'flex cursor-pointer snap-center items-center justify-end pr-[55%] text-[17px] tabular-nums transition-colors',
-              i === middle ? 'font-semibold text-lime' : 'text-muted',
+              'flex cursor-pointer snap-center items-center justify-center tabular-nums transition-colors',
+              i === middle ? 'text-base font-semibold text-lime' : 'text-sm text-muted/60',
             )}
           >
-            {o}
+            {String(o).padStart(2, '0')}
           </div>
         ))}
       </div>
-      <span aria-hidden="true" className="pointer-events-none absolute left-[52%] flex items-center text-[15px] font-medium" style={{ top: ITEM, height: ITEM }}>
-        {unit}
-      </span>
     </div>
   );
 }

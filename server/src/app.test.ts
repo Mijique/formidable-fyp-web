@@ -10,7 +10,7 @@ let app: ReturnType<typeof createApp>;
 // Test authenticator: the header names the user, missing header = signed out.
 const testAuth: Authenticator = async (req) => {
   const u = req.header('x-test-user');
-  return u ? { uid: u, name: u, picture: null } : null;
+  return u ? { uid: u, name: u, picture: 'https://example.com/sign-in.jpg' } : null;
 };
 
 const rep = (repNo: number, score: number, mistakes: string[] = []) => ({
@@ -59,6 +59,19 @@ describe('Formidable API', () => {
     const res = await request(app).patch('/api/me').set('x-test-user', 'a').send({ level: 'BEGINNER', restSec: 120 }).expect(200);
     expect(res.body).toMatchObject({ level: 'BEGINNER', restSec: 120, voiceOn: true });
     await request(app).patch('/api/me').set('x-test-user', 'a').send({ restSec: 5 }).expect(400);
+  });
+
+  it('keeps the saved name and photo instead of the sign-in ones', async () => {
+    const as = (r: request.Test) => r.set('x-test-user', 'photo');
+    const photoUrl = 'data:image/jpeg;base64,/9j/4AAQ';
+    expect((await as(request(app).get('/api/me'))).body).toMatchObject({ displayName: 'photo', photoUrl: 'https://example.com/sign-in.jpg' });
+    await as(request(app).patch('/api/me')).send({ photoUrl, displayName: 'My name' }).expect(200);
+    expect((await as(request(app).get('/api/me'))).body).toMatchObject({ displayName: 'My name', photoUrl });
+    await as(request(app).patch('/api/me')).send({ photoUrl: '' }).expect(200);
+    expect((await as(request(app).get('/api/me'))).body.photoUrl).toBe('');
+    for (const bad of ['https://example.com/x.jpg', 'data:image/svg+xml;base64,AAAA', `data:image/jpeg;base64,${'A'.repeat(190_000)}`]) {
+      await as(request(app).patch('/api/me')).send({ photoUrl: bad }).expect(400);
+    }
   });
 
   it('saves sets with reps and mistakes, then reports stats', async () => {

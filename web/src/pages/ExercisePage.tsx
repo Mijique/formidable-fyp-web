@@ -1,10 +1,12 @@
+import { useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { Check, ChevronDown, Video } from 'lucide-react';
+import { Check, Plus, Video } from 'lucide-react';
 import { useCatalog } from '@/lib/api';
 import { buttonVariants, Card, cn, PageHeader, RowCard, Section } from '@/components/ui';
-import { pictureOf } from '@/components/ExercisePicture';
+import { ExercisePicture, pictureOf } from '@/components/ExercisePicture';
 import { ExerciseIcon } from '@/components/ExerciseIcon';
 import { Loading } from '@/components/Loading';
+import { StepCards } from '@/components/StepCards';
 import { Lifter } from '@/components/Lifter';
 import { shortName } from '@/coach/shared';
 
@@ -12,21 +14,24 @@ const CAMERA_NOTE = { BOTH: '', A_SIDE: 'Needs the phone beside the bench.', B_F
 
 export default function ExercisePage() {
   const { exerciseId } = useParams();
+  const [openRow, setOpenRow] = useState('');
   const query = useCatalog();
   const catalog = query.data;
   if (!catalog) return <Loading queries={[query]} />;
   const e = catalog.exercises.find((x) => x.exerciseId === exerciseId);
   if (!e) return <Navigate to="/workouts" replace />;
 
+  const photo = pictureOf(e.exerciseId);
   const positions = [
     { key: 'top', url: pictureOf(`${e.exerciseId}-top`), text: 'Top' },
     { key: 'bottom', url: pictureOf(`${e.exerciseId}-bottom`), text: 'Bottom' },
   ].filter((p) => p.url);
-  const sources = [...new Set(e.rules.map((r) => r.source))];
 
   return (
     <div className="flex flex-1 flex-col gap-5">
       <PageHeader title={shortName(e.name)} subtitle={e.muscles} back={{ to: `/workouts?day=${e.splitDay}`, label: 'Back to the exercise list' }} />
+
+      {photo && <ExercisePicture exerciseId={e.exerciseId} className="aspect-4/3 h-auto w-full rounded-[18px]" />}
 
       {positions.length > 0 ? (
         <div className="grid grid-cols-2 gap-3 text-center text-sm font-medium text-muted">
@@ -52,41 +57,32 @@ export default function ExercisePage() {
               <figcaption className="mt-2">At chest level</figcaption>
             </figure>
           </div>
-      ) : (
+      ) : !photo && (
         <Card className="flex justify-center">
           <ExerciseIcon exerciseId={e.exerciseId} className="h-32 w-32" />
         </Card>
       )}
 
       {e.steps.length > 0 && (
-        <Section title="How to do it">
-          <Card>
-            <ol className="space-y-3.5">
-              {e.steps.map((s, i) => (
-                <li key={i} className="flex gap-3 text-[15px]">
-                  <span className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[9px] bg-surface-2 text-sm font-bold">{i + 1}</span>
-                  <span className="pt-0.5">{s}</span>
-                </li>
-              ))}
-            </ol>
-          </Card>
+        <Section title="Instructions">
+          <StepCards exerciseId={e.exerciseId} steps={e.steps} />
         </Section>
       )}
 
       {(e.commonMistakes.length > 0 || e.rules.length > 0) && (
         <RowCard>
           {e.commonMistakes.length > 0 && (
-            <More title="Common mistakes" count={e.commonMistakes.length}>
-              <ul className="list-disc space-y-2.5 pb-4 pl-5 text-[15px]">
+            <More title="Common mistakes" openRow={openRow} onOpen={setOpenRow}>
+              <ul className="space-y-2 pb-4 text-[15px]">
                 {e.commonMistakes.map((m) => (
-                  <li key={m}>{m}</li>
+                  <li key={m} className="rounded-xl bg-surface-2 px-3.5 py-2.5">{m}</li>
                 ))}
               </ul>
             </More>
           )}
           {e.rules.length > 0 && (
-            <More title="What the coach checks" count={e.rules.length}>
-              <ul className="space-y-2.5 text-[15px]">
+            <More title="Form checks" openRow={openRow} onOpen={setOpenRow}>
+              <ul className="space-y-2.5 pb-4 text-[15px]">
                 {e.rules.map((r) => (
                   <li key={r.ruleId} className="flex gap-2.5">
                     <Check aria-hidden="true" className="mt-0.5 h-[18px] w-[18px] shrink-0 text-lime" />
@@ -97,14 +93,6 @@ export default function ExercisePage() {
                   </li>
                 ))}
               </ul>
-              <details className="pb-2 text-sm text-muted">
-                <summary className="flex min-h-11 cursor-pointer items-center font-semibold underline underline-offset-4">Sources</summary>
-                <ul className="space-y-2 pb-2">
-                  {sources.map((s) => (
-                    <li key={s}>{s}</li>
-                  ))}
-                </ul>
-              </details>
             </More>
           )}
         </RowCard>
@@ -120,15 +108,18 @@ export default function ExercisePage() {
   );
 }
 
-function More({ title, count, children }: { title: string; count: number; children: React.ReactNode }) {
+/** One row of an accordion where only one row is open at a time. Design from https://21st.dev/@jatin-yadav05/components/interactive-accordion */
+function More({ title, openRow, onOpen, children }: { title: string; openRow: string; onOpen: (title: string) => void; children: React.ReactNode }) {
+  const open = openRow === title;
   return (
-    <details className="group/more">
-      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-2.5 font-semibold [&::-webkit-details-marker]:hidden">
+    <div>
+      <button type="button" aria-expanded={open} onClick={() => onOpen(open ? '' : title)} className="flex min-h-14 w-full items-center gap-2.5 text-left font-semibold">
         <span className="flex-1">{title}</span>
-        <span className="rounded-[10px] bg-surface-2 px-2.5 py-1 text-sm font-bold">{count}</span>
-        <ChevronDown aria-hidden="true" className="h-5 w-5 text-muted transition group-open/more:rotate-180" />
-      </summary>
-      {children}
-    </details>
+        <Plus aria-hidden="true" className={cn('h-5 w-5 transition duration-300 motion-reduce:transition-none', open ? 'rotate-45 text-lime' : 'text-muted')} />
+      </button>
+      <div inert={!open} className={cn('grid transition-all duration-300 ease-out motion-reduce:transition-none', open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr] opacity-0')}>
+        <div className="overflow-hidden">{children}</div>
+      </div>
+    </div>
   );
 }
