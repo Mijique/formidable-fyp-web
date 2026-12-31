@@ -37,7 +37,8 @@ export class RuleEngine {
   checkBenchAngle(torsoAngle: number, allowedMin: number | null, allowedMax: number | null): Violation | null {
     const rule = this.rules.find((r) => r.metric === RuleMetric.TORSO_ANGLE_RANGE);
     if (!rule || allowedMin == null || allowedMax == null) return null;
-    return torsoAngle < allowedMin || torsoAngle > allowedMax ? { rule, value: torsoAngle } : null;
+    const tolerance = this.isBeginner ? rule.beginnerTolerance : 0;
+    return torsoAngle < allowedMin - tolerance || torsoAngle > allowedMax + tolerance ? { rule, value: torsoAngle } : null;
   }
 
   isViolated(rule: FormRule, value: number): boolean {

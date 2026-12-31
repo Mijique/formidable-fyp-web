@@ -20,6 +20,15 @@ if (Valid?) then (yes)
   :Insert set, reps and mistakes;
   :Commit transaction;
   :Show "Set saved" and rest timer;
+  |User|
+  if (Weight wrong?) then (yes)
+    :Tap the pencil and correct the weight;
+    |System|
+    :Check that the set belongs to the user;
+    :Update the weight of the set;
+  else (no)
+  endif
+  |System|
 else (no)
   :Show error and keep the result;
 endif

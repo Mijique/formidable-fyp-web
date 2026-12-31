@@ -1,11 +1,10 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { useCatalog, type Exercise } from '@/lib/api';
-import { PageHeader, Section } from '@/components/ui';
+import { PageHeader } from '@/components/ui';
 import { DAY, DayCard, type TrainingDay } from '@/components/DayCard';
 import { ExercisePicture } from '@/components/ExercisePicture';
 import { Loading } from '@/components/Loading';
-import { WeekCard } from '@/components/WeekCard';
 import { benchFirst, shortName } from '@/coach/shared';
 
 const DAYS: TrainingDay[] = ['PUSH', 'PULL', 'LEG'];
@@ -42,10 +41,6 @@ export default function WorkoutsPage() {
           <DayCard key={d} split={d} left={i % 2 === 1} />
         ))}
       </div>
-
-      <Section title="Your week">
-        <WeekCard schedule={catalog.schedule} />
-      </Section>
     </div>
   );
 }

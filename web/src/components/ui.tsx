@@ -1,5 +1,5 @@
 /* Small component kit in the shadcn/ui style (Tailwind + class-variance-authority), themed for Formidable. */
-import { forwardRef, useEffect, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, useEffect, useRef, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -156,7 +156,10 @@ export function ConfirmDialog({
   open,
   title,
   body,
+  icon,
   confirmLabel,
+  cancelLabel = 'Cancel',
+  confirmVariant = 'danger',
   onConfirm,
   onCancel,
   loading,
@@ -164,11 +167,19 @@ export function ConfirmDialog({
   open: boolean;
   title: string;
   body: ReactNode;
-  confirmLabel: string;
+  icon?: ReactNode;
+  /** Left out: only the cancel button is shown. */
+  confirmLabel?: string;
+  cancelLabel?: string;
+  confirmVariant?: ButtonProps['variant'];
   onConfirm: () => void;
   onCancel: () => void;
   loading?: boolean;
 }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (open) box.current?.focus({ preventScroll: true });
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCancel();
@@ -178,16 +189,19 @@ export function ConfirmDialog({
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 backdrop-blur-sm sm:items-center" onClick={onCancel}>
-      <div role="dialog" aria-modal="true" className="w-full max-w-md rounded-[18px] bg-surface p-5" onClick={(e) => e.stopPropagation()}>
+      <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className="w-full max-w-md outline-none rounded-[18px] bg-surface p-5" onClick={(e) => e.stopPropagation()}>
+        {icon}
         <h2 className="text-lg font-bold">{title}</h2>
         <div className="mt-2 text-sm text-muted">{body}</div>
-        <div className="mt-5 grid grid-cols-2 gap-2">
+        <div className={cn('mt-5 grid gap-2', confirmLabel && 'grid-cols-2')}>
           <Button variant="secondary" onClick={onCancel}>
-            Cancel
+            {cancelLabel}
           </Button>
-          <Button variant="danger" onClick={onConfirm} loading={loading}>
-            {confirmLabel}
-          </Button>
+          {confirmLabel && (
+            <Button variant={confirmVariant} onClick={onConfirm} loading={loading}>
+              {confirmLabel}
+            </Button>
+          )}
         </div>
       </div>
     </div>

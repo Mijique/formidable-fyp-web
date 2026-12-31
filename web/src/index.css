@@ -14,6 +14,7 @@
   --color-lime-soft: #253012;
   --color-orange: #ff9a57;
   --color-orange-soft: #38261a;
+  --color-magenta: #ff2fb3;
   --color-danger: #ff6b79;
   --color-danger-soft: #3b1c22;
 }
@@ -77,6 +78,25 @@
 .pop-out {
   animation: card-out 0.14s ease-in forwards;
 }
+/* Glass menu that comes out of a blur, with its rows one after another. */
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-5px) scale(0.95); filter: blur(10px); }
+}
+@keyframes menu-out {
+  to { opacity: 0; transform: translateY(-5px) scale(0.95); filter: blur(10px); }
+}
+@keyframes menu-item {
+  from { opacity: 0; transform: translateX(10px) scale(0.95); filter: blur(6px); }
+}
+.menu-in {
+  animation: menu-in 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.menu-out {
+  animation: menu-out 0.18s ease-in forwards;
+}
+.menu-item {
+  animation: menu-item 0.35s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+}
 /* Sheet that slides up from the bottom of the screen. */
 @keyframes sheet-in {
   from { transform: translateY(100%); }
@@ -110,14 +130,191 @@
 .animate-pop {
   animation: pop 0.45s ease-out;
 }
+/* Glass tab bar. What is behind it is blurred and darkened so the labels stay readable over photos and lime cards. */
+.glass {
+  background: linear-gradient(rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.02)), color-mix(in srgb, var(--color-surface) 65%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.6) brightness(0.3);
+  backdrop-filter: blur(14px) saturate(1.6) brightness(0.3);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), inset 0 1px 1px rgb(255 255 255 / 0.35), inset 0 -1px 1px rgb(255 255 255 / 0.18), 0 10px 30px rgb(0 0 0 / 0.5);
+}
+.lens {
+  background: linear-gradient(rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.12));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), inset 0 1px 1px rgb(255 255 255 / 0.3), inset 0 -1px 2px rgb(255 255 255 / 0.12);
+  animation: lens-stretch 0.5s ease-out;
+}
+.page-track {
+  background: var(--color-selected);
+  box-shadow: 0 0 0 3px var(--color-bg);
+}
+/* Light above and shade below make the marker look like a cylinder. */
+.page-thumb {
+  background: linear-gradient(rgb(255 255 255 / 0.7), transparent 45%, rgb(0 0 0 / 0.35)), var(--color-lime);
+}
+.lens-slide {
+  transition: transform 0.5s cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+/* On Dobby's page the bar stays for 1.5 seconds, then slides down off the screen (40px more hides its shadow). It comes back up at once. */
+.nav {
+  transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.nav-away {
+  transform: translateY(calc(100% + 40px));
+  transition: transform 0.4s 1.5s cubic-bezier(0.5, 0, 0.8, 0.4);
+}
+.goo {
+  filter: url(#goo);
+}
+/* Dobby's question box appears as the bar leaves. */
+@media (prefers-reduced-motion: no-preference) {
+  .after-nav {
+    animation: after-nav 0.25s 1.7s backwards;
+  }
+}
+@keyframes after-nav {
+  from { opacity: 0; }
+}
+@keyframes lens-stretch {
+  35% { transform: scale(1.16, 0.88); }
+  70% { transform: scale(0.97, 1.04); }
+}
+/* Glass capsule under the muscle list. Lime rises like liquid for "Back" and drains to grey for "Front". */
+.capsule {
+  background: linear-gradient(rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.03)), color-mix(in srgb, var(--color-selected) 75%, transparent);
+  transition: color 0.3s 0.55s;
+}
+.capsule::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(rgb(255 255 255 / 0.28), transparent 45%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16), inset 0 1px 1px rgb(255 255 255 / 0.45), inset 0 -2px 4px rgb(255 255 255 / 0.2);
+}
+.liquid {
+  position: absolute;
+  top: -14px;
+  left: 0;
+  width: 176px;
+  max-width: none;
+  height: 52px;
+  fill: var(--color-lime);
+  transform: translate(0, 52px);
+  transition: transform 1s 0.2s cubic-bezier(0.45, 0.05, 0.35, 1);
+}
+.capsule-full {
+  color: var(--color-bg);
+}
+.capsule-full .liquid {
+  transform: translate(-88px, 0);
+}
 @media (prefers-reduced-motion: reduce) {
+  .capsule,
+  .liquid {
+    transition: none;
+  }
+  .nav,
+  .lens-slide {
+    transition: none;
+  }
+  .lens {
+    animation: none;
+  }
+  .menu-in,
+  .menu-out,
+  .menu-item,
   .pop-in,
   .pop-out,
   .sheet-in,
   .sheet-out {
     animation-duration: 1ms;
+    animation-delay: 0s !important;
   }
   .animate-pop {
     animation: none;
   }
+}
+
+/* Form score card: lime light along the edges, line drawn once on load. */
+.peak-card {
+  background: radial-gradient(90% 55% at 75% 0%, rgb(198 255 61 / 0.1), transparent), #101308;
+  box-shadow: inset 0 0 22px rgb(198 255 61 / 0.16), inset 0 -30px 28px -22px rgb(198 255 61 / 0.6), inset 0 -2px 0 rgb(226 255 158 / 0.9);
+}
+.peak-line {
+  stroke-dasharray: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .peak-line {
+    animation: peak-draw 1.1s ease-out;
+  }
+}
+@keyframes peak-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* Dobby, the assistant. He blinks, and looks around while he thinks. */
+.dobby-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dobby-eyes {
+    animation: dobby-blink 4.5s infinite;
+  }
+  .dots > span {
+    animation: dot 1.2s ease-in-out infinite;
+  }
+  .dots > span:nth-child(2) {
+    animation-delay: 0.16s;
+  }
+  .dots > span:nth-child(3) {
+    animation-delay: 0.32s;
+  }
+}
+@keyframes dobby-blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  97% { transform: scaleY(0.1); }
+}
+@keyframes dot {
+  0%, 60%, 100% { transform: none; opacity: 0.4; }
+  30% { transform: translateY(-5px); opacity: 1; }
+}
+
+/* The rest day ticket: its lower half starts folded up over the top half and swings down at the dashed line. */
+@media (prefers-reduced-motion: no-preference) {
+  .ticket-folded { transform: rotateX(180deg); }
+  .ticket-open { animation: ticket-open 1300ms 500ms both; }
+}
+@keyframes ticket-open {
+  0% { transform: rotateX(180deg); animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
+  72% { transform: rotateX(-12deg); animation-timing-function: ease-out; }
+  100% { transform: none; }
+}
+
+/* A coloured light that glides along the bottom edge of the search bar, then rests for a moment. */
+.beam {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 45%;
+  opacity: 0;
+  background:
+    radial-gradient(18% 50% at 50% 100%, rgb(255 150 225 / 0.45), rgb(255 95 196 / 0.12) 45%, transparent),
+    radial-gradient(28% 34% at 32% 100%, rgb(88 214 141 / 0.22), transparent),
+    radial-gradient(28% 34% at 68% 100%, rgb(98 184 255 / 0.22), transparent);
+}
+.beam::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #5b8cff 14%, #58d68d 30%, #ff5fc4 42%, #fff 50%, #ff5fc4 58%, #62b8ff 72%, #ff9a57 86%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .beam { animation: beam 3.1s linear infinite; }
+}
+@keyframes beam {
+  0% { transform: none; opacity: 0; }
+  14%, 58% { opacity: 1; }
+  72%, 100% { transform: translateX(122%); opacity: 0; }
 }

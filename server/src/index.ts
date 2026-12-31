@@ -3,6 +3,7 @@ import { mkdirSync } from 'node:fs';
 import { createApp } from './app.js';
 import { pgliteDb, postgresDb, type Db } from './db/client.js';
 import { migrateAndSeed } from './db/seed.js';
+import { geminiModel } from './gemini.js';
 import { devAuthenticator, firebaseAuthenticator, type Authenticator } from './auth.js';
 
 const port = Number(process.env.PORT ?? 8787);
@@ -30,7 +31,9 @@ async function main() {
   }
 
   const origins = (process.env.CORS_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
-  createApp(db, auth, origins).listen(port, () => {
+  const model = process.env.GEMINI_API_KEY ? geminiModel(process.env.GEMINI_API_KEY, process.env.GEMINI_MODEL || undefined) : null;
+  if (!model) console.warn('GEMINI_API_KEY not set: Dobby is off, everything else works.');
+  createApp(db, auth, origins, model).listen(port, () => {
     console.log(`Formidable API on http://localhost:${port} (database: ${db.kind})`);
   });
 }

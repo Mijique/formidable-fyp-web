@@ -13,6 +13,8 @@ package "Presentation Layer" {
   [SessionUI]
   [ProgressUI]
   [ProfileUI]
+  [AssistantUI]
+  [GymUI]
 }
 package "Business Layer" {
   [LoginManage]
@@ -22,6 +24,8 @@ package "Business Layer" {
   [SessionManage]
   [StatsManage]
   [ProfileManage]
+  [AssistantManage]
+  [GymManage]
 }
 package "Data Layer" {
   [LoginDataServiceAgent]
@@ -30,6 +34,8 @@ package "Data Layer" {
   [SessionDataServiceAgent]
   [StatsDataServiceAgent]
   [ProfileDataServiceAgent]
+  [AssistantDataServiceAgent]
+  [GymMapServiceAgent]
 }
 [LoginUI] --> [LoginManage]
 [CatalogUI] --> [CatalogManage]
@@ -38,11 +44,15 @@ package "Data Layer" {
 [SessionUI] --> [SessionManage]
 [ProgressUI] --> [StatsManage]
 [ProfileUI] --> [ProfileManage]
+[AssistantUI] --> [AssistantManage]
+[GymUI] --> [GymManage]
 [LoginManage] --> [LoginDataServiceAgent]
 [CatalogManage] --> [CatalogDataServiceAgent]
 [CoachManage] --> [CoachModelServiceAgent]
 [SessionManage] --> [SessionDataServiceAgent]
 [StatsManage] --> [StatsDataServiceAgent]
 [ProfileManage] --> [ProfileDataServiceAgent]
+[AssistantManage] --> [AssistantDataServiceAgent]
+[GymManage] --> [GymMapServiceAgent]
 [VideoManage] --> [CoachModelServiceAgent]
 @enduml

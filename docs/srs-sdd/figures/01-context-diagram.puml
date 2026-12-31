@@ -10,11 +10,17 @@ actor "Admin" as A
 rectangle "Formidable\nWeb App" as F
 cloud "Firebase\nAuthentication" as FB
 database "Supabase\nPostgreSQL" as DB
-U --> F : login details, camera frames or\nvideo file, exercise, weight, profile
-F --> U : live feedback (voice, text, skeleton),\nForm Score, set summary, progress
+cloud "Google\nGemini" as G
+cloud "Google\nMaps" as MP
+U --> F : login details, camera frames or\nvideo file, exercise, weight, profile,\nquestion for Dobby, place to search
+F --> U : live feedback (voice, text, skeleton),\nForm Score, set summary, progress,\nanswers and charts, map of gyms
 F --> FB : sign-in request
 FB --> F : ID token
 F --> DB : sessions, sets, reps, mistakes
 DB --> F : catalog, rules, history, statistics
+F --> G : question, saved sets
+G --> F : answer
+F --> MP : place or approximate location
+MP --> F : map with gyms
 A --> DB : exercise catalog, AI rules,\nweekly schedule (seed file)
 @enduml

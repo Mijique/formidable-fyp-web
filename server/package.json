@@ -7,7 +7,9 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc -p tsconfig.json && node scripts/copy-seed.mjs",
     "start": "node dist/index.js",
-    "test": "vitest run"
+    "test": "vitest run",
+    "eval": "npx -y promptfoo@0.128.0 eval -c evals/promptfooconfig.yaml --env-file evals/promptfoo.env --no-cache -j 2",
+    "eval:view": "npx -y promptfoo@0.128.0 view --env-file evals/promptfoo.env"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",

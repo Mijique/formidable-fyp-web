@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Camera, LoaderCircle } from 'lucide-react';
+import { Camera, LoaderCircle, Pencil } from 'lucide-react';
 import { useUpdateProfile } from '@/lib/api';
 import { cn } from './ui';
 
@@ -80,8 +80,8 @@ export function ProfilePhoto({ name, url }: { name: string; url: string | null }
               Remove
             </button>
           )}
-          <button type="button" disabled={busy} onClick={pick} className={cn(pill, big ? 'bg-lime text-bg' : 'px-1 text-lime')}>
-            {src ? 'Change' : 'Add photo'}
+          <button type="button" disabled={busy} onClick={pick} aria-label={src ? 'Edit profile picture' : undefined} className={cn(pill, big ? 'bg-lime px-3 text-bg' : src ? '-mr-3 px-3 text-lime' : 'px-1 text-lime')}>
+            {src ? <Pencil className="h-5 w-5" /> : 'Add photo'}
           </button>
         </div>
       </div>

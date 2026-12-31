@@ -445,7 +445,7 @@
       "metric": "torso_angle_range",
       "operator": "range",
       "threshold": 0,
-      "beginnerTolerance": 0,
+      "beginnerTolerance": 5,
       "priority": 5,
       "message": "Check your bench angle for this variation",
       "source": "Lauver et al. 2016"
@@ -568,7 +568,7 @@
       "metric": "torso_angle_range",
       "operator": "range",
       "threshold": 0,
-      "beginnerTolerance": 0,
+      "beginnerTolerance": 5,
       "priority": 5,
       "message": "Check your bench angle for this variation",
       "source": "Rodriguez-Ridao et al. 2020; Lauver et al. 2016"
@@ -691,7 +691,7 @@
       "metric": "torso_angle_range",
       "operator": "range",
       "threshold": 0,
-      "beginnerTolerance": 0,
+      "beginnerTolerance": 5,
       "priority": 5,
       "message": "Check your bench angle for this variation",
       "source": "Healthline; NFPT decline dumbbell press guide"
@@ -1562,19 +1562,19 @@
     },
     {
       "dayOfWeek": 4,
-      "splitDay": "PUSH"
+      "splitDay": "REST"
     },
     {
       "dayOfWeek": 5,
-      "splitDay": "PULL"
+      "splitDay": "PUSH"
     },
     {
       "dayOfWeek": 6,
-      "splitDay": "LEG"
+      "splitDay": "PULL"
     },
     {
       "dayOfWeek": 7,
-      "splitDay": "REST"
+      "splitDay": "LEG"
     }
   ]
 }

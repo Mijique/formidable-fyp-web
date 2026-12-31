@@ -1,19 +1,20 @@
 import { useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { Check, Plus, Video } from 'lucide-react';
+import { Check, Plus, TriangleAlert, Video } from 'lucide-react';
 import { useCatalog } from '@/lib/api';
 import { buttonVariants, Card, cn, PageHeader, RowCard, Section } from '@/components/ui';
 import { ExercisePicture, pictureOf } from '@/components/ExercisePicture';
 import { ExerciseIcon } from '@/components/ExerciseIcon';
 import { Loading } from '@/components/Loading';
+import { MuscleMap } from '@/components/MuscleMap';
 import { StepCards } from '@/components/StepCards';
-import { Lifter } from '@/components/Lifter';
 import { shortName } from '@/coach/shared';
 
 const CAMERA_NOTE = { BOTH: '', A_SIDE: 'Needs the phone beside the bench.', B_FOOT_END: 'Needs the phone at the foot end.' } as const;
 
 export default function ExercisePage() {
   const { exerciseId } = useParams();
+  const [openTop, setOpenTop] = useState('');
   const [openRow, setOpenRow] = useState('');
   const query = useCatalog();
   const catalog = query.data;
@@ -22,46 +23,29 @@ export default function ExercisePage() {
   if (!e) return <Navigate to="/workouts" replace />;
 
   const photo = pictureOf(e.exerciseId);
-  const positions = [
-    { key: 'top', url: pictureOf(`${e.exerciseId}-top`), text: 'Top' },
-    { key: 'bottom', url: pictureOf(`${e.exerciseId}-bottom`), text: 'Bottom' },
-  ].filter((p) => p.url);
 
   return (
     <div className="flex flex-1 flex-col gap-5">
-      <PageHeader title={shortName(e.name)} subtitle={e.muscles} back={{ to: `/workouts?day=${e.splitDay}`, label: 'Back to the exercise list' }} />
+      <PageHeader title={shortName(e.name)} back={{ to: `/workouts?day=${e.splitDay}`, label: 'Back to the exercise list' }} />
 
-      {photo && <ExercisePicture exerciseId={e.exerciseId} className="aspect-4/3 h-auto w-full rounded-[18px]" />}
-
-      {positions.length > 0 ? (
-        <div className="grid grid-cols-2 gap-3 text-center text-sm font-medium text-muted">
-          {positions.map((p) => (
-            <figure key={p.key}>
-              <img src={p.url} alt={`${shortName(e.name)}, ${p.text.toLowerCase()} position`} className="h-[132px] w-full rounded-2xl object-cover" />
-              <figcaption className="mt-2">{p.text}</figcaption>
-            </figure>
-          ))}
-        </div>
-      ) : e.exerciseId === 'flat_db_press' ? (
-          <div className="grid grid-cols-2 gap-3 text-center text-sm font-medium text-muted">
-            <figure>
-              <Card>
-                <Lifter up label="Dumbbell above the chest, arm almost straight" />
-              </Card>
-              <figcaption className="mt-2">Arms almost straight</figcaption>
-            </figure>
-            <figure>
-              <Card>
-                <Lifter label="Dumbbell beside the chest, elbow bent" />
-              </Card>
-              <figcaption className="mt-2">At chest level</figcaption>
-            </figure>
-          </div>
-      ) : !photo && (
+      {photo ? (
+        <ExercisePicture exerciseId={e.exerciseId} className="aspect-4/3 h-auto w-full rounded-[18px]" />
+      ) : (
         <Card className="flex justify-center">
           <ExerciseIcon exerciseId={e.exerciseId} className="h-32 w-32" />
         </Card>
       )}
+
+      {/* Closed, the row's own height would add to the gaps; the button stays 56px high for tapping. */}
+      <div className={cn('@container', SMOOTH, !openTop && '-my-4')}>
+        <RowCard className={cn(SMOOTH, '[&>div>button]:text-[17px] [&>div>button]:font-bold', !openTop && 'bg-transparent px-0')}>
+          {/* the avatar is centred in the left half of the card (28px is its padding), so the title sits above the head */}
+          <More title="Muscle group" titleClassName={cn(SMOOTH, openTop && 'translate-x-[calc((100cqw-28px)/4-50%)]')} openRow={openTop} onOpen={setOpenTop}>
+            <MuscleMap key={e.exerciseId} muscles={e.muscles} />
+          </More>
+        </RowCard>
+      </div>
+      <div aria-hidden="true" className="h-px shrink-0 bg-muted/50" />
 
       {e.steps.length > 0 && (
         <Section title="Instructions">
@@ -72,17 +56,17 @@ export default function ExercisePage() {
       {(e.commonMistakes.length > 0 || e.rules.length > 0) && (
         <RowCard>
           {e.commonMistakes.length > 0 && (
-            <More title="Common mistakes" openRow={openRow} onOpen={setOpenRow}>
-              <ul className="space-y-2 pb-4 text-[15px]">
+            <More title="Common mistakes" icon={<TriangleAlert aria-hidden="true" className="h-4 w-4 text-yellow-400" />} openRow={openRow} onOpen={setOpenRow}>
+              <ol className="mb-4 list-decimal space-y-2.5 rounded-xl bg-surface-2 py-3.5 pl-9 pr-3.5 text-[15px] marker:font-semibold marker:text-lime marker:[font-variant-numeric:normal]">
                 {e.commonMistakes.map((m) => (
-                  <li key={m} className="rounded-xl bg-surface-2 px-3.5 py-2.5">{m}</li>
+                  <li key={m} className="pl-1">{m}</li>
                 ))}
-              </ul>
+              </ol>
             </More>
           )}
           {e.rules.length > 0 && (
             <More title="Form checks" openRow={openRow} onOpen={setOpenRow}>
-              <ul className="space-y-2.5 pb-4 text-[15px]">
+              <ul className="mb-4 space-y-2.5 rounded-xl bg-surface-2 p-3.5 text-[15px]">
                 {e.rules.map((r) => (
                   <li key={r.ruleId} className="flex gap-2.5">
                     <Check aria-hidden="true" className="mt-0.5 h-[18px] w-[18px] shrink-0 text-lime" />
@@ -108,16 +92,22 @@ export default function ExercisePage() {
   );
 }
 
+/** Shared by every moving part of a row, so they start and stop together. */
+const SMOOTH = 'transition-all duration-500 ease-in-out motion-reduce:transition-none';
+
 /** One row of an accordion where only one row is open at a time. Design from https://21st.dev/@jatin-yadav05/components/interactive-accordion */
-function More({ title, openRow, onOpen, children }: { title: string; openRow: string; onOpen: (title: string) => void; children: React.ReactNode }) {
+function More({ title, titleClassName, icon, openRow, onOpen, children }: { title: string; titleClassName?: string; icon?: React.ReactNode; openRow: string; onOpen: (title: string) => void; children: React.ReactNode }) {
   const open = openRow === title;
   return (
     <div>
       <button type="button" aria-expanded={open} onClick={() => onOpen(open ? '' : title)} className="flex min-h-14 w-full items-center gap-2.5 text-left font-semibold">
-        <span className="flex-1">{title}</span>
-        <Plus aria-hidden="true" className={cn('h-5 w-5 transition duration-300 motion-reduce:transition-none', open ? 'rotate-45 text-lime' : 'text-muted')} />
+        <span className="flex flex-1 items-center gap-1.5">
+          <span className={titleClassName}>{title}</span>
+          <span className={cn(SMOOTH, !open && 'scale-50 opacity-0')}>{icon}</span>
+        </span>
+        <Plus aria-hidden="true" className={cn('h-5 w-5', SMOOTH, open ? 'rotate-45 text-lime' : 'text-muted')} />
       </button>
-      <div inert={!open} className={cn('grid transition-all duration-300 ease-out motion-reduce:transition-none', open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr] opacity-0')}>
+      <div inert={!open} className={cn('grid', SMOOTH, open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr] opacity-0')}>
         <div className="overflow-hidden">{children}</div>
       </div>
     </div>

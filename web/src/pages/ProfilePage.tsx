@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { Check, ChevronDown, Lock } from 'lucide-react';
+import { Check, ChevronDown, Lock, X } from 'lucide-react';
 import { authEnabled, useAuth } from '@/lib/auth';
-import { useDeleteAllData, useProfile, useUpdateProfile, type Profile } from '@/lib/api';
+import { useDeleteAllData, useForget, useMemories, useProfile, useUpdateProfile, type Profile } from '@/lib/api';
 import { downloadReps, lastVideoOutcome } from '@/coach/shared';
 import { speak, speechSupported } from '@/ai/speech';
 import { Button, Card, ConfirmDialog, PageHeader, RowCard, Section, Switch, cn } from '@/components/ui';
@@ -16,11 +16,12 @@ const field = 'h-14 w-full min-w-0 rounded-lg bg-surface text-right text-muted p
 export default function ProfilePage() {
   const query = useProfile();
   const profile = query.data;
-  const { user, signOut } = useAuth();
+  const { signOut } = useAuth();
   const update = useUpdateProfile();
   const wipe = useDeleteAllData();
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saved, setSaved] = useState(false);
+  const [nameMissing, setNameMissing] = useState(false);
   const lastVideo = lastVideoOutcome();
   const [confirmWipe, setConfirmWipe] = useState(false);
 
@@ -33,7 +34,7 @@ export default function ProfilePage() {
     }
   }, [profile]);
 
-  const header = <PageHeader title="Profile" subtitle={user?.email ?? (authEnabled ? undefined : 'Local development mode (no sign-in)')} back={{ to: '/', label: 'Back to Today' }} />;
+  const header = <PageHeader title="Profile" back={{ to: '/', label: 'Back to Today' }} />;
   const signOutButton = authEnabled && (
     <Button variant="secondary" size="lg" className="w-full" onClick={() => signOut()}>
       Sign out
@@ -53,13 +54,16 @@ export default function ProfilePage() {
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => {
     setSaved(false);
+    setNameMissing(false);
     setDraft({ ...draft, [k]: v });
   };
   const num = (v: string) => (v === '' ? null : Number(v));
 
   async function save() {
     if (!draft) return;
-    const next = { ...draft, displayName: draft.displayName?.trim() || 'Athlete' };
+    const displayName = draft.displayName?.trim();
+    if (!displayName) return setNameMissing(true);
+    const next = { ...draft, displayName };
     await update.mutateAsync(next);
     setDraft(next);
     setSaved(true);
@@ -74,7 +78,7 @@ export default function ProfilePage() {
       <Section title="About you">
         <RowCard>
           <Row label="Name">
-            <input className={field} value={draft.displayName ?? ''} maxLength={60} autoComplete="name" onChange={(e) => set('displayName', e.target.value)} />
+            <input className={field} value={draft.displayName ?? ''} maxLength={60} autoComplete="name" aria-invalid={nameMissing} onChange={(e) => set('displayName', e.target.value)} />
           </Row>
           <Row label="Height (cm)">
             <input className={field} type="number" inputMode="decimal" min={50} max={260} placeholder="Add" value={draft.heightCm ?? ''} onChange={(e) => set('heightCm', num(e.target.value))} />
@@ -120,10 +124,13 @@ export default function ProfilePage() {
         </RowCard>
       </Section>
 
+      {nameMissing && <p role="alert" className="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">Enter your name before you save.</p>}
       {update.isError && <p role="alert" className="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{(update.error as Error).message}</p>}
       <Button size="lg" className="w-full" onClick={save} loading={update.isPending}>
         {saved ? 'Changes saved' : 'Save changes'}
       </Button>
+
+      <Memories />
 
       <Card>
         <p className="flex items-center gap-3 text-[15px]">
@@ -164,6 +171,35 @@ export default function ProfilePage() {
         }}
       />
     </div>
+  );
+}
+
+/** Facts Dobby keeps between chats. Deleting one works at once, without Save changes. */
+function Memories() {
+  const { data: memories } = useMemories();
+  const forget = useForget();
+  if (!memories) return null;
+  return (
+    <Section title="What Dobby remembers">
+      <RowCard>
+        {memories.length === 0 && <p className="py-3.5 text-[15px] text-muted">Nothing yet. Tell Dobby your goal and he will remember it.</p>}
+        {memories.map(({ id, fact }) => (
+          <div key={id} className="flex min-h-14 items-center justify-between gap-2 py-1.5">
+            <p className="min-w-0 [overflow-wrap:anywhere]">{fact}</p>
+            <button
+              type="button"
+              aria-label={`Forget: ${fact}`}
+              disabled={forget.isPending}
+              onClick={() => forget.mutate(id)}
+              className="-mr-2.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted hover:text-ink"
+            >
+              <X aria-hidden="true" className="h-5 w-5" />
+            </button>
+          </div>
+        ))}
+      </RowCard>
+      {forget.error && <p role="alert" className="mt-2 text-sm text-danger">{forget.error.message}</p>}
+    </Section>
   );
 }
 

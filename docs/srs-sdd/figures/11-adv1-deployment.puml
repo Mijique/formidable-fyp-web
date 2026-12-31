@@ -20,10 +20,16 @@ node "Firebase" {
 node "Supabase" { 
   database "PostgreSQL" as P 
 }
+node "Google" {
+  artifact "Gemini API" as G
+  artifact "Google Maps embed" as MP
+}
 W -right- M
 W --> V : HTTPS (load app)
 W --> R : HTTPS REST /api
 W --> FA : HTTPS (sign in)
 R --> FA : public keys to\nverify ID token
 R --> P : SQL (TLS)
+R --> G : HTTPS (Dobby)
+W --> MP : HTTPS (map of gyms)
 @enduml

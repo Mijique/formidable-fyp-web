@@ -9,7 +9,7 @@ import { PHASE_MODELS, topProbability } from './phaseModel';
 import { RuleEngine } from './rules';
 import { repScore, suggestNextWeight } from './scoring';
 import { FeedbackManager } from './feedback';
-import { sameDay, streak, weekDate } from '../lib/dates';
+import { sameDay, weekDate } from '../lib/dates';
 import { RuleMetric, type FormRule } from './types';
 
 const p = (x: number, y: number) => ({ x, y, visibility: 1 });
@@ -149,7 +149,7 @@ const rules = [
   rule(RuleMetric.MIN_ELBOW_ANGLE, '>', 90, 'SHALLOW_DEPTH', 2, 10),
   rule(RuleMetric.ECCENTRIC_SEC, '<', 1.5, 'FAST_ECCENTRIC', 3),
   rule(RuleMetric.MAX_ELBOW_ANGLE, '<', 160, 'NO_LOCKOUT', 4),
-  rule(RuleMetric.TORSO_ANGLE_RANGE, 'range', 0, 'WRONG_BENCH_ANGLE', 5),
+  rule(RuleMetric.TORSO_ANGLE_RANGE, 'range', 0, 'WRONG_BENCH_ANGLE', 5, 5),
 ];
 const bottom = (minElbowAngle: number, eccentricSec: number) =>
   ({ type: 'bottom', repIndex: 1, minElbowAngle, eccentricSec, maxFlareAngle: null }) as const;
@@ -176,6 +176,10 @@ describe('RuleEngine', () => {
     const e = new RuleEngine(rules, false);
     expect(e.checkBenchAngle(30, 25, 50)).toBeNull();
     expect(e.checkBenchAngle(5, 25, 50)?.rule.mistakeCode).toBe('WRONG_BENCH_ANGLE');
+    expect(e.checkBenchAngle(22, 25, 50)).not.toBeNull();
+    const beginner = new RuleEngine(rules, true);
+    expect(beginner.checkBenchAngle(22, 25, 50)).toBeNull();
+    expect(beginner.checkBenchAngle(19, 25, 50)).not.toBeNull();
   });
 });
 
@@ -215,16 +219,6 @@ describe('FeedbackManager', () => {
     now = 3500;
     expect(fm.offer(both)).toBe('msg SHALLOW_DEPTH');
     expect(spoken).toHaveLength(3);
-  });
-});
-
-describe('streak', () => {
-  it('counts consecutive training days', () => {
-    const day = 86_400_000;
-    const now = new Date(2026, 11, 12, 12).getTime();
-    expect(streak([now, now - day, now - 2 * day, now - 4 * day], now)).toBe(3);
-    expect(streak([now - day, now - 2 * day], now)).toBe(2); // trained yesterday, not yet today
-    expect(streak([now - 3 * day], now)).toBe(0);
   });
 });
 

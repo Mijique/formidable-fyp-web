@@ -1,6 +1,6 @@
 # Formidable logo
 
-A slanted F with a dumbbell crossing its stem. See `logo-overview.png` for every version at a glance.
+A slanted F with a dumbbell crossing its stem. In the side by side logo the symbol is the F of the name, followed by small lowercase letters, so do not write another F after it. See `logo-overview.png` for every version at a glance.
 
 `svg/` holds the master files. `png/` holds the same files as transparent images. `app-icons/` holds icons with a background.
 

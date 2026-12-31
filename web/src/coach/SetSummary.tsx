@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import { Check, ChevronRight, CircleCheck, Equal, ThumbsUp, Timer, TrendingDown, TrendingUp } from 'lucide-react';
 import { scoreLabel, suggestNextWeight, TARGET_REPS } from '@/ai/scoring';
 import { speak } from '@/ai/speech';
-import { useCatalog, useSaveSet, type Profile } from '@/lib/api';
+import { useCatalog, useEditWeight, useSaveSet, type Profile } from '@/lib/api';
 import { Button, Card, cn, FixCard, PageHeader, RowCard, ScorePill, scoreText, Section } from '@/components/ui';
 import { MistakeIcon } from '@/components/MistakeIcon';
+import { WeightEdit } from '@/components/WeightEdit';
 import { rememberVideo, shortName, unitLabel, weightStep, type SetOutcome } from './shared';
 import { isBench, setupOf } from './setup';
 
@@ -16,6 +17,7 @@ export function SetSummary({
   profile,
   sessionId,
   onSaved,
+  onWeight,
   onNext,
   onFinish,
   onRetry,
@@ -24,13 +26,15 @@ export function SetSummary({
   profile: Profile;
   sessionId: number | null;
   onSaved: (sessionId: number) => void;
+  onWeight: (weight: number) => void;
   onNext: (nextWeight: number) => void;
   onFinish: () => void;
   onRetry: () => void;
 }) {
   const { data: catalog } = useCatalog();
   const save = useSaveSet();
-  const [savedSetNo, setSavedSetNo] = useState<number | null>(null);
+  const editWeight = useEditWeight();
+  const [saved, setSaved] = useState<{ setId: number; setNo: number } | null>(null);
   const [showReps, setShowReps] = useState(false);
   useEffect(() => {
     if (outcome.source === 'VIDEO' && outcome.reps.length > 0) rememberVideo(outcome);
@@ -86,7 +90,7 @@ export function SetSummary({
         mistakes: r.mistakes,
       })),
     });
-    setSavedSetNo(result.setNo);
+    setSaved(result);
     onSaved(result.sessionId);
   }
 
@@ -117,7 +121,7 @@ export function SetSummary({
 
   return (
     <div className="flex flex-1 flex-col gap-[18px]">
-      <PageHeader title={savedSetNo ? 'Set saved' : 'Set finished'} subtitle={name} right={savedSetNo ? <CircleCheck aria-hidden="true" className="h-9 w-9 shrink-0 text-lime" /> : undefined} />
+      <PageHeader title={saved ? 'Set saved' : 'Set finished'} subtitle={name} right={saved ? <CircleCheck aria-hidden="true" className="h-9 w-9 shrink-0 text-lime" /> : undefined} />
 
       <Card className="flex gap-4">
         <div className="flex flex-[1.2] flex-col items-start gap-2">
@@ -134,13 +138,20 @@ export function SetSummary({
           <div>
             <dt className="text-sm font-medium text-muted">Weight</dt>
             <dd className="text-[22px] font-bold leading-tight">
-              {outcome.weight} {unit}
+              <WeightEdit
+                weight={outcome.weight}
+                disabled={save.isPending}
+                onSave={async (weight) => {
+                  if (saved) await editWeight.mutateAsync({ setId: saved.setId, weight });
+                  onWeight(weight);
+                }}
+              />
             </dd>
           </div>
         </dl>
       </Card>
 
-      {savedSetNo ? (
+      {saved ? (
         <>
           <RestTimer seconds={profile.restSec} voice={profile.voiceOn} />
           <Card className="flex items-center justify-between gap-3">
@@ -151,7 +162,7 @@ export function SetSummary({
                 {advice}
               </p>
             </div>
-            <span className="rounded-[10px] bg-surface-2 px-2.5 py-1 text-sm font-bold">Set {savedSetNo + 1}</span>
+            <span className="rounded-[10px] bg-surface-2 px-2.5 py-1 text-sm font-bold">Set {saved.setNo + 1}</span>
           </Card>
           <div className="mt-auto flex flex-col gap-1">
             <Button size="lg" className="w-full" onClick={() => onNext(next)}>

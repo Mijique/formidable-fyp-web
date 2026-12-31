@@ -104,6 +104,22 @@ CREATE TABLE IF NOT EXISTS mistake_events (
   mistake_code  TEXT NOT NULL REFERENCES mistake_types (mistake_code)
 );
 
+-- Days that keep a streak without a workout: a punch in on a rest day, or a missed day that was restored.
+CREATE TABLE IF NOT EXISTS streak_days (
+  user_id  TEXT NOT NULL REFERENCES users (user_id) ON DELETE CASCADE,
+  day      DATE NOT NULL,
+  kind     TEXT NOT NULL CHECK (kind IN ('PUNCH', 'RESTORE')),
+  PRIMARY KEY (user_id, day)
+);
+
+-- Short facts Dobby keeps about a user, such as their goal. The chat itself is never saved.
+CREATE TABLE IF NOT EXISTS dobby_memories (
+  memory_id  INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  user_id    TEXT NOT NULL REFERENCES users (user_id) ON DELETE CASCADE,
+  fact       TEXT NOT NULL,
+  UNIQUE (user_id, fact)
+);
+
 CREATE INDEX IF NOT EXISTS idx_sessions_user ON workout_sessions (user_id, started_at);
 CREATE INDEX IF NOT EXISTS idx_sets_session ON set_records (session_id);
 CREATE INDEX IF NOT EXISTS idx_reps_set ON rep_records (set_id);

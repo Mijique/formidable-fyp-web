@@ -1,0 +1,28 @@
+@startuml
+' SRS Figure 3.5.1.8: Find a Gym Activity Diagram
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #333333
+|User|
+start
+:Open the Gyms tab;
+|System|
+:Show the map of Kuala Lumpur;
+|User|
+:Type a town and tap Search,\nor tap "Use my location";
+|System|
+if (Own location chosen?) then (no)
+  :Show gyms near the place;
+else (yes)
+  if (Location found?) then (yes)
+    :Round the location to about 100 m;
+    :Show gyms near the location;
+  else (no)
+    :Show an error and suggest\nsearching for a place;
+  endif
+endif
+|User|
+:Tap a pin to see the gym;
+stop
+@enduml

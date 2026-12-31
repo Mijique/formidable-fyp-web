@@ -1,10 +1,16 @@
 import { Router, type Request, type Response, type NextFunction } from 'express';
 import { z } from 'zod';
 import type { Db } from './db/client.js';
+import { askDobby, loadMemories } from './dobby.js';
+import { HttpError } from './errors.js';
+import type { Model } from './gemini.js';
+import { getStreak, punchIn, restoreStreak } from './streak.js';
 
 /** Wraps async handlers so errors reach the error middleware (and validation errors become 400). */
 const h = (fn: (req: Request, res: Response) => Promise<unknown>) => (req: Request, res: Response, next: NextFunction) =>
   fn(req, res).catch(next);
+
+const LB_PER_KG = 2.20462262;
 
 const uid = (req: Request) => req.user!.uid;
 
@@ -23,7 +29,7 @@ const SetInput = z.object({
   source: z.enum(['LIVE', 'VIDEO']),
   exerciseId: z.string().min(1).max(60),
   camera: z.enum(['A_SIDE', 'B_FOOT_END']),
-  weight: z.number().min(0).max(500),
+  weight: z.number().min(0).max(1200), // in the user's unit, so high enough for lb
   setScore: z.number().min(0).max(100).nullable(),
   reps: z.array(RepInput).min(1).max(100),
 });
@@ -42,6 +48,24 @@ const ProfileInput = z
   })
   .partial();
 
+const TimeZone = z.string().max(60).refine((timeZone) => {
+  try {
+    return Boolean(new Intl.DateTimeFormat('en', { timeZone }));
+  } catch {
+    return false;
+  }
+}, 'Unknown time zone');
+
+const ChatInput = z.object({
+  messages: z.array(z.object({ role: z.enum(['user', 'assistant']), text: z.string().trim().min(1).max(2000) })).min(1).max(20)
+    .refine((m) => m.at(-1)!.role === 'user', 'The last message must be from the user'),
+  timeZone: TimeZone,
+});
+
+/** One person cannot use up the free AI limit for everybody. */
+const CHAT_PER_MINUTE = 4;
+const CHAT_PER_DAY = 40;
+
 const PROFILE_COLUMNS: Record<keyof z.infer<typeof ProfileInput>, string> = {
   displayName: 'display_name',
   photoUrl: 'photo_url',
@@ -57,8 +81,10 @@ const PROFILE_SELECT = `SELECT user_id AS "userId", display_name AS "displayName
   voice_on AS "voiceOn", rest_sec AS "restSec", height_cm AS "heightCm", weight_kg AS "weightKg"
   FROM users WHERE user_id = $1`;
 
-export function apiRoutes(db: Db): Router {
+export function apiRoutes(db: Db, model: Model | null): Router {
   const r = Router();
+  // shortcut: kept in memory, so it starts again with the server. Move to the database if there is more than one server.
+  const asked = new Map<string, number[]>();
 
   // ---------- Knowledge base (read) ----------
   r.get('/catalog', h(async (_req, res) => {
@@ -105,13 +131,23 @@ export function apiRoutes(db: Db): Router {
     const entries = Object.entries(input) as [keyof typeof PROFILE_COLUMNS, unknown][];
     if (entries.length > 0) {
       const sets = entries.map(([k], i) => `${PROFILE_COLUMNS[k]} = $${i + 2}`).join(', ');
-      await db.query(`UPDATE users SET ${sets} WHERE user_id = $1`, [uid(req), ...entries.map(([, v]) => v)]);
+      await db.tx(async (q) => {
+        // Locked, so two quick saves cannot convert the same weights twice.
+        const [old] = await q.query<{ unit: string }>('SELECT unit FROM users WHERE user_id = $1 FOR UPDATE', [uid(req)]);
+        if (input.unit && input.unit !== old.unit) {
+          await q.query(
+            `UPDATE set_records SET weight = weight * $2::float8
+             WHERE session_id IN (SELECT session_id FROM workout_sessions WHERE user_id = $1)`,
+            [uid(req), input.unit === 'LB' ? LB_PER_KG : 1 / LB_PER_KG]);
+        }
+        await q.query(`UPDATE users SET ${sets} WHERE user_id = $1`, [uid(req), ...entries.map(([, v]) => v)]);
+      });
     }
     const [me] = await db.query(PROFILE_SELECT, [uid(req)]);
     res.json(me);
   }));
 
-  // ---------- Sets (create) ----------
+  // ---------- Sets (create, correct the weight) ----------
   r.post('/sets', h(async (req, res) => {
     const input = SetInput.parse(req.body);
     const result = await db.tx(async (q) => {
@@ -148,12 +184,23 @@ export function apiRoutes(db: Db): Router {
     res.status(201).json(result);
   }));
 
+  r.patch('/sets/:id', h(async (req, res) => {
+    const id = z.coerce.number().int().positive().parse(req.params.id);
+    const { weight } = SetInput.pick({ weight: true }).parse(req.body);
+    const updated = await db.query(
+      `UPDATE set_records SET weight = $3
+       WHERE set_id = $1 AND session_id IN (SELECT session_id FROM workout_sessions WHERE user_id = $2) RETURNING set_id`,
+      [id, uid(req), weight]);
+    if (updated.length === 0) throw new HttpError(404, 'Set not found');
+    res.status(204).end();
+  }));
+
   // ---------- Sessions (read, delete) ----------
   r.get('/sessions', h(async (req, res) => {
     const rows = await db.query(
       `SELECT s.session_id AS "sessionId", s.started_at AS "startedAt", s.source, s.split_day AS "splitDay",
               count(st.set_id)::int AS "sets", COALESCE(sum(st.reps_count), 0)::int AS "reps",
-              avg(st.set_score)::float8 AS "avgScore", max(st.weight)::float8 AS "maxWeight",
+              avg(st.set_score)::float8 AS "avgScore", round(max(st.weight)::numeric, 1)::float8 AS "maxWeight",
               string_agg(DISTINCT e.name, ', ') AS "exercises"
        FROM workout_sessions s
        LEFT JOIN set_records st ON st.session_id = s.session_id
@@ -173,7 +220,7 @@ export function apiRoutes(db: Db): Router {
     if (!session) throw new HttpError(404, 'Session not found');
     const sets = await db.query<{ setId: number }>(
       `SELECT st.set_id AS "setId", st.set_no AS "setNo", st.exercise_id AS "exerciseId", e.name AS "exerciseName",
-              st.camera_position AS "camera", st.weight, st.reps_count AS "repsCount", st.set_score AS "setScore"
+              st.camera_position AS "camera", round(st.weight::numeric, 1)::float8 AS "weight", st.reps_count AS "repsCount", st.set_score AS "setScore"
        FROM set_records st JOIN exercises e ON e.exercise_id = st.exercise_id
        WHERE st.session_id = $1 ORDER BY st.set_no`, [id]);
     const reps = await db.query<{ setId: number }>(
@@ -196,29 +243,49 @@ export function apiRoutes(db: Db): Router {
   }));
 
   r.delete('/me/data', h(async (req, res) => {
-    await db.query('DELETE FROM workout_sessions WHERE user_id = $1', [uid(req)]);
+    await db.tx(async (q) => {
+      await q.query('DELETE FROM workout_sessions WHERE user_id = $1', [uid(req)]);
+      await q.query('DELETE FROM streak_days WHERE user_id = $1', [uid(req)]);
+    });
     res.status(204).end();
+  }));
+
+  // ---------- Streak (read, punch in, restore) ----------
+  r.get('/streak', h(async (req, res) => {
+    res.json(await getStreak(db, uid(req), TimeZone.parse(req.query.timeZone)));
+  }));
+  r.post('/streak/punch', h(async (req, res) => {
+    res.json(await punchIn(db, uid(req), TimeZone.parse(req.body?.timeZone)));
+  }));
+  r.post('/streak/restore', h(async (req, res) => {
+    const timeZone = TimeZone.parse(req.body?.timeZone);
+    res.json(await db.tx((q) => restoreStreak(q, uid(req), timeZone)));
   }));
 
   // ---------- Progress summary (read) ----------
   r.get('/stats', h(async (req, res) => {
     const u = uid(req);
-    const [[avg], activity, records, topMistakes, week] = await Promise.all([
+    // The app sends its own Monday midnight, because the server does not know the user's time zone.
+    const since = z.coerce.date().default(() => new Date(Date.now() - 7 * 86_400_000)).parse(req.query.since);
+    const [[avg], activity, records, topMistakes, week, trained] = await Promise.all([
       db.query<{ avgScore7d: number | null }>(
         `SELECT avg(st.set_score)::float8 AS "avgScore7d"
          FROM set_records st JOIN workout_sessions s ON s.session_id = st.session_id
-         WHERE s.user_id = $1 AND st.created_at > now() - interval '7 days'`, [u]),
+         WHERE s.user_id = $1 AND st.created_at >= $2`, [u, since]),
       db.query<{ startedAt: string }>(
         `SELECT started_at AS "startedAt" FROM workout_sessions
          WHERE user_id = $1 AND started_at > now() - interval '120 days' ORDER BY started_at DESC`, [u]),
       db.query(
-        `SELECT e.exercise_id AS "exerciseId", e.name, max(st.weight)::float8 AS "bestWeight",
-                (array_agg(st.weight ORDER BY st.created_at DESC))[1]::float8 AS "lastWeight",
-                max(st.set_score)::float8 AS "bestScore"
-         FROM set_records st
-         JOIN workout_sessions s ON s.session_id = st.session_id
-         JOIN exercises e ON e.exercise_id = st.exercise_id
-         WHERE s.user_id = $1
+        // One row per exercise and workout first. Weights are stored unrounded after a kg/lb switch, so they are rounded here.
+        `SELECT e.exercise_id AS "exerciseId", e.name, max(d.best) AS "bestWeight",
+                (array_agg(d.last ORDER BY d.at DESC))[1] AS "lastWeight", max(d.score) AS "bestScore",
+                json_agg(json_build_object('date', d.at, 'weight', d.best) ORDER BY d.at) AS "history"
+         FROM (SELECT st.exercise_id, max(st.created_at) AS at, round(max(st.weight)::numeric, 1)::float8 AS best,
+                      round((array_agg(st.weight ORDER BY st.created_at DESC))[1]::numeric, 1)::float8 AS last, max(st.set_score)::float8 AS score
+               FROM set_records st JOIN workout_sessions s ON s.session_id = st.session_id
+               WHERE s.user_id = $1
+               GROUP BY st.exercise_id, st.session_id) d
+         JOIN exercises e ON e.exercise_id = d.exercise_id
          GROUP BY e.exercise_id, e.name ORDER BY e.name`, [u]),
       db.query(
         `SELECT m.mistake_code AS "code", t.label, t.tip, count(*)::int AS "count"
@@ -233,7 +300,12 @@ export function apiRoutes(db: Db): Router {
         `SELECT count(*)::int AS "sets", COALESCE(sum(st.reps_count), 0)::int AS "reps",
                 COALESCE(sum(st.reps_count * st.weight), 0)::float8 AS "volume"
          FROM set_records st JOIN workout_sessions s ON s.session_id = st.session_id
-         WHERE s.user_id = $1 AND st.created_at > now() - interval '7 days'`, [u]),
+         WHERE s.user_id = $1 AND st.created_at >= $2`, [u, since]),
+      db.query(
+        `SELECT st.exercise_id AS "exerciseId", count(*)::int AS "sets"
+         FROM set_records st JOIN workout_sessions s ON s.session_id = st.session_id
+         WHERE s.user_id = $1 AND st.created_at >= $2
+         GROUP BY st.exercise_id`, [u, since]),
     ]);
     res.json({
       avgScore7d: avg?.avgScore7d ?? null,
@@ -241,14 +313,32 @@ export function apiRoutes(db: Db): Router {
       records,
       topMistakes,
       week: week[0],
+      trained,
     });
   }));
 
-  return r;
-}
+  // ---------- Dobby, the assistant ----------
+  r.post('/chat', h(async (req, res) => {
+    const input = ChatInput.parse(req.body);
+    if (!model) throw new HttpError(501, 'Dobby is not set up on this server yet.');
+    const now = Date.now();
+    const times = (asked.get(uid(req)) ?? []).filter((t) => t > now - 86_400_000);
+    if (times.length >= CHAT_PER_DAY) throw new HttpError(429, 'You have asked Dobby a lot today. Try again tomorrow.');
+    if (times.filter((t) => t > now - 60_000).length >= CHAT_PER_MINUTE) throw new HttpError(429, 'Give Dobby a minute to rest, then ask again.');
+    asked.set(uid(req), [...times, now]);
+    const start = input.messages.findIndex((m) => m.role === 'user'); // a chat with the model must start with the user
+    res.json(await askDobby(db, model, uid(req), input.messages.slice(start), input.timeZone));
+  }));
 
-export class HttpError extends Error {
-  constructor(public status: number, message: string) {
-    super(message);
-  }
+  // What Dobby remembers: the user can see it and delete it
+  r.get('/memories', h(async (req, res) => {
+    res.json(await loadMemories(db, uid(req)));
+  }));
+  r.delete('/memories/:id', h(async (req, res) => {
+    const id = z.coerce.number().int().positive().parse(req.params.id);
+    await db.query('DELETE FROM dobby_memories WHERE memory_id = $1 AND user_id = $2', [id, uid(req)]);
+    res.status(204).end();
+  }));
+
+  return r;
 }

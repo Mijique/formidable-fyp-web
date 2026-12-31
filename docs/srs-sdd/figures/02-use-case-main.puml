@@ -7,6 +7,8 @@ skinparam ArrowColor #333333
 left to right direction
 actor User
 actor Admin
+actor "Google Gemini" as GM <<external>>
+actor "Google Maps" as MP <<external>>
 rectangle Formidable {
   usecase "UC001 Login / Register" as UC1
   usecase "View Today Screen" as H
@@ -19,8 +21,11 @@ rectangle Formidable {
   usecase "Suggest Next Weight" as SW
   usecase "UC005 View Progress" as UC5
   usecase "Delete Workout" as DS
+  usecase "Edit Saved Weight" as EW
   usecase "UC006 Edit Profile and Settings" as UC6
   usecase "Delete All Workout Data" as DA
+  usecase "UC007 Ask Dobby" as UC7
+  usecase "UC008 Find a Gym" as UC8
   usecase "Logout" as LO
   usecase "Manage Exercise Catalog\n(seed file / database)" as MC
 }
@@ -32,12 +37,18 @@ User --> UC3
 User --> UC4
 User --> UC5
 User --> UC6
+User --> UC7
+User --> UC8
 User --> LO
-ED ..> BW : <<extend>>
+BW <.. ED : <<extend>>
 UC2 ..> AI : <<include>>
 UC3 ..> AI : <<include>>
 UC4 ..> SW : <<include>>
-DS ..> UC5 : <<extend>>
-DA ..> UC6 : <<extend>>
+UC5 <.. DS : <<extend>>
+UC5 <.. EW : <<extend>>
+UC4 <.. EW : <<extend>>
+UC6 <.. DA : <<extend>>
 Admin --> MC
+UC7 --> GM
+UC8 --> MP
 @enduml

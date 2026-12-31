@@ -13,7 +13,7 @@ export const DAY = {
 } as const;
 
 /** Wide photo of a training day with its name on a curved lime label. Opens the exercises of that day. */
-export function DayCard({ split, note, left, heading: Heading = 'h2' }: { split: TrainingDay; note?: string; left?: boolean; heading?: 'h1' | 'h2' }) {
+export function DayCard({ split, left, heading: Heading = 'h2' }: { split: TrainingDay; left?: boolean; heading?: 'h1' | 'h2' }) {
   const day = DAY[split];
   const url = pictureOf(day.picture);
   return (
@@ -31,9 +31,8 @@ export function DayCard({ split, note, left, heading: Heading = 'h2' }: { split:
       <svg aria-hidden="true" viewBox="0 0 230 100" preserveAspectRatio="none" className={cn('absolute bottom-0 h-[86px] w-[212px] text-lime', left ? 'left-0 -scale-x-100' : 'right-0')}>
         <path fill="currentColor" d="M0 100C34 98 40 78 46 52C54 16 84 0 128 0C180 0 212 14 230 44V100Z" />
       </svg>
-      <span className={cn('absolute bottom-0 flex h-[86px] w-[160px] flex-col justify-center text-bg', left ? 'left-0 pl-5 pr-6' : 'right-0 pl-3 pr-6', !note && 'pt-3')}>
+      <span className={cn('absolute bottom-0 flex h-[86px] w-[170px] items-center justify-center pt-3 text-bg', left ? 'left-0' : 'right-0')}>
         <Heading className="text-[25px] font-extrabold leading-tight tracking-tight">{day.title}</Heading>
-        {note && <span className="mt-0.5 text-sm font-semibold leading-snug">{note}</span>}
       </span>
     </Link>
   );

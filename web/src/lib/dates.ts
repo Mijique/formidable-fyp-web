@@ -3,19 +3,6 @@ const dayKey = (ms: number) => {
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 };
 
-/** Consecutive training days ending today (or yesterday, if today's workout is not done yet). Local time. */
-export function streak(timestamps: number[], now = Date.now()): number {
-  const days = new Set(timestamps.map(dayKey));
-  const cursor = new Date(now);
-  if (!days.has(dayKey(cursor.getTime()))) cursor.setDate(cursor.getDate() - 1);
-  let count = 0;
-  while (days.has(dayKey(cursor.getTime()))) {
-    count++;
-    cursor.setDate(cursor.getDate() - 1);
-  }
-  return count;
-}
-
 /** 1 = Monday … 7 = Sunday, matching the schedule table. */
 export const todayDayOfWeek = (d = new Date()) => ((d.getDay() + 6) % 7) + 1;
 

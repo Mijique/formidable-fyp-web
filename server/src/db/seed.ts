@@ -100,14 +100,14 @@ async function saveKnowledgeBase(db: Pick<Db, 'query'>, kb: KnowledgeBase): Prom
   }
 }
 
-/** Creates the tables and brings the knowledge base up to date. The weekly schedule is only written the first time. */
+/** Creates the tables and brings the knowledge base up to date. */
 export async function migrateAndSeed(db: Db): Promise<void> {
   await db.exec(SCHEMA_SQL);
   const kb = loadKnowledgeBase();
   await db.tx(async (q) => {
     await saveKnowledgeBase(q, kb);
     for (const s of kb.schedule) {
-      await q.query('INSERT INTO schedule_days (day_of_week, split_day) VALUES ($1, $2) ON CONFLICT (day_of_week) DO NOTHING', [s.dayOfWeek, s.splitDay]);
+      await q.query('INSERT INTO schedule_days (day_of_week, split_day) VALUES ($1, $2) ON CONFLICT (day_of_week) DO UPDATE SET split_day = excluded.split_day', [s.dayOfWeek, s.splitDay]);
     }
   });
 }

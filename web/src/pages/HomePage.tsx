@@ -1,12 +1,15 @@
 import { Link } from 'react-router-dom';
 import { UserRound, Video } from 'lucide-react';
-import { useCatalog, useStats } from '@/lib/api';
+import { useCatalog, useSessions, useStats } from '@/lib/api';
 import { todayDayOfWeek } from '@/lib/dates';
 import { scoreLabel } from '@/ai/scoring';
 import { buttonVariants, Card, FixCard, Section, Stat } from '@/components/ui';
-import { DAY, DayCard } from '@/components/DayCard';
+import { DayCard } from '@/components/DayCard';
 import { Loading } from '@/components/Loading';
-import { MistakeIcon } from '@/components/MistakeIcon';
+import { MuscleChart } from '@/components/MuscleChart';
+import { PunchCard, StreakEnded } from '@/components/Streak';
+import { WeekCard } from '@/components/WeekCard';
+import { muscleWeek } from '@/lib/muscles';
 import { benchFirst } from '@/coach/shared';
 import { ExerciseRow } from './WorkoutsPage';
 
@@ -14,6 +17,7 @@ export default function HomePage() {
   const catalogQuery = useCatalog();
   const catalog = catalogQuery.data;
   const { data: stats } = useStats();
+  const { data: sessions } = useSessions();
 
   const top = (
     <div className="pt-safe flex items-center justify-between">
@@ -34,21 +38,19 @@ export default function HomePage() {
 
   const split = catalog.schedule.find((d) => d.dayOfWeek === todayDayOfWeek())?.splitDay ?? 'PUSH';
   const list = benchFirst(catalog.exercises.filter((e) => e.splitDay === split));
-  const focus = stats?.topMistakes[0];
   const score = stats?.avgScore7d;
 
   return (
     <div className="flex flex-1 flex-col gap-5">
       {top}
+      <WeekCard schedule={catalog.schedule} />
+      <StreakEnded />
       {split === 'REST' ? (
-        <header>
-          <h1 className="text-[28px] font-bold leading-[1.15] tracking-tight">Rest day</h1>
-          <p className="mt-0.5 text-[15px] text-muted">Recovery is training too.</p>
-        </header>
+        <PunchCard />
       ) : (
-        <DayCard split={split} note={DAY[split].body} heading="h1" />
+        <DayCard split={split} heading="h1" />
       )}
-      <Link to={list[0] ? `/coach?exercise=${list[0].exerciseId}` : '/coach'} className={buttonVariants({ size: 'lg' })}>
+      <Link to={list[0] ? `/coach?exercise=${list[0].exerciseId}` : '/coach'} className={buttonVariants({ size: 'lg', variant: split === 'REST' ? 'secondary' : 'primary' })}>
         <Video aria-hidden="true" className="h-6 w-6" />
         Start coaching
       </Link>
@@ -61,13 +63,13 @@ export default function HomePage() {
         </Card>
       )}
 
-      <FixCard
-        good={!focus}
-        icon={focus ? <MistakeIcon code={focus.code} className="h-6 w-6" /> : <Video aria-hidden="true" className="h-6 w-6" />}
-        label={focus ? 'Fix this next' : 'Your first set'}
-        title={focus ? focus.label : 'Let the coach watch you lift'}>
-        {focus ? focus.tip : 'It counts your reps, scores your form and tells you what to fix.'}
-      </FixCard>
+      {stats?.trained && sessions && sessions.length > 0 && <MuscleChart muscles={muscleWeek(catalog.exercises, catalog.schedule, sessions, stats.trained)} />}
+
+      {sessions?.length === 0 && (
+        <FixCard good icon={<Video aria-hidden="true" className="h-6 w-6" />} label="Your first set" title="Let the coach watch you lift">
+          It counts your reps, scores your form and tells you what to fix.
+        </FixCard>
+      )}
 
       {list.length > 0 && (
         <Section title="Today's exercises">

@@ -1,55 +1,67 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarDays, X } from 'lucide-react';
-import { useProfile, useSessions, type Catalog } from '@/lib/api';
+import { CalendarDays, Check, X } from 'lucide-react';
+import { useSessions, useStreak, type Catalog } from '@/lib/api';
 import { sameDay, todayDayOfWeek, weekDate } from '@/lib/dates';
 import { buttonVariants, Card, cn, EmptyState, RowCard, Spinner, Stat } from '@/components/ui';
 import { DAY } from '@/components/DayCard';
+import { StreakFlame } from '@/components/Streak';
 import { WorkoutRows } from '@/components/WorkoutRows';
-import { unitLabel } from '@/coach/shared';
 
 const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const SPLIT_NAME = { PUSH: 'Push', PULL: 'Pull', LEG: 'Legs', REST: 'Rest' } as const;
 type Schedule = Catalog['schedule'];
 type Split = Schedule[number]['splitDay'];
 
-/** This week's plan. Tapping a day shows what was saved on it. */
+/** This week's plan as capsules: a tick is a saved workout or a punch in, a small flame is a restored day. Today has a flame while the streak is live, otherwise a ring of the training days done this week. */
 export function WeekCard({ schedule }: { schedule: Schedule }) {
   const { data: sessions } = useSessions();
+  const { data: streak } = useStreak();
   const [day, setDay] = useState<Schedule[number] | null>(null);
   const today = todayDayOfWeek();
+  const isTrained = (d: Schedule[number]) => !!sessions?.some((s) => sameDay(s.startedAt, weekDate(d.dayOfWeek)));
+  const planned = schedule.filter((d) => d.splitDay !== 'REST');
+  const percent = (planned.filter(isTrained).length / planned.length) * 100;
   return (
-    <Card className="p-2">
-      <ul className="grid grid-cols-7 text-center">
+    <>
+      <ul className="grid grid-cols-7 gap-1.5 text-center">
         {schedule.map((d) => {
           const isToday = d.dayOfWeek === today;
-          const trained = sessions?.some((s) => sameDay(s.startedAt, weekDate(d.dayOfWeek)));
+          const trained = isTrained(d);
+          const date = weekDate(d.dayOfWeek).getDate();
+          const mark = streak?.marks.find((m) => sameDay(`${m.day}T00:00`, weekDate(d.dayOfWeek)))?.kind;
           return (
             <li key={d.dayOfWeek} aria-current={isToday ? 'date' : undefined}>
-              <button
-                type="button"
-                aria-haspopup="dialog"
-                onClick={() => setDay(d)}
-                className={cn('w-full rounded-[10px] py-2 text-sm transition active:scale-95', isToday ? 'bg-lime-soft font-semibold text-lime' : 'text-muted hover:bg-surface-2')}
-              >
-                {DAY_NAMES[d.dayOfWeek - 1]}
-                <span className={cn('block font-semibold', !isToday && d.splitDay !== 'REST' && 'text-ink')}>{SPLIT_NAME[d.splitDay]}</span>
-                <span className={cn('mx-auto mt-1 block h-1.5 w-1.5 rounded-full', trained && 'bg-lime')} />
-                {trained && <span className="sr-only">, workout saved</span>}
+              <button type="button" aria-haspopup="dialog" onClick={() => setDay(d)} className="w-full text-[13px] font-semibold transition active:scale-95">
+                <span className={cn('flex flex-col items-center gap-2 rounded-full border px-0.5 pb-1 pt-3', isToday ? 'border-lime bg-lime text-bg' : 'border-line bg-surface text-muted')}>
+                  {DAY_NAMES[d.dayOfWeek - 1]}
+                  <span className={cn('relative flex aspect-square w-full max-w-10 items-center justify-center rounded-full text-[15px] font-bold tabular-nums', !isToday && 'bg-surface-2 text-ink')}>
+                    {isToday && streak?.live && <StreakFlame className="absolute inset-x-0 bottom-[4%]" />}
+                    {isToday && !streak?.live && (
+                      <svg aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="3.5" className="absolute inset-0 -rotate-90">
+                        <circle cx="20" cy="20" r="17" opacity="0.2" />
+                        {percent > 0 && <circle cx="20" cy="20" r="17" pathLength="100" strokeDasharray={`${percent} 100`} strokeLinecap="round" />}
+                      </svg>
+                    )}
+                    {!trained && mark === 'RESTORE' ? <StreakFlame className="h-5 w-auto" /> : trained || mark ? <Check aria-hidden="true" className={cn('relative h-[18px] w-[18px]', !isToday && 'text-lime')} strokeWidth={3} /> : <span className="relative">{date}</span>}
+                  </span>
+                </span>
+                {(trained || mark) && <span className="sr-only">{date}, {trained ? 'workout saved' : mark === 'PUNCH' ? 'punched in' : 'streak restored'}, </span>}
+                {isToday && streak?.live && <span className="sr-only">, {streak.days} day streak, </span>}
+                <span className={cn('mt-1.5 block', isToday ? 'text-lime' : d.splitDay === 'REST' ? 'text-muted' : 'text-ink')}>{SPLIT_NAME[d.splitDay]}</span>
               </button>
             </li>
           );
         })}
       </ul>
       {day && <DaySheet dayOfWeek={day.dayOfWeek} split={day.splitDay} onClosed={() => setDay(null)} />}
-    </Card>
+    </>
   );
 }
 
 /** Card that slides up from the bottom with the workouts of one day. */
 function DaySheet({ dayOfWeek, split, onClosed }: { dayOfWeek: number; split: Split; onClosed: () => void }) {
   const { data: sessions, isLoading, error } = useSessions();
-  const { data: profile } = useProfile();
   const [closing, setClosing] = useState(false);
   const sheet = useRef<HTMLDivElement>(null);
   const date = weekDate(dayOfWeek);
@@ -94,7 +106,7 @@ function DaySheet({ dayOfWeek, split, onClosed }: { dayOfWeek: number; split: Sp
             <h2 id="day-title" className="text-[22px] font-bold leading-tight tracking-tight">
               {date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
             </h2>
-            <p className="mt-0.5 text-[15px] text-muted">{split === 'REST' ? 'Rest day' : `${DAY[split].title}: ${DAY[split].body.toLowerCase()}`}</p>
+            <p className="mt-0.5 text-[15px] text-muted">{split === 'REST' ? 'Rest day' : DAY[split].title}</p>
           </div>
           <button type="button" aria-label="Close" onClick={() => setClosing(true)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-surface-2">
             <X className="h-5 w-5" />
@@ -114,7 +126,7 @@ function DaySheet({ dayOfWeek, split, onClosed }: { dayOfWeek: number; split: Sp
                 <Stat label="Reps" value={sum('reps')} />
               </Card>
               <RowCard>
-                <WorkoutRows sessions={list} unit={unitLabel(profile)} timeOnly />
+                <WorkoutRows sessions={list} timeOnly />
               </RowCard>
             </>
           ) : (

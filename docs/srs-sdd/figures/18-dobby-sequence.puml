@@ -1,0 +1,44 @@
+@startuml
+' SDD Figure 7: Sequence of One Question to Dobby
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #333333
+actor User
+participant "DobbyPage\n(browser)" as W
+participant "POST /api/chat\n(server)" as A
+participant "Dobby\ncoordinator" as C
+participant Guide as G
+participant Analyst as N
+participant Reviewer as R
+participant "Google\nGemini" as M
+database PostgreSQL as D
+User -> W : question
+W -> A : last 9 messages, time zone
+A -> A : check sign-in, input and limits
+A -> C : messages
+C -> M : which helpers?
+M --> C : ask_guide and / or ask_analyst
+par
+  C -> G : question
+  G -> D : read exercises
+  G -> M : manual, exercises, question
+  M --> G : report
+  G --> C : report
+else
+  C -> N : question
+  N -> D : read the sets of this user
+  loop at most 4 rounds
+    N -> M : question, results so far
+    M --> N : tool call or report
+    N -> N : run the tool
+  end
+  N --> C : report, charts
+end
+C -> R : question and reports
+R -> M : check and write the answer
+M --> R : answer, steps, screen
+R --> A : reply
+A --> W : text, charts, screen, helpers
+W --> User : answer
+@enduml

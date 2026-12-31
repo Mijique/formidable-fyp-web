@@ -11,15 +11,20 @@ package "Presentation Layer (React, Tailwind CSS)" {
   [Coach] as A4
   [Progress] as A5
   [Profile] as A6
+  [Dobby] as A7
+  [Gyms] as A8
 }
 package "Business Layer" {
   [AI engine in the browser\npose, phase models, rep counter,\nrules, score, feedback] as E
   [REST API on the server\nvalidation, ownership, statistics] as R
+  [Dobby agents on the server\ncoordinator, guide, analyst, reviewer] as B
 }
 package "Data Layer" {
   [Pose model file and\ntrained phase models] as M
   database "PostgreSQL\n(11 tables)" as P
   [Firebase Authentication] as FA
+  [Google Gemini] as G
+  [Google Maps] as MP
 }
 A4 --> E
 A2 --> R
@@ -27,6 +32,11 @@ A3 --> R
 A4 --> R
 A5 --> R
 A6 --> R
+A7 --> R
+A8 ---> MP
+R --> B
+B --> G
+B --> P
 A1 ---> FA
 E --> M
 R --> P

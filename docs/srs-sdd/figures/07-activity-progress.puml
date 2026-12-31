@@ -9,11 +9,18 @@ start
 :Open Progress tab;
 |System|
 :Fetch statistics and workouts;
-:Show form trend, most common mistake,\npast workouts, last 7 days and heaviest weights;
+:Show form trend, most common mistake,\npast workouts, this week and strength progress;
 |User|
 if (Open a workout?) then (yes)
   |System|
   :Show its sets, scores and mistakes;
+  |User|
+  if (Correct a weight?) then (yes)
+    :Tap the pencil and enter the weight;
+    |System|
+    :Update the set and refresh Progress;
+  else (no)
+  endif
   |User|
   if (Delete workout?) then (yes)
     :Confirm delete;

@@ -1,0 +1,32 @@
+@startuml
+' SRS Figure 3.5.1.7: Ask Dobby Activity Diagram
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #333333
+|User|
+start
+:Tap the Dobby button;
+:Type a question or tap a suggested one;
+|System|
+:Check the question and the limits;
+if (Within the limits?) then (yes)
+  :Coordinator chooses the helpers;
+  fork
+    :Guide reads the app manual\nand the exercise list;
+  fork again
+    :Analyst reads the saved sets\nand draws a chart;
+  end fork
+  :Reviewer checks the reports\nand writes the answer;
+  if (Google Gemini answered?) then (yes)
+    :Show the answer, charts and\na button to the right screen;
+  else (no)
+    :Show an error and "Try again";
+  endif
+else (no)
+  :Ask the user to wait;
+endif
+|User|
+:Read the answer or ask again;
+stop
+@enduml

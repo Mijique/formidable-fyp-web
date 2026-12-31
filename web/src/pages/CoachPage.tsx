@@ -1,19 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Film, Minus, Plus, Video } from 'lucide-react';
+import { Film, Video } from 'lucide-react';
 import { unlockSpeech } from '@/ai/speech';
 import type { Arm } from '@/ai/movements';
 import type { CameraPosition } from '@/ai/types';
 import { useCatalog, useProfile, useStats, type Profile } from '@/lib/api';
 import { Button, Card, cn, PageHeader, Section, Segmented } from '@/components/ui';
-import { ExercisePicture } from '@/components/ExercisePicture';
+import { ExerciseMenu } from '@/components/ExerciseMenu';
+import { pictureOf } from '@/components/ExercisePicture';
 import { Loading } from '@/components/Loading';
-import { PhonePlacement } from '@/components/Lifter';
+import { WeightStepper } from '@/components/WeightEdit';
 import { LiveCoach } from '@/coach/LiveCoach';
 import { VideoCoach } from '@/coach/VideoCoach';
 import { SetSummary } from '@/coach/SetSummary';
 import { isBench, setupOf } from '@/coach/setup';
-import { benchFirst, shortName, unitLabel, weightStep, type SetOutcome } from '@/coach/shared';
+import { benchFirst, type SetOutcome } from '@/coach/shared';
 
 type Stage = { kind: 'setup' } | { kind: 'live' } | { kind: 'video'; file: File } | { kind: 'summary'; outcome: SetOutcome };
 
@@ -46,7 +47,6 @@ function Coach({ profile }: { profile: Profile }) {
   const [setsDone, setSetsDone] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
   const exercise = exercises.find((e) => e.exerciseId === exerciseId)!;
-  const unit = unitLabel(profile);
   const setup = setupOf(exerciseId);
   // Not every exercise can be judged from both places.
   const place = setup.cameras.find((c) => c.value === chosenCamera) ?? setup.cameras[0];
@@ -109,6 +109,10 @@ function Coach({ profile }: { profile: Profile }) {
           setSessionSource(source);
           setSetsDone((n) => (sessionFor(source) ? n + 1 : 1));
         }}
+        onWeight={(w) => {
+          setWeight(w);
+          setStage({ kind: 'summary', outcome: { ...stage.outcome, weight: w } });
+        }}
         onNext={(next) => {
           setWeight(next);
           setStage({ kind: 'setup' });
@@ -119,8 +123,6 @@ function Coach({ profile }: { profile: Profile }) {
     );
   }
 
-  const changeWeight = (delta: number) => setWeight(Math.max(0, Math.round((shownWeight + delta) * 10) / 10));
-
   return (
     <div className="flex flex-1 flex-col gap-5">
       <PageHeader
@@ -130,22 +132,7 @@ function Coach({ profile }: { profile: Profile }) {
       />
 
       <Section title="Exercise">
-        {/* The whole card opens the phone's own list: the real select lies on top, invisible. */}
-        <Card className="relative flex min-h-[72px] items-center gap-3 px-3.5 py-2.5 focus-within:bg-surface-2">
-          <ExercisePicture exerciseId={exerciseId} className="h-[60px] w-20" />
-          <span className="min-w-0 flex-1">
-            <span className="block font-semibold">{shortName(exercise.name)}</span>
-            <span className="block text-sm text-muted">{exercise.muscles}</span>
-          </span>
-          <span className="text-[15px] font-semibold text-lime">Change</span>
-          <select aria-label="Exercise" value={exerciseId} onChange={(e) => setExerciseId(e.target.value)} className="absolute inset-0 h-full w-full cursor-pointer bg-surface text-base text-ink opacity-0">
-            {exercises.map((e) => (
-              <option key={e.exerciseId} value={e.exerciseId}>
-                {shortName(e.name)}
-              </option>
-            ))}
-          </select>
-        </Card>
+        <ExerciseMenu exercises={exercises} value={exerciseId} onChange={setExerciseId} />
         {setup.note && <p className="mt-2.5 text-[15px] text-orange">{setup.note}</p>}
       </Section>
 
@@ -172,7 +159,7 @@ function Coach({ profile }: { profile: Profile }) {
               onClick={() => setCamera(c.value)}
               className={cn('min-h-14 rounded-[18px] border-2 bg-surface px-2 py-3 text-[15px] font-semibold', camera === c.value ? 'border-lime' : 'border-surface')}
             >
-              {isBench(exerciseId) && <PhonePlacement side={c.value === 'A_SIDE'} />}
+              {isBench(exerciseId) && <img src={pictureOf(c.value === 'A_SIDE' ? 'phone-side' : 'phone-foot')} alt="" width={600} height={461} className="h-auto w-full" />}
               <span className={cn('block', isBench(exerciseId) && 'mt-1.5')}>{c.label}</span>
             </button>
           ))}
@@ -181,27 +168,8 @@ function Coach({ profile }: { profile: Profile }) {
       </Section>
 
       <Section title={weightLabel}>
-        <Card className="flex items-center justify-between gap-3 p-3.5">
-          <Button variant="secondary" size="icon" className="h-14 w-14" onClick={() => changeWeight(-weightStep(profile))} aria-label="Less weight">
-            <Minus className="h-6 w-6" />
-          </Button>
-          <label className="flex items-baseline justify-center gap-2 text-3xl font-bold tracking-tight">
-            <input
-              type="number"
-              inputMode="decimal"
-              min={0}
-              step="0.5"
-              aria-label={`${weightLabel} in ${unit}`}
-              className="rounded-lg bg-transparent text-right"
-              style={{ width: `${String(shownWeight).length + 0.5}ch` }}
-              value={shownWeight}
-              onChange={(e) => setWeight(e.target.value === '' ? 0 : Math.max(0, Number(e.target.value)))}
-            />
-            {unit}
-          </label>
-          <Button variant="secondary" size="icon" className="h-14 w-14" onClick={() => changeWeight(weightStep(profile))} aria-label="More weight">
-            <Plus className="h-6 w-6" />
-          </Button>
+        <Card className="p-3.5">
+          <WeightStepper label={weightLabel} value={shownWeight} onChange={setWeight} />
         </Card>
       </Section>
 
