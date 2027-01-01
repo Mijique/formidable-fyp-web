@@ -21,7 +21,8 @@ export function TimeWheel({ value, min, max, onChange }: { value: number; min: n
   );
 }
 
-function Wheel({ label, options, value, onChange }: { label: string; options: number[]; value: number; onChange: (v: number) => void }) {
+/** One wheel of numbers. A negative option means nothing is chosen and shows as a dash. */
+export function Wheel({ label, options, value, onChange }: { label: string; options: number[]; value: number; onChange: (v: number) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const timer = useRef(0);
   const pending = useRef<number | null>(null); // where the wheel is, until it has stopped
@@ -83,6 +84,7 @@ function Wheel({ label, options, value, onChange }: { label: string; options: nu
         tabIndex={0}
         aria-label={label}
         aria-valuenow={options[chosen]}
+        aria-valuetext={options[chosen] < 0 ? 'Not set' : undefined}
         aria-valuemin={options[0]}
         aria-valuemax={options[options.length - 1]}
         onScroll={onScroll}
@@ -100,7 +102,7 @@ function Wheel({ label, options, value, onChange }: { label: string; options: nu
               i === middle ? 'text-base font-semibold text-lime' : 'text-sm text-muted/60',
             )}
           >
-            {String(o).padStart(2, '0')}
+            {o < 0 ? '–' : String(o).padStart(2, '0')}
           </div>
         ))}
       </div>

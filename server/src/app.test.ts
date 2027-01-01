@@ -61,6 +61,16 @@ describe('Formidable API', () => {
     const res = await request(app).patch('/api/me').set('x-test-user', 'a').send({ level: 'BEGINNER', restSec: 120 }).expect(200);
     expect(res.body).toMatchObject({ level: 'BEGINNER', restSec: 120, voiceOn: true });
     await request(app).patch('/api/me').set('x-test-user', 'a').send({ restSec: 5 }).expect(400);
+    const about = await request(app).patch('/api/me').set('x-test-user', 'a').send({ age: 16, gender: 'FEMALE' }).expect(200);
+    expect(about.body).toMatchObject({ age: 16, gender: 'FEMALE', level: 'BEGINNER' });
+    expect((await request(app).patch('/api/me').set('x-test-user', 'a').send({ age: null, gender: null }).expect(200)).body).toMatchObject({ age: null, gender: null });
+    const week = ['UPPER', 'LOWER', 'REST', 'TORSO', 'LIMBS', 'FULL', 'REST'];
+    const standard = ['PUSH', 'PULL', 'LEG', 'REST', 'PUSH', 'PULL', 'LEG'];
+    expect(about.body.weekPlan).toEqual(standard);
+    expect((await request(app).patch('/api/me').set('x-test-user', 'a').send({ weekPlan: week }).expect(200)).body.weekPlan).toEqual(week);
+    expect((await request(app).get('/api/me').set('x-test-user', 'other-plan').expect(200)).body.weekPlan).toEqual(standard);
+    for (const bad of [week.slice(1), Array(7).fill('REST'), week.with(0, 'ARMS')]) await request(app).patch('/api/me').set('x-test-user', 'a').send({ weekPlan: bad }).expect(400);
+    for (const bad of [{ age: 12 }, { age: 16.5 }, { gender: 'X' }]) await request(app).patch('/api/me').set('x-test-user', 'a').send(bad).expect(400);
   });
 
   it('keeps the saved name and photo instead of the sign-in ones', async () => {
@@ -196,7 +206,14 @@ describe('Formidable API', () => {
     await post('punch', 400); // only on a rest day
     expect((await post('restore')).body).toMatchObject({ days: 3, live: true, activeToday: false, ended: null });
     expect((await post('restore')).body.marks).toHaveLength(2); // a second tap changes nothing
+    // The own plan of the user decides, not the standard week.
+    const today = (new Date((await get()).today).getUTCDay() + 6) % 7;
+    const plan = (day: string, others: string) => request(app).patch('/api/me').set('x-test-user', 'streaker').send({ weekPlan: Array(7).fill(others).with(today, day) }).expect(200);
     await db.query("UPDATE schedule_days SET split_day = 'REST'");
+    await plan('FULL', 'REST');
+    await post('punch', 400);
+    await db.query("UPDATE schedule_days SET split_day = 'PUSH'");
+    await plan('REST', 'FULL');
     await post('punch');
     expect((await post('punch')).body).toMatchObject({ days: 4, live: true, activeToday: true });
     await migrateAndSeed(db);

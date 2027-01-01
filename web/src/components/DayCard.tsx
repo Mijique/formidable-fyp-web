@@ -1,15 +1,20 @@
 import { Link } from 'react-router-dom';
-import type { SplitDay } from '@/lib/api';
+import type { PlanDay } from '@/lib/api';
 import { cn } from './ui';
 import { ExerciseIcon } from './ExerciseIcon';
 import { pictureOf } from './ExercisePicture';
 
-export type TrainingDay = Exclude<SplitDay, 'REST'>;
+export type TrainingDay = Exclude<PlanDay, 'REST'>;
 
 export const DAY = {
   PUSH: { title: 'Push day', body: 'Chest, shoulders and triceps', picture: 'push', figure: 'flat_db_press' },
   PULL: { title: 'Pull day', body: 'Back and biceps', picture: 'pull', figure: 'db_bicep_curl' },
   LEG: { title: 'Leg day', body: 'Legs and glutes', picture: 'legs', figure: 'back_squat' },
+  UPPER: { title: 'Upper body', body: 'Chest, back, shoulders and arms', picture: 'pull', figure: 'flat_db_press' },
+  LOWER: { title: 'Lower body', body: 'Legs and glutes', picture: 'legs', figure: 'back_squat' },
+  TORSO: { title: 'Torso day', body: 'Chest, back and shoulders', picture: 'push', figure: 'flat_db_press' },
+  LIMBS: { title: 'Limbs day', body: 'Arms, legs and glutes', picture: 'legs', figure: 'back_squat' },
+  FULL: { title: 'Full body', body: 'All muscles in one day', picture: 'push', figure: 'back_squat' },
 } as const;
 
 /** Wide photo of a training day with its name on a curved lime label. Opens the exercises of that day. */

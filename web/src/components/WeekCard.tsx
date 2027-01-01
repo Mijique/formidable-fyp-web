@@ -9,7 +9,7 @@ import { StreakFlame } from '@/components/Streak';
 import { WorkoutRows } from '@/components/WorkoutRows';
 
 const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const SPLIT_NAME = { PUSH: 'Push', PULL: 'Pull', LEG: 'Legs', REST: 'Rest' } as const;
+export const SPLIT_NAME = { PUSH: 'Push', PULL: 'Pull', LEG: 'Legs', UPPER: 'Upper', LOWER: 'Lower', TORSO: 'Torso', LIMBS: 'Limbs', FULL: 'Full', REST: 'Rest' } as const;
 type Schedule = Catalog['schedule'];
 type Split = Schedule[number]['splitDay'];
 
@@ -43,12 +43,12 @@ export function WeekCard({ schedule }: { schedule: Schedule }) {
                         {percent > 0 && <circle cx="20" cy="20" r="17" pathLength="100" strokeDasharray={`${percent} 100`} strokeLinecap="round" />}
                       </svg>
                     )}
-                    {!trained && mark === 'RESTORE' ? <StreakFlame className="h-5 w-auto" /> : trained || mark ? <Check aria-hidden="true" className={cn('relative h-[18px] w-[18px]', !isToday && 'text-lime')} strokeWidth={3} /> : <span className="relative">{date}</span>}
+                    {!trained && mark === 'RESTORE' ? <StreakFlame className="h-5 w-auto" /> : trained || mark ? <Check aria-hidden="true" className={cn('relative h-[18px] w-[18px]', !isToday && 'text-lime')} strokeWidth={3} /> : <span className={cn('relative', isToday && streak?.live && 'text-lime')}>{date}</span>}
                   </span>
                 </span>
                 {(trained || mark) && <span className="sr-only">{date}, {trained ? 'workout saved' : mark === 'PUNCH' ? 'punched in' : 'streak restored'}, </span>}
                 {isToday && streak?.live && <span className="sr-only">, {streak.days} day streak, </span>}
-                <span className={cn('mt-1.5 block', isToday ? 'text-lime' : d.splitDay === 'REST' ? 'text-muted' : 'text-ink')}>{SPLIT_NAME[d.splitDay]}</span>
+                <span className={cn('mt-1.5 block max-[359px]:text-[11px]', isToday ? 'text-lime' : d.splitDay === 'REST' ? 'text-muted' : 'text-ink')}>{SPLIT_NAME[d.splitDay]}</span>
               </button>
             </li>
           );

@@ -53,6 +53,7 @@ describe('Dobby', () => {
     expect(guide.contents[0].parts[0].text).toBe('What should I train?');
     expect(guide.system).toMatch(/today is \w+day\)\nMonday: PUSH, Tuesday: PULL/);
     expect(guide.system).toContain('Form tips: Tuck your elbows to about 45 degrees');
+    expect(guide.system).toMatch(/Mon\w*: PUSH/);
   });
 
   it('still asks the helpers when the model shortens their names', async () => {
@@ -112,6 +113,11 @@ describe('Dobby', () => {
     script = { coordinator: [call('remember', { facts: ['Trains at a gym'], replaces: [1] })] };
     await ask('max').expect(200); // number 1 of another user stays
     expect(await memories('mia')).toHaveLength(1);
+
+    // A question can also show something about the user. Both helpers may say the same.
+    script = { coordinator: [call('ask_guide', { question: 'How?', learned: 'Wants a better squat' }), call('ask_analyst', { question: 'Mine?', learned: 'Wants a better squat' })], guide: [{ text: 'Sit back.' }], analyst: [[{ text: 'None yet.' }]], reviewer: JSON.stringify({ answer: 'Sit back.', screen: 'none' }) };
+    expect((await ask('lee').expect(200)).body.text).toBe('Sit back.');
+    expect(await memories('lee')).toMatchObject([{ fact: 'Wants a better squat' }]);
 
     // Another user cannot see or delete it.
     expect(await memories('zoe')).toEqual([]);

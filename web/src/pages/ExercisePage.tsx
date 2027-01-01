@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Check, Plus, TriangleAlert, Video } from 'lucide-react';
 import { useCatalog } from '@/lib/api';
 import { buttonVariants, Card, cn, PageHeader, RowCard, Section } from '@/components/ui';
@@ -14,6 +14,8 @@ const CAMERA_NOTE = { BOTH: '', A_SIDE: 'Needs the phone beside the bench.', B_F
 
 export default function ExercisePage() {
   const { exerciseId } = useParams();
+  const { key } = useLocation();
+  const navigate = useNavigate();
   const [openTop, setOpenTop] = useState('');
   const [openRow, setOpenRow] = useState('');
   const query = useCatalog();
@@ -26,7 +28,7 @@ export default function ExercisePage() {
 
   return (
     <div className="flex flex-1 flex-col gap-5">
-      <PageHeader title={shortName(e.name)} back={{ to: `/workouts?day=${e.splitDay}`, label: 'Back to the exercise list' }} />
+      <PageHeader title={shortName(e.name)} back={{ label: 'Back', onClick: () => (key === 'default' ? navigate(`/workouts?day=${e.splitDay}`) : navigate(-1)) }} />
 
       {photo ? (
         <ExercisePicture exerciseId={e.exerciseId} className="aspect-4/3 h-auto w-full rounded-[18px]" />
@@ -98,8 +100,25 @@ const SMOOTH = 'transition-all duration-500 ease-in-out motion-reduce:transition
 /** One row of an accordion where only one row is open at a time. Design from https://21st.dev/@jatin-yadav05/components/interactive-accordion */
 function More({ title, titleClassName, icon, openRow, onOpen, children }: { title: string; titleClassName?: string; icon?: React.ReactNode; openRow: string; onOpen: (title: string) => void; children: React.ReactNode }) {
   const open = openRow === title;
+  const row = useRef<HTMLDivElement>(null);
+  // The page follows the row while it grows (0.5s), then stays where the user scrolls it.
+  useEffect(() => {
+    if (!open) return;
+    const el = row.current!;
+    const grows = new ResizeObserver(() => {
+      // Up to 96px below keeps the text clear of Dobby. It grows with the row (56px closed), so the page does not jump.
+      el.style.scrollMarginBottom = `${Math.min(96, el.offsetHeight - 56)}px`;
+      el.scrollIntoView({ block: 'nearest' });
+    });
+    grows.observe(el);
+    const timer = setTimeout(() => grows.disconnect(), 700);
+    return () => {
+      clearTimeout(timer);
+      grows.disconnect();
+    };
+  }, [open]);
   return (
-    <div>
+    <div ref={row} className="scroll-mt-4">
       <button type="button" aria-expanded={open} onClick={() => onOpen(open ? '' : title)} className="flex min-h-14 w-full items-center gap-2.5 text-left font-semibold">
         <span className="flex flex-1 items-center gap-1.5">
           <span className={titleClassName}>{title}</span>

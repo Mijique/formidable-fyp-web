@@ -4,7 +4,7 @@ import type { Db } from './db/client.js';
 import { askDobby, loadMemories } from './dobby.js';
 import { HttpError } from './errors.js';
 import type { Model } from './gemini.js';
-import { getStreak, punchIn, restoreStreak } from './streak.js';
+import { getStreak, punchIn, restoreStreak, WEEK_PLAN } from './streak.js';
 
 /** Wraps async handlers so errors reach the error middleware (and validation errors become 400). */
 const h = (fn: (req: Request, res: Response) => Promise<unknown>) => (req: Request, res: Response, next: NextFunction) =>
@@ -45,6 +45,11 @@ const ProfileInput = z
     restSec: z.number().int().min(30).max(300),
     heightCm: z.number().min(50).max(260).nullable(),
     weightKg: z.number().min(20).max(400).nullable(),
+    age: z.number().int().min(13).max(100).nullable(),
+    gender: z.enum(['MALE', 'FEMALE']).nullable(),
+    // A week of only rest days would keep a streak without any training.
+    weekPlan: z.array(z.enum(['PUSH', 'PULL', 'LEG', 'UPPER', 'LOWER', 'TORSO', 'LIMBS', 'FULL', 'REST'])).length(7)
+      .refine((week) => week.some((d) => d !== 'REST'), 'Needs at least one workout day'),
   })
   .partial();
 
@@ -75,10 +80,13 @@ const PROFILE_COLUMNS: Record<keyof z.infer<typeof ProfileInput>, string> = {
   restSec: 'rest_sec',
   heightCm: 'height_cm',
   weightKg: 'weight_kg',
+  age: 'age',
+  gender: 'gender',
+  weekPlan: 'week_plan',
 };
 
 const PROFILE_SELECT = `SELECT user_id AS "userId", display_name AS "displayName", photo_url AS "photoUrl", level, unit,
-  voice_on AS "voiceOn", rest_sec AS "restSec", height_cm AS "heightCm", weight_kg AS "weightKg"
+  voice_on AS "voiceOn", rest_sec AS "restSec", height_cm AS "heightCm", weight_kg AS "weightKg", age, gender, ${WEEK_PLAN} AS "weekPlan"
   FROM users WHERE user_id = $1`;
 
 export function apiRoutes(db: Db, model: Model | null): Router {

@@ -53,10 +53,18 @@ export async function getStreak(q: Queryable, userId: string, timeZone: string, 
 const mark = (q: Queryable, userId: string, day: string, kind: Mark['kind']) =>
   q.query('INSERT INTO streak_days (user_id, day, kind) VALUES ($1, $2, $3) ON CONFLICT (user_id, day) DO NOTHING', [userId, day, kind]);
 
+/** The week of the user, Monday first. Without an own plan it is the standard one. $1 is the user. */
+export const WEEK_PLAN = 'COALESCE((SELECT week_plan FROM users WHERE user_id = $1), ARRAY(SELECT split_day FROM schedule_days ORDER BY day_of_week))';
+
+export async function weekPlan(q: Queryable, userId: string) {
+  const [{ plan }] = await q.query<{ plan: string[] }>(`SELECT ${WEEK_PLAN} AS plan`, [userId]);
+  return plan;
+}
+
 export async function punchIn(q: Queryable, userId: string, timeZone: string) {
   const { today } = await getStreak(q, userId, timeZone);
-  const [plan] = await q.query<{ split: string }>('SELECT split_day AS split FROM schedule_days WHERE day_of_week = $1', [new Date(today).getUTCDay() || 7]);
-  if (plan?.split !== 'REST') throw new HttpError(400, 'Today is a workout day. Save a set to keep your streak.');
+  const plan = await weekPlan(q, userId);
+  if (plan[(new Date(today).getUTCDay() + 6) % 7] !== 'REST') throw new HttpError(400, 'Today is a workout day. Save a set to keep your streak.');
   await mark(q, userId, today, 'PUNCH');
   return getStreak(q, userId, timeZone);
 }

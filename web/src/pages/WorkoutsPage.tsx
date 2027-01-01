@@ -5,21 +5,22 @@ import { PageHeader } from '@/components/ui';
 import { DAY, DayCard, type TrainingDay } from '@/components/DayCard';
 import { ExercisePicture } from '@/components/ExercisePicture';
 import { Loading } from '@/components/Loading';
-import { benchFirst, shortName } from '@/coach/shared';
+import { shortName } from '@/coach/shared';
+import { exercisesOn } from '@/lib/split';
 
 const DAYS: TrainingDay[] = ['PUSH', 'PULL', 'LEG'];
 
-/** The three training days, or the exercises of one day when ?day= is set. */
+/** The three kinds of exercises, or the exercises of one day of the weekly plan when ?day= is set. */
 export default function WorkoutsPage() {
   const query = useCatalog();
   const catalog = query.data;
   const [params] = useSearchParams();
-  const day = DAYS.find((d) => d === params.get('day'));
+  const day = (Object.keys(DAY) as TrainingDay[]).find((d) => d === params.get('day'));
 
   if (!catalog) return <Loading queries={[query]} />;
 
   if (day) {
-    const list = benchFirst(catalog.exercises.filter((e) => e.splitDay === day));
+    const list = exercisesOn(day, catalog.exercises);
     return (
       <div className="flex flex-col gap-5">
         <PageHeader title={DAY[day].title} subtitle={DAY[day].body} back={{ to: '/workouts', label: 'Back to Exercises' }} />

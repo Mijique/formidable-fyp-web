@@ -82,7 +82,7 @@ export function VideoCoach({
   }, [file]);
 
   return (
-    <div className="flex flex-1 flex-col gap-5">
+    <div className="keep-set flex flex-1 flex-col gap-5">
       <PageHeader
         title="Checking your video"
         subtitle={<span className="line-clamp-2 break-all">{shortName(exercise.name)}, {file.name}</span>}

@@ -4,7 +4,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, Loader2 } from 'lucide-react';
+import { ChevronLeft, Loader2, type LucideIcon } from 'lucide-react';
 
 export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
@@ -238,10 +238,14 @@ export function FixCard({ label, title, icon, good, children }: { label: string;
 }
 
 /** One number in a summary card. */
-export function Stat({ label, value, note }: { label: string; value: ReactNode; note?: ReactNode }) {
+export function Stat({ label, value, note, icon: Icon }: { label: string; value: ReactNode; note?: ReactNode; icon?: LucideIcon }) {
   return (
     <div className="min-w-0 flex-1">
-      <p className="text-sm font-medium text-muted">{label}</p>
+      <p className="flex items-center gap-1.5 text-sm font-medium text-muted">
+        {/* Narrower phones have no room for it beside the label. */}
+        {Icon && <Icon aria-hidden="true" className="h-5 w-5 shrink-0 text-lime max-[359px]:hidden" />}
+        {label}
+      </p>
       <p className="mt-0.5 text-[28px] font-bold leading-tight tracking-tight">{value}</p>
       {note && <p className="mt-0.5 text-sm text-muted">{note}</p>}
     </div>

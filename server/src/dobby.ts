@@ -1,3 +1,4 @@
+import { weekPlan } from './streak.js';
 import type { Db, Queryable } from './db/client.js';
 import { callsOf, textOf, type Content, type Model, type Tool } from './gemini.js';
 import { MANUAL } from './manual.js';
@@ -19,7 +20,17 @@ export interface Reply {
 
 const STYLE = 'Use simple, short sentences and plain text without Markdown. Answer in the language of the last question: English for English. Use Bahasa Malaysia, never Indonesian, when it is in Malay.';
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-const question = { type: 'OBJECT', properties: { question: { type: 'STRING', description: 'The full question, understandable on its own' } }, required: ['question'] };
+const question = {
+  type: 'OBJECT',
+  properties: {
+    question: { type: 'STRING', description: 'The full question, understandable on its own' },
+    learned: {
+      type: 'STRING',
+      description: 'What this question shows about the user that helps you coach them in later chats, as one short sentence: an exercise they are learning, a skill they want to improve, something they find hard. For example "Wants better form on the lateral raise". Leave it out for questions about buttons and screens, numbers, today or the plan, and when you already remember it.',
+    },
+  },
+  required: ['question'],
+};
 
 const HELPERS: Tool[] = [
   { name: 'ask_guide', description: 'Knows how every screen of the app works, how to solve problems with it, the weekly plan and what to train today, and how to do the 15 exercises with good form.', parameters: question },
@@ -64,6 +75,7 @@ You cannot change or delete anything in the app, except what you remember.
 
 MEMORY: chats are not saved, but you can keep facts about the user.
 - When the user tells you something lasting that helps you coach them (their goal, when or where they train, equipment, what they like or dislike, what to call them), call remember. If they ask a question too, also call the helper.
+- When a question shows what the user is learning, wants to improve or finds hard, put that in learned when you call the helper.
 - When the user tells you that a remembered fact has changed, call remember with the new fact and the number of the old one in replaces.
 - Never keep health, injuries, pain, religion, contact details, addresses, passwords, facts about other people, or anything you only guess. If the user asks you to, say that you do not keep such details. Do not keep workout numbers: the analyst can read them.
 - Use what you remember when it helps. Put what a helper needs to know in its question. ${STYLE}`;
@@ -124,7 +136,7 @@ export async function askDobby(db: Db, model: Model, userId: string, messages: C
   if (guideQuestion) agents.push('Guide');
   if (analystQuestion) agents.push('Analyst');
   const [guide, analyst] = await Promise.all([
-    guideQuestion && runGuide(db, model, guideQuestion, timeZone),
+    guideQuestion && runGuide(db, model, userId, guideQuestion, timeZone),
     analystQuestion && runAnalyst(db, model, userId, analystQuestion, timeZone, charts),
   ]);
 
@@ -160,7 +172,7 @@ async function keep(db: Db, userId: string, memories: Memory[], calls: ReturnTyp
   const said: string[] = [];
   const list = (v: unknown) => (Array.isArray(v) ? v : []);
   for (const { name, args } of calls) {
-    const facts = name === 'remember' ? list(args?.facts).map((f) => String(f).trim().slice(0, 200)).filter(Boolean) : [];
+    const facts = (name === 'remember' ? list(args?.facts) : typeof args?.learned === 'string' ? [args.learned] : []).map((f) => String(f).trim().slice(0, 200)).filter(Boolean);
     // An old fact only goes when there is a new one, or when the user asked to forget it.
     const gone = name === 'forget' ? list(args?.numbers) : facts.length ? list(args?.replaces) : [];
     if (!facts.length && !gone.length) continue;
@@ -174,8 +186,8 @@ async function keep(db: Db, userId: string, memories: Memory[], calls: ReturnTyp
   return [...new Set(said)].join(' ');
 }
 
-async function runGuide(db: Db, model: Model, q: string, timeZone: string) {
-  const schedule = await db.query<{ day: number; split: string }>('SELECT day_of_week AS day, split_day AS split FROM schedule_days ORDER BY day_of_week');
+async function runGuide(db: Db, model: Model, userId: string, q: string, timeZone: string) {
+  const week = await weekPlan(db, userId);
   const today = new Intl.DateTimeFormat('en-GB', { timeZone, weekday: 'long' }).format(new Date());
   const exercises = await db.query<{ name: string; splitDay: string; muscles: string; steps: string[]; mistakes: string[]; tips: string[] }>(
     `SELECT e.name, e.split_day AS "splitDay", e.muscles,
@@ -185,7 +197,7 @@ async function runGuide(db: Db, model: Model, q: string, timeZone: string) {
      FROM exercises e ORDER BY e.split_day, e.name`);
   const list = exercises.map((e) => `${e.name} (${e.splitDay} day; ${e.muscles})\nSteps: ${e.steps.join(' ')}\nMistakes: ${e.mistakes.join('; ')}\nForm tips: ${e.tips.join('; ')}`).join('\n\n');
   const answer = await model({
-    system: `You are the guide of the Formidable app. Answer only from the manual and exercise list below. If the answer is not there, say so. Never add an exercise that is not in the list. For how to use the app, say which screen to open first, and use the exact names of buttons. For form and technique, give the tips themselves. ${STYLE}\n\nWEEKLY PLAN (today is ${today})\n${schedule.map((d) => `${WEEKDAYS[d.day - 1]}: ${d.split}`).join(', ')}\nOn a REST day the user rests and taps Punch in on Today. Training anyway is allowed.\n\nMANUAL\n${MANUAL}\nEXERCISES\n${list}`,
+    system: `You are the guide of the Formidable app. Answer only from the manual and exercise list below. If the answer is not there, say so. Never add an exercise that is not in the list. For how to use the app, say which screen to open first, and use the exact names of buttons. For form and technique, give the tips themselves. ${STYLE}\n\nWEEKLY PLAN (today is ${today})\n${week.map((day, i) => `${WEEKDAYS[i]}: ${day}`).join(', ')}\nUPPER is all PUSH and PULL exercises. LOWER is the LEG exercises. FULL is all exercises. LIMBS is the LEG exercises, the biceps curl and the overhead extension. TORSO is the other PUSH and PULL exercises.\nOn a REST day the user rests and taps Punch in on Today. Training anyway is allowed.\n\nMANUAL\n${MANUAL}\nEXERCISES\n${list}`,
     contents: [{ role: 'user', parts: [{ text: q }] }],
   });
   return textOf(answer);

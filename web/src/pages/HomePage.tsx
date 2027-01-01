@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
-import { UserRound, Video } from 'lucide-react';
-import { useCatalog, useSessions, useStats } from '@/lib/api';
-import { todayDayOfWeek } from '@/lib/dates';
+import { Gauge, Repeat, UserRound, Video } from 'lucide-react';
+import { useCatalog, useProfile, useSessions, useStats } from '@/lib/api';
 import { scoreLabel } from '@/ai/scoring';
 import { buttonVariants, Card, FixCard, Section, Stat } from '@/components/ui';
 import { DayCard } from '@/components/DayCard';
@@ -10,12 +9,14 @@ import { MuscleChart } from '@/components/MuscleChart';
 import { PunchCard, StreakEnded } from '@/components/Streak';
 import { WeekCard } from '@/components/WeekCard';
 import { muscleWeek } from '@/lib/muscles';
-import { benchFirst } from '@/coach/shared';
+import { exercisesOn, scheduleOf, todaySplit } from '@/lib/split';
 import { ExerciseRow } from './WorkoutsPage';
 
 export default function HomePage() {
   const catalogQuery = useCatalog();
   const catalog = catalogQuery.data;
+  const profileQuery = useProfile();
+  const profile = profileQuery.data;
   const { data: stats } = useStats();
   const { data: sessions } = useSessions();
 
@@ -27,23 +28,24 @@ export default function HomePage() {
       </Link>
     </div>
   );
-  if (!catalog) {
+  if (!catalog || !profile) {
     return (
       <div className="flex flex-1 flex-col">
         {top}
-        <Loading queries={[catalogQuery]} />
+        <Loading queries={[catalogQuery, profileQuery]} />
       </div>
     );
   }
 
-  const split = catalog.schedule.find((d) => d.dayOfWeek === todayDayOfWeek())?.splitDay ?? 'PUSH';
-  const list = benchFirst(catalog.exercises.filter((e) => e.splitDay === split));
+  const schedule = scheduleOf(profile, catalog);
+  const split = todaySplit(schedule);
+  const list = exercisesOn(split, catalog.exercises);
   const score = stats?.avgScore7d;
 
   return (
     <div className="flex flex-1 flex-col gap-5">
       {top}
-      <WeekCard schedule={catalog.schedule} />
+      <WeekCard schedule={schedule} />
       <StreakEnded />
       {split === 'REST' ? (
         <PunchCard />
@@ -57,13 +59,13 @@ export default function HomePage() {
 
       {score != null && stats && (
         <Card className="flex gap-4">
-          <Stat label="Form this week" value={Math.round(score)} note={scoreLabel(score)} />
+          <Stat icon={Gauge} label="Form this week" value={Math.round(score)} note={scoreLabel(score)} />
           <div className="w-px bg-line" />
-          <Stat label="This week" value={`${stats.week.sets} set${stats.week.sets === 1 ? '' : 's'}`} note={`${stats.week.reps} reps`} />
+          <Stat icon={Repeat} label="Sets this week" value={stats.week.sets} note={`${stats.week.reps} reps`} />
         </Card>
       )}
 
-      {stats?.trained && sessions && sessions.length > 0 && <MuscleChart muscles={muscleWeek(catalog.exercises, catalog.schedule, sessions, stats.trained)} />}
+      {stats?.trained && sessions && sessions.length > 0 && <MuscleChart muscles={muscleWeek(catalog.exercises, schedule, sessions, stats.trained)} />}
 
       {sessions?.length === 0 && (
         <FixCard good icon={<Video aria-hidden="true" className="h-6 w-6" />} label="Your first set" title="Let the coach watch you lift">

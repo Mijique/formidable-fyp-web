@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type Comp
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { useChat, type DobbyChart, type DobbyReply } from '@/lib/api';
-import { Button, buttonVariants, Card, cn, Input, PageHeader } from '@/components/ui';
+import { Button, buttonVariants, Card, Input, PageHeader } from '@/components/ui';
 import { DobbyStill } from '@/components/Dobby';
 import { PeakLine } from '@/components/PeakLine';
 
@@ -102,7 +102,7 @@ export default function DobbyPage() {
             ))}
           </div>
           <p className="mt-5 text-sm text-muted">
-            Your question and saved sets are sent to Google Gemini, which may use them to improve its products. Your name, photo and video are not sent. Chats are not saved, but Dobby remembers short facts you tell him, such as your goal. You can delete them in Profile. Do not type private details. For adults only.
+            Your question and saved sets are sent to Google Gemini, which may use them to improve its products. Your name, photo and video are not sent. Chats are not saved, but Dobby remembers short facts he learns from them, such as your goal. Ask him what he remembers, or to forget it. Do not type private details. For adults only.
           </p>
         </div>
       ) : (
@@ -135,7 +135,7 @@ export default function DobbyPage() {
       )}
 
       <form
-        className={cn('pb-safe sticky bottom-0 -mx-[18px] -mb-5 flex gap-2 bg-bg px-[18px] pt-3', key !== 'default' && 'after-nav')}
+        className="pb-safe sticky bottom-0 -mx-[18px] -mb-5 flex gap-2 bg-bg px-[18px] pt-3"
         onSubmit={(e) => {
           e.preventDefault();
           ask(draft);

@@ -120,6 +120,12 @@ CREATE TABLE IF NOT EXISTS dobby_memories (
   UNIQUE (user_id, fact)
 );
 
+-- Added later, so databases that already have the users table get them too.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS age INTEGER CHECK (age BETWEEN 13 AND 100);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS gender TEXT CHECK (gender IN ('MALE', 'FEMALE'));
+-- The user's own week, Monday first. NULL follows schedule_days.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS week_plan TEXT[] CHECK (cardinality(week_plan) = 7);
+
 CREATE INDEX IF NOT EXISTS idx_sessions_user ON workout_sessions (user_id, started_at);
 CREATE INDEX IF NOT EXISTS idx_sets_session ON set_records (session_id);
 CREATE INDEX IF NOT EXISTS idx_reps_set ON rep_records (set_id);

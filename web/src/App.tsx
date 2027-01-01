@@ -1,4 +1,4 @@
-import { lazy, Suspense, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ChartLine, Dumbbell, House, MapPin } from 'lucide-react';
 import { useAuth } from './lib/auth';
@@ -57,112 +57,43 @@ function FullScreenSpinner() {
   );
 }
 
-const FLOW_MS = 700;
-const flow = (at: number, x: number, w: number, h: number, easing = 'ease-in-out'): Keyframe => ({ offset: at, transform: `translate(${x - w / 2}px, ${32 - h / 2}px)`, width: `${w}px`, height: `${h}px`, easing });
-
-/** The lens shrinks to a drop, runs along the bar (x: its middle, w: its width) and fills Dobby's circle. A smaller drop trails behind it; the "goo" filter joins the two. */
-const headFrames = (x: number, w: number, dobby: number) => [
-  flow(0, x, w, 56),
-  flow(0.24, x, 24, 30),
-  flow(0.34, x - 3, 28, 24, 'ease-in'),
-  flow(0.6, x + (dobby - x) * 0.6, 44, 18, 'linear'),
-  flow(0.76, dobby - 8, 34, 24, 'ease-out'),
-  flow(0.88, dobby, 60, 52),
-  flow(1, dobby, 56, 56),
-];
-const tailFrames = (x: number, dobby: number) => [
-  flow(0, x, 16, 16),
-  flow(0.34, x - 3, 16, 16, 'ease-in'),
-  flow(0.6, Math.max(x, x + (dobby - x) * 0.6 - 30), 26, 12, 'linear'),
-  flow(0.76, dobby - 36, 24, 12, 'ease-in'),
-  flow(0.9, dobby, 14, 14),
-  flow(1, dobby, 14, 14),
-];
-
 /** Floating glass bar with a lens that slides to the open tab. Look from https://21st.dev/@pedro21062014/components/liquid-glass-tab-bar */
 function TabBar({ open, away }: { open: number; away: boolean }) {
-  const bar = useRef<HTMLDivElement>(null);
-  const lens = useRef<HTMLSpanElement>(null);
-  const dobby = useRef<HTMLAnchorElement>(null);
-  const head = useRef<HTMLSpanElement>(null);
-  const tail = useRef<HTMLSpanElement>(null);
-  const wasAway = useRef(away);
-  useLayoutEffect(() => {
-    const el = bar.current!;
-    const moved = away !== wasAway.current;
-    wasAway.current = away;
-    // Puts the open tab in the middle; the browser stops at both ends.
-    if (!away) el.scrollTo({ left: ((open + 0.5) * el.scrollWidth) / TABS.length - el.clientWidth / 2, behavior: moved ? 'instant' : 'auto' });
-    if (!moved || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    const w = (el.scrollWidth - 8) / TABS.length;
-    // If the tab was swiped out of view, the drop starts from the nearest end of the bar.
-    const x = Math.min(Math.max(4 + (open + 0.5) * w - el.scrollLeft, w / 2), el.clientWidth - w / 2);
-    const circle = dobby.current!.offsetLeft + 32;
-    const timing: KeyframeAnimationOptions = { duration: FLOW_MS, direction: away ? 'normal' : 'reverse', fill: away ? 'forwards' : 'none' };
-    const running = [
-      head.current!.animate(headFrames(x, w, circle), timing),
-      tail.current!.animate(tailFrames(x, circle), timing),
-      // Dobby's circle bulges as the drop passes its edge.
-      dobby.current!.animate([{ transform: 'none', offset: 0.66 }, { transform: 'scale(1.1, 0.93)', offset: 0.8 }, { transform: 'scale(0.97, 1.04)', offset: 0.92 }, { transform: 'none' }], { ...timing, fill: 'none' }),
-    ];
-    if (!away) running.push(lens.current!.animate({ opacity: [0, 0] }, FLOW_MS));
-    return () => running.forEach((a) => a.cancel());
-  }, [open, away]);
   return (
-    // On Dobby's page the bar stays mounted but hidden, so the lens can flow into Dobby's circle and back out.
+    // On Dobby's page the bar stays mounted but hidden, so it can slide out and back in.
     <nav aria-label="Main" inert={away} className={cn('nav pb-safe pointer-events-none fixed inset-x-0 bottom-0 z-30 px-[18px]', away && 'nav-away')}>
-      <div className="pointer-events-auto relative mx-auto flex max-w-sm gap-2">
-        {/* Three tabs fit in the bar; swipe for the rest. */}
-        <div className="relative min-w-0 flex-1">
-          <div
-            ref={bar}
-            className="glass no-scrollbar snap-x snap-mandatory scroll-px-1 overflow-x-auto overscroll-x-contain scroll-smooth rounded-full motion-reduce:scroll-auto"
+      <div className="glass pointer-events-auto relative mx-auto grid max-w-sm grid-cols-4 rounded-full p-1">
+        <span aria-hidden="true" className="lens-slide absolute bottom-1 left-1 top-1 w-[calc((100%-0.5rem)/4)]" style={{ transform: `translateX(${open * 100}%)` }}>
+          {/* A new key restarts the stretch each time the lens moves. */}
+          <span key={open} className="lens block h-full rounded-full" />
+        </span>
+        {TABS.map(({ to, label, icon, solid }, i) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={to === '/'}
+            className={cn('relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-full text-[13px] leading-4 font-semibold transition-colors duration-300 focus-visible:-outline-offset-2', i === open ? 'text-lime' : 'text-muted hover:text-ink')}
           >
-            <div className="relative grid w-[133.33%] grid-cols-4 p-1">
-              <span ref={lens} aria-hidden="true" className={cn('lens-slide absolute bottom-1 left-1 top-1 w-[calc((100%-0.5rem)/4)]', away && 'opacity-0')} style={{ transform: `translateX(${open * 100}%)` }}>
-                {/* A new key restarts the stretch each time the lens moves. */}
-                <span key={open} className="lens block h-full rounded-full" />
-              </span>
-              {TABS.map(({ to, label, icon, solid }, i) => (
-                <NavLink
-                  key={to}
-                  to={to}
-                  end={to === '/'}
-                  className={cn('relative flex min-h-14 snap-start flex-col items-center justify-center gap-0.5 rounded-full text-[13px] leading-4 font-semibold transition-colors duration-300 focus-visible:-outline-offset-2', i === open && !away ? 'text-lime' : 'text-muted hover:text-ink')}
-                >
-                  {i === open && !away ? solid : icon}
-                  {label}
-                </NavLink>
-              ))}
-            </div>
-          </div>
-          {/* Shows which of the four pages is open. */}
-          <div aria-hidden="true" className="page-track pointer-events-none absolute -top-[13px] left-1/2 h-[5px] w-20 -translate-x-1/2 overflow-hidden rounded-full">
-            <span className="page-thumb lens-slide block h-full w-1/4 rounded-full" style={{ transform: `translateX(${open * 100}%)` }} />
-          </div>
-        </div>
-        <Link ref={dobby} to="/dobby" aria-label="Ask Dobby" className="glass flex h-16 w-16 shrink-0 items-center justify-center rounded-full transition active:scale-95">
-          <Dobby className="h-11 w-11" />
-        </Link>
-        <div aria-hidden="true" className="goo pointer-events-none absolute inset-0">
-          <span ref={head} className="absolute left-0 top-0 rounded-full bg-white" />
-          <span ref={tail} className="absolute left-0 top-0 rounded-full bg-white" />
-        </div>
-        <svg aria-hidden="true" className="absolute h-0 w-0">
-          {/* Blur then sharpen melts close drops together; the drop gets a faint fill and a bright edge like the lens. */}
-          <filter id="goo" x="-5%" y="-30%" width="110%" height="160%" colorInterpolationFilters="sRGB">
-            <feGaussianBlur stdDeviation="4" />
-            <feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 18 -8" result="drop" />
-            <feMorphology radius="1" result="inside" />
-            <feComposite in="drop" in2="inside" operator="out" result="edge" />
-            <feComponentTransfer in="inside" result="fill"><feFuncA type="linear" slope="0.09" /></feComponentTransfer>
-            <feComponentTransfer in="edge" result="rim"><feFuncA type="linear" slope="0.32" /></feComponentTransfer>
-            <feMerge><feMergeNode in="fill" /><feMergeNode in="rim" /></feMerge>
-          </filter>
-        </svg>
+            {i === open ? solid : icon}
+            {label}
+          </NavLink>
+        ))}
       </div>
     </nav>
+  );
+}
+
+/** Dobby floats in a glass bubble at the right side of every page, above the tabs where there are any. */
+function DobbyPocket({ tabs, away }: { tabs: boolean; away: boolean }) {
+  return (
+    <Link
+      to="/dobby"
+      aria-label="Ask Dobby"
+      inert={away}
+      className={cn('pocket glass fixed right-3 z-[5] flex h-14 w-14 items-center justify-center rounded-full active:scale-95', tabs && 'pocket-up', away && 'pocket-away')}
+    >
+      <Dobby className="h-10 w-10" />
+    </Link>
   );
 }
 
@@ -175,7 +106,9 @@ function Shell({ children }: { children: ReactNode }) {
   if (tab >= 0 && tab !== open) setOpen(tab);
   return (
     <>
-      <main className={cn('mx-auto flex min-h-dvh max-w-lg flex-col px-[18px]', tab >= 0 ? 'pb-28' : 'pb-5')}>{children}</main>
+      {/* The space at the end lets the last button scroll clear of the tabs and Dobby. */}
+      <main className={cn('mx-auto flex min-h-dvh max-w-lg flex-col px-[18px]', away ? 'pb-5' : tab >= 0 ? 'pb-[calc(10rem+env(safe-area-inset-bottom))]' : 'pb-[calc(5.25rem+env(safe-area-inset-bottom))]')}>{children}</main>
+      <DobbyPocket tabs={tab >= 0} away={away} />
       {(tab >= 0 || away) && <TabBar open={open} away={away} />}
     </>
   );

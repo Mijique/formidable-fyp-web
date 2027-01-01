@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 import type { Exercise } from '@/lib/api';
+import { moveBar } from '@/lib/scrollBar';
 import { shortName } from '@/coach/shared';
 import { ExercisePicture } from './ExercisePicture';
 import { cn } from './ui';
@@ -8,10 +9,11 @@ import { cn } from './ui';
 /** The chosen exercise, with a menu to change it. Design from https://21st.dev/@chetanverma16/components/dropdown-menu */
 export function ExerciseMenu({ exercises, value, onChange }: { exercises: Exercise[]; value: string; onChange: (exerciseId: string) => void }) {
   const [state, setState] = useState<'closed' | 'open' | 'closing'>('closed');
-  const [atEnd, setAtEnd] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLSpanElement>(null);
   const open = state === 'open';
+  const long = exercises.length > 5;
   const chosen = exercises.findIndex((e) => e.exerciseId === value);
 
   useEffect(() => {
@@ -21,6 +23,7 @@ export function ExerciseMenu({ exercises, value, onChange }: { exercises: Exerci
     items?.[chosen]?.focus({ preventScroll: true });
     // The chosen one opens in the middle of the five rows.
     menu.current?.scrollTo({ top: items![Math.max(0, chosen - 2)].offsetTop - 6, behavior: 'instant' });
+    moveBar(menu.current, bar.current);
     // Only when it opens: choosing closes it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -71,14 +74,14 @@ export function ExerciseMenu({ exercises, value, onChange }: { exercises: Exerci
             open ? 'menu-in' : 'menu-out pointer-events-none',
           )}
         >
-          {/* 18rem is five rows. The space on the right is for the scroll button. */}
+          {/* 18rem is five rows. The space on the right is for the scroll bar. */}
           <div
             ref={menu}
             role="menu"
             aria-label="Exercise"
             onKeyDown={onKeyDown}
-            onScroll={(e) => setAtEnd(e.currentTarget.scrollTop + e.currentTarget.clientHeight >= e.currentTarget.scrollHeight - 4)}
-            className="no-scrollbar relative flex max-h-72 snap-y scroll-py-1.5 flex-col gap-1 overflow-y-auto overscroll-contain p-1.5 pr-14 motion-safe:scroll-smooth"
+            onScroll={(e) => moveBar(e.currentTarget, bar.current)}
+            className={cn('no-scrollbar relative flex max-h-72 snap-y scroll-py-1.5 flex-col gap-1 overflow-y-auto overscroll-contain p-1.5 motion-safe:scroll-smooth', long && 'pr-4')}
           >
             {exercises.map((e, i) => (
               <button
@@ -102,17 +105,11 @@ export function ExerciseMenu({ exercises, value, onChange }: { exercises: Exerci
               </button>
             ))}
           </div>
-          {/* For fingers and mouse only: the arrow keys already scroll the list. */}
-          <button
-            type="button"
-            tabIndex={-1}
-            aria-hidden="true"
-            onMouseDown={(e) => e.preventDefault()} // keeps the keyboard focus in the list
-            onClick={() => (atEnd ? menu.current?.scrollTo({ top: 0 }) : menu.current?.scrollBy({ top: menu.current.clientHeight - 8 }))}
-            className="absolute bottom-1.5 right-1.5 grid h-11 w-11 place-items-center rounded-full bg-lime text-bg transition active:scale-[.92]"
-          >
-            <ChevronDown className={cn('h-5 w-5 transition-transform duration-300 motion-reduce:transition-none', atEnd && 'rotate-180')} />
-          </button>
+          {long && (
+            <span aria-hidden="true" className="pointer-events-none absolute inset-y-2.5 right-1.5 w-1">
+              <span ref={bar} className="absolute w-full rounded-full bg-muted" />
+            </span>
+          )}
         </div>
       )}
     </div>

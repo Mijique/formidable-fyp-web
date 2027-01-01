@@ -45,6 +45,8 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 // ---------- Types returned by the server ----------
 export type SplitDay = 'PUSH' | 'PULL' | 'LEG';
+/** What a day of the weekly plan can be. An exercise itself is always push, pull or leg. */
+export type PlanDay = SplitDay | 'UPPER' | 'LOWER' | 'TORSO' | 'LIMBS' | 'FULL' | 'REST';
 
 export interface Exercise {
   exerciseId: string;
@@ -68,7 +70,8 @@ export interface MistakeType {
 
 export interface Catalog {
   exercises: Exercise[];
-  schedule: { dayOfWeek: number; splitDay: SplitDay | 'REST' }[];
+  /** The standard week, for users without an own plan. */
+  schedule: { dayOfWeek: number; splitDay: PlanDay }[];
   mistakeTypes: MistakeType[];
 }
 
@@ -82,6 +85,10 @@ export interface Profile {
   restSec: number;
   heightCm: number | null;
   weightKg: number | null;
+  age: number | null;
+  gender: 'MALE' | 'FEMALE' | null;
+  /** Seven days, Monday first. Missing while an older server still answers. */
+  weekPlan?: PlanDay[];
 }
 
 export interface SessionSummary {
@@ -206,13 +213,6 @@ function useInvalidateHistory() {
   return () => Promise.all(['stats', 'sessions', 'session', 'streak'].map((k) => qc.invalidateQueries({ queryKey: [k] })));
 }
 
-/** What Dobby keeps about the user between chats. */
-export const useMemories = () => useQuery({ queryKey: ['memories'], queryFn: () => api<{ id: number; fact: string }[]>('/memories') });
-export function useForget() {
-  const qc = useQueryClient();
-  return useMutation({ mutationFn: (id: number) => api<void>(`/memories/${id}`, { method: 'DELETE' }), onSuccess: () => qc.invalidateQueries({ queryKey: ['memories'] }) });
-}
-
 /** The chat with Dobby. It lives in the query cache only: gone after closing the app or signing out. */
 export function useChat() {
   const qc = useQueryClient();
@@ -230,7 +230,6 @@ export function useChat() {
       }),
     onSuccess: (answer, chat) => {
       qc.setQueryData<ChatMessage[]>(key, [...chat, { role: 'assistant', ...answer }]);
-      void qc.invalidateQueries({ queryKey: ['memories'] });
     },
   });
   return {

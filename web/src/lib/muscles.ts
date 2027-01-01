@@ -1,5 +1,6 @@
 import type { Catalog, Exercise, SessionSummary } from './api';
 import { todayDayOfWeek, weekDate } from './dates';
+import { trainsOn } from './split';
 
 const GROUPS: [name: string, words: RegExp][] = [
   ['Chest', /chest/i],
@@ -26,7 +27,7 @@ export function muscleWeek(
       name,
       sets: sets.reduce((sum, t) => sum + (works.some((e) => e.exerciseId === t.exerciseId) ? t.sets : 0), 0),
       done: new Set(trained.map((s) => todayDayOfWeek(new Date(s.startedAt)))).size,
-      planned: schedule.filter((d) => works.some((e) => e.splitDay === d.splitDay)).length,
+      planned: schedule.filter((d) => works.some((e) => trainsOn(d.splitDay, e))).length,
     };
   });
 }

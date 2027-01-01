@@ -11,7 +11,7 @@ export const pictureOf = (name: string) => PICTURES.get(name);
 export function ExercisePicture({ exerciseId, className }: { exerciseId: string; className?: string }) {
   const url = pictureOf(exerciseId);
   return (
-    <span aria-hidden="true" className={cn('relative flex h-[78px] w-[104px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-lime/60 bg-surface-2 text-muted', className)}>
+    <span aria-hidden="true" className={cn('relative flex h-[78px] w-[104px] shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-lime/60 bg-surface-2 text-muted', className)}>
       {url ? (
         <>
           <img src={url} alt="" className="h-full w-full object-cover saturate-50" />

@@ -1,15 +1,27 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { Check, ChevronDown, Lock, X } from 'lucide-react';
+import { Check, ChevronDown, Lock, Pencil } from 'lucide-react';
 import { authEnabled, useAuth } from '@/lib/auth';
-import { useDeleteAllData, useForget, useMemories, useProfile, useUpdateProfile, type Profile } from '@/lib/api';
+import { useDeleteAllData, useProfile, useUpdateProfile, type PlanDay, type Profile } from '@/lib/api';
+import { bmiOf } from '@/lib/bmi';
+import { SPLITS, splitOf } from '@/lib/split';
 import { downloadReps, lastVideoOutcome } from '@/coach/shared';
 import { speak, speechSupported } from '@/ai/speech';
 import { Button, Card, ConfirmDialog, PageHeader, RowCard, Section, Switch, cn } from '@/components/ui';
+import { BmiRow } from '@/components/BmiRow';
+import { DAY } from '@/components/DayCard';
 import { Loading } from '@/components/Loading';
 import { ProfilePhoto } from '@/components/ProfilePhoto';
-import { TimeWheel } from '@/components/TimeWheel';
+import { TimeWheel, Wheel } from '@/components/TimeWheel';
+import { SPLIT_NAME } from '@/components/WeekCard';
 
 type Draft = Omit<Profile, 'userId' | 'photoUrl'>;
+
+/** Same limits as the server. -1 is "not set". */
+const AGES = [-1, ...Array.from({ length: 88 }, (_, i) => i + 13)];
+
+const SPLIT_OPTIONS = { ...Object.fromEntries(Object.entries(SPLITS).map(([key, { name }]) => [key, name])), CUSTOM: 'Custom' };
+const DAY_OPTIONS = { ...Object.fromEntries(Object.entries(DAY).map(([key, { title }]) => [key, title])), REST: 'Rest' } as Record<PlanDay, string>;
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 const field = 'h-14 w-full min-w-0 rounded-lg bg-surface text-right text-muted placeholder:text-muted focus:text-ink';
 
@@ -21,7 +33,8 @@ export default function ProfilePage() {
   const wipe = useDeleteAllData();
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saved, setSaved] = useState(false);
-  const [nameMissing, setNameMissing] = useState(false);
+  const [missing, setMissing] = useState<'name' | 'workout' | null>(null);
+  const nameMissing = missing === 'name';
   const lastVideo = lastVideoOutcome();
   const [confirmWipe, setConfirmWipe] = useState(false);
 
@@ -54,7 +67,7 @@ export default function ProfilePage() {
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => {
     setSaved(false);
-    setNameMissing(false);
+    setMissing(null);
     setDraft({ ...draft, [k]: v });
   };
   const num = (v: string) => (v === '' ? null : Number(v));
@@ -62,7 +75,8 @@ export default function ProfilePage() {
   async function save() {
     if (!draft) return;
     const displayName = draft.displayName?.trim();
-    if (!displayName) return setNameMissing(true);
+    if (!displayName) return setMissing('name');
+    if (draft.weekPlan?.every((d) => d === 'REST')) return setMissing('workout');
     const next = { ...draft, displayName };
     await update.mutateAsync(next);
     setDraft(next);
@@ -80,14 +94,28 @@ export default function ProfilePage() {
           <Row label="Name">
             <input className={field} value={draft.displayName ?? ''} maxLength={60} autoComplete="name" aria-invalid={nameMissing} onChange={(e) => set('displayName', e.target.value)} />
           </Row>
+          <PopRow label="Age" value={draft.age == null ? 'Add' : String(draft.age)}>
+            {() => <Wheel label="Age" options={AGES} value={draft.age ?? -1} onChange={(v) => set('age', v < 0 ? null : v)} />}
+          </PopRow>
+          <MenuRow
+            label="Gender"
+            value={draft.gender ?? 'NONE'}
+            options={{ MALE: 'Male', FEMALE: 'Female', NONE: 'Not set' }}
+            onChange={(v) => set('gender', v === 'NONE' ? null : v)}
+          />
           <Row label="Height (cm)">
             <input className={field} type="number" inputMode="decimal" min={50} max={260} placeholder="Add" value={draft.heightCm ?? ''} onChange={(e) => set('heightCm', num(e.target.value))} />
           </Row>
-          <Row label="Body weight (kg)">
-            <input className={field} type="number" inputMode="decimal" min={20} max={400} placeholder="Add" value={draft.weightKg ?? ''} onChange={(e) => set('weightKg', num(e.target.value))} />
-          </Row>
+          <div>
+            <Row label="Body weight (kg)">
+              <input className={field} type="number" inputMode="decimal" min={20} max={400} placeholder="Add" value={draft.weightKg ?? ''} onChange={(e) => set('weightKg', num(e.target.value))} />
+            </Row>
+            <BmiRow bmi={bmiOf(draft.heightCm, draft.weightKg)} age={draft.age} gender={draft.gender} />
+          </div>
         </RowCard>
       </Section>
+
+      {draft.weekPlan && <WeekPlan week={draft.weekPlan} onChange={(week) => set('weekPlan', week)} />}
 
       <Section title="Coaching">
         <RowCard>
@@ -124,13 +152,11 @@ export default function ProfilePage() {
         </RowCard>
       </Section>
 
-      {nameMissing && <p role="alert" className="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">Enter your name before you save.</p>}
+      {missing && <p role="alert" className="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{nameMissing ? 'Enter your name before you save.' : 'Choose at least one workout day before you save.'}</p>}
       {update.isError && <p role="alert" className="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{(update.error as Error).message}</p>}
       <Button size="lg" className="w-full" onClick={save} loading={update.isPending}>
         {saved ? 'Changes saved' : 'Save changes'}
       </Button>
-
-      <Memories />
 
       <Card>
         <p className="flex items-center gap-3 text-[15px]">
@@ -174,31 +200,36 @@ export default function ProfilePage() {
   );
 }
 
-/** Facts Dobby keeps between chats. Deleting one works at once, without Save changes. */
-function Memories() {
-  const { data: memories } = useMemories();
-  const forget = useForget();
-  if (!memories) return null;
+/** A ready-made week, or an own one where every day can be changed. */
+function WeekPlan({ week, onChange }: { week: PlanDay[]; onChange: (week: PlanDay[]) => void }) {
+  const [custom, setCustom] = useState(false);
+  const split = custom ? 'CUSTOM' : splitOf(week);
   return (
-    <Section title="What Dobby remembers">
+    <Section title="Weekly plan">
       <RowCard>
-        {memories.length === 0 && <p className="py-3.5 text-[15px] text-muted">Nothing yet. Tell Dobby your goal and he will remember it.</p>}
-        {memories.map(({ id, fact }) => (
-          <div key={id} className="flex min-h-14 items-center justify-between gap-2 py-1.5">
-            <p className="min-w-0 [overflow-wrap:anywhere]">{fact}</p>
-            <button
-              type="button"
-              aria-label={`Forget: ${fact}`}
-              disabled={forget.isPending}
-              onClick={() => forget.mutate(id)}
-              className="-mr-2.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted hover:text-ink"
-            >
-              <X aria-hidden="true" className="h-5 w-5" />
-            </button>
-          </div>
-        ))}
+        <MenuRow
+          label="Split"
+          shown="Change"
+          value={split}
+          options={SPLIT_OPTIONS}
+          onChange={(key) => {
+            setCustom(key === 'CUSTOM');
+            if (key !== 'CUSTOM') onChange(SPLITS[key].week);
+          }}
+        />
+        {split === 'CUSTOM' ? (
+          WEEKDAYS.map((name, i) => <MenuRow key={name} label={name} value={week[i]} options={DAY_OPTIONS} onChange={(d) => { setCustom(true); onChange(week.with(i, d)); }} />)
+        ) : (
+          <ul className="grid grid-cols-7 py-3.5 text-center text-[13px] max-[359px]:text-[11px]">
+            {week.map((d, i) => (
+              <li key={i}>
+                <span className="block text-muted"><span aria-hidden="true">{WEEKDAYS[i].slice(0, 3)}</span><span className="sr-only">{WEEKDAYS[i]}</span></span>
+                <span className={cn('mt-1 block font-semibold', d === 'REST' && 'text-muted')}>{SPLIT_NAME[d]}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </RowCard>
-      {forget.error && <p role="alert" className="mt-2 text-sm text-danger">{forget.error.message}</p>}
     </Section>
   );
 }
@@ -207,7 +238,10 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="grid min-h-14 grid-cols-[5fr_3fr] items-center gap-2">
       <span className="font-semibold">{label}</span>
-      {children}
+      <span className="flex min-w-0 items-center gap-1 text-muted">
+        {children}
+        <Pencil aria-hidden="true" className="h-3.5 w-4 shrink-0" />
+      </span>
     </label>
   );
 }
@@ -254,9 +288,9 @@ function PopRow({ label, hint, value, menu, children }: { label: string; hint?: 
           {label}
           {hint && <span className="block text-sm font-normal text-muted">{hint}</span>}
         </span>
-        <span className={cn('flex items-center gap-1 transition-colors', open ? 'text-lime' : 'text-muted')}>
+        <span className={cn('flex items-center gap-1 text-right transition-colors', open ? 'text-lime' : 'text-muted')}>
           {value}
-          <ChevronDown aria-hidden="true" className={cn('h-4 w-4 transition-transform', open && 'rotate-180')} />
+          <ChevronDown aria-hidden="true" className={cn('h-4 w-4 shrink-0 transition-transform', open && 'rotate-180')} />
         </span>
       </button>
       {open && <div className="fixed inset-0 z-10" onClick={close} />}
@@ -267,7 +301,7 @@ function PopRow({ label, hint, value, menu, children }: { label: string; hint?: 
           aria-label={label}
           onKeyDown={onKeyDown}
           onAnimationEnd={() => state === 'closing' && setState('closed')}
-          className={cn('absolute right-0 top-full z-20 -mt-1 origin-top-right rounded-2xl border border-line bg-surface-2 p-1.5 shadow-2xl shadow-black/60', menu && 'min-w-44', open ? 'pop-in' : 'pop-out pointer-events-none')}
+          className={cn('absolute right-0 top-full z-20 scroll-my-10 -mt-1 origin-top-right rounded-2xl border border-line bg-surface-2 p-1.5 shadow-2xl shadow-black/60', menu && 'min-w-44', open ? 'pop-in' : 'pop-out pointer-events-none')}
         >
           {children(close)}
         </div>
@@ -277,9 +311,9 @@ function PopRow({ label, hint, value, menu, children }: { label: string; hint?: 
 }
 
 /** A setting with a few choices. */
-function MenuRow<T extends string>({ label, hint, value, options, onChange }: { label: string; hint?: string; value: T; options: Record<T, string>; onChange: (v: T) => void }) {
+function MenuRow<T extends string>({ label, hint, value, shown, options, onChange }: { label: string; hint?: string; value: T; shown?: string; options: Record<T, string>; onChange: (v: T) => void }) {
   return (
-    <PopRow menu label={label} hint={hint} value={options[value]}>
+    <PopRow menu label={label} hint={hint} value={shown ?? options[value]}>
       {(close) =>
         (Object.keys(options) as T[]).map((o) => (
           <button

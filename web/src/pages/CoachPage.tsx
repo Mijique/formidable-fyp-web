@@ -14,7 +14,8 @@ import { LiveCoach } from '@/coach/LiveCoach';
 import { VideoCoach } from '@/coach/VideoCoach';
 import { SetSummary } from '@/coach/SetSummary';
 import { isBench, setupOf } from '@/coach/setup';
-import { benchFirst, type SetOutcome } from '@/coach/shared';
+import type { SetOutcome } from '@/coach/shared';
+import { scheduleOf, todaySplit, workoutOf } from '@/lib/split';
 
 type Stage = { kind: 'setup' } | { kind: 'live' } | { kind: 'video'; file: File } | { kind: 'summary'; outcome: SetOutcome };
 
@@ -36,7 +37,11 @@ function Coach({ profile }: { profile: Profile }) {
   const { data: catalog } = useCatalog();
   const { data: stats } = useStats();
   const [params] = useSearchParams();
-  const exercises = benchFirst(catalog!.exercises.filter((e) => e.liveCoach));
+  // Kept from the start, so that midnight does not swap the list during a workout.
+  const [exercises] = useState(() => {
+    const coached = catalog!.exercises.filter((e) => e.liveCoach);
+    return workoutOf(todaySplit(scheduleOf(profile, catalog!)), coached, coached.find((e) => e.exerciseId === params.get('exercise')));
+  });
   const [exerciseId, setExerciseId] = useState(() => exercises.find((e) => e.exerciseId === params.get('exercise'))?.exerciseId ?? exercises[0]?.exerciseId);
   const [chosenCamera, setCamera] = useState<CameraPosition>('A_SIDE');
   const [chosenArm, setArm] = useState<Arm>('RIGHT');

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Camera, LoaderCircle, Pencil } from 'lucide-react';
+import { Camera, LoaderCircle, UserRound } from 'lucide-react';
 import { useUpdateProfile } from '@/lib/api';
 import { cn } from './ui';
 
@@ -63,7 +63,7 @@ export function ProfilePhoto({ name, url }: { name: string; url: string | null }
           className={cn('relative flex aspect-square items-center justify-center overflow-hidden bg-surface-2 text-lime', move, big ? 'w-full rounded-[18px]' : 'w-24 rounded-[48px]')}
         >
           {/* Google sends a 96 px picture unless a larger one is asked for. */}
-          {src ? <img src={src.replace(/=s96-c$/, '=s512-c')} alt="" referrerPolicy="no-referrer" onError={() => setBroken(src)} className="h-full w-full object-cover" /> : !busy && <Camera className="h-8 w-8" />}
+          {src ? <img src={src.replace(/=s96-c$/, '=s512-c')} alt="" referrerPolicy="no-referrer" onError={() => setBroken(src)} className="h-full w-full object-cover" /> : !busy && <UserRound className="h-10 w-10 text-muted" />}
           <span className={cn('absolute inset-x-0 bottom-0 h-28 bg-linear-to-t from-black/70 to-transparent', move, big ? 'opacity-100' : 'opacity-0')} />
           {busy && (
             <span className="absolute inset-0 flex items-center justify-center bg-black/50">
@@ -74,16 +74,23 @@ export function ProfilePhoto({ name, url }: { name: string; url: string | null }
 
         <p className={cn('pointer-events-none absolute max-w-full truncate text-xl font-bold', move, big ? 'bottom-4 left-4 translate-x-0 pr-8' : 'bottom-0 left-1/2 -translate-x-1/2')}>{name}</p>
 
-        <div className={cn('absolute flex gap-2', move, big ? 'right-3 top-3' : 'right-0 top-0')}>
-          {big && (
+        {big ? (
+          <div className="absolute right-3 top-3 flex gap-2">
             <button type="button" disabled={busy} onClick={() => save(async () => '')} className={cn(pill, 'bg-black/60 text-ink')}>
               Remove
             </button>
-          )}
-          <button type="button" disabled={busy} onClick={pick} aria-label={src ? 'Edit profile picture' : undefined} className={cn(pill, big ? 'bg-lime px-3 text-bg' : src ? '-mr-3 px-3 text-lime' : 'px-1 text-lime')}>
-            {src ? <Pencil className="h-5 w-5" /> : 'Add photo'}
+            <button type="button" disabled={busy} onClick={pick} className={cn(pill, 'bg-lime text-bg')}>
+              Change photo
+            </button>
+          </div>
+        ) : (
+          // Sits on the edge of the photo, so it is clear that it changes the photo and not the whole profile.
+          <button type="button" disabled={busy} onClick={pick} aria-label={src ? 'Change photo' : 'Add photo'} className="absolute left-1/2 top-[58px] ml-3 grid h-11 w-11 place-items-center transition active:scale-[.92] disabled:opacity-50">
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-lime text-bg ring-[3px] ring-bg">
+              <Camera aria-hidden="true" className="h-[18px] w-[18px]" />
+            </span>
           </button>
-        </div>
+        )}
       </div>
 
       <input

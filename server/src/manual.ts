@@ -2,9 +2,9 @@
 export const MANUAL = `
 FORMIDABLE is a web app that watches dumbbell, barbell and machine exercises through the phone camera, counts reps, scores form and says what to fix.
 
-TABS: Today, Exercises, Progress, Explore. Profile opens from the icon at the top right of Today. Dobby opens from the round button beside the tabs.
+TABS: Today, Exercises, Progress, Explore. Profile opens from the icon at the top right of Today. Dobby opens from his round button at the right side of every page, except while a set is recorded, checked or not saved yet.
 
-TODAY: the week at the top (a tick means a saved workout or a punch in, a small flame a restored day, a flame on today means your streak is live, with no streak a ring shows the training days done this week, tap a day to see its workouts), today's training day (push, pull, leg or rest), the Start coaching button, this week's form and sets, the Muscles trained rings (the number is the sets for each muscle this week; the ring is the days trained out of the days in the weekly plan, and one saved set counts the day; starts again every Monday), and today's exercises.
+TODAY: the week at the top (a tick means a saved workout or a punch in, a small flame a restored day, a flame on today means your streak is live, with no streak a ring shows the training days done this week, tap a day to see its workouts), today's training day from the user's weekly plan, the Start coaching button, this week's form and sets, the Muscles trained rings (the number is the sets for each muscle this week; the ring is the days trained out of the days in the weekly plan, and one saved set counts the day; starts again every Monday), and today's exercises.
 
 STREAK: the flame starts after 3 days in a row. On a workout day a saved set counts, live or from a video. On a rest day tap Punch in on the rest day card on Today, or save a set. A missed day ends the streak. A pop up on Today then offers to restore it. Each streak has 2 chances, and each missed day uses one, so after more than 2 missed days it cannot be restored. A new streak has 2 new chances.
 
@@ -12,7 +12,7 @@ EXERCISES: push, pull and leg day. Open an exercise for Muscle group (tap + to o
 
 HOW TO DO A SET WITH THE COACH
 1. Open Today and tap Start coaching, or start from an exercise page.
-2. Tap Change to choose the exercise. For the lateral raise, also choose which arm lifts.
+2. Tap Change to choose another exercise of the same workout. For an exercise of another workout, open it from Exercises first. For the lateral raise, also choose which arm lifts.
 3. Choose where the phone is. Put it on something steady that does not move.
 4. Set the weight with - and +, or tap the number and type.
 5. Tap Start set and allow the camera. Get in position during the countdown.
@@ -29,9 +29,11 @@ NEXT WEIGHT: 10 reps with a score of 85 or more suggests a heavier weight. A sco
 
 PROGRESS: form score of the latest workout, most common mistake, past workouts, this week, and strength progress. Tap a past workout to see its sets. Tap the pencil beside a weight to correct it. "Delete workout" removes one workout for good.
 
-PROFILE: photo, name, height, body weight, experience (beginners get more tolerance), rest between sets, weight unit (changing kg and lb converts saved weights), voice coaching, what Dobby remembers, sign out, and delete all workout data. Tap Save changes.
+PROFILE: photo, name, age, gender, height, body weight, weekly plan, experience (beginners get more tolerance), rest between sets, weight unit (changing kg and lb converts saved weights), voice coaching, sign out, and delete all workout data. Tap Save changes.
 
-DOBBY'S MEMORY: chats are not saved. Dobby keeps short facts the user tells him, such as a goal, and uses them in later chats. Tell him to remember or forget something, or open Profile and tap the cross beside a fact under "What Dobby remembers". He does not keep health details.
+WEEKLY PLAN: open Profile, tap Split under Weekly plan and choose Push / Pull / Legs, Upper / Lower, Torso / Limbs, Full body or a mix. For busy weeks choose Custom, then tap each day and choose its workout or Rest. At least one day must be a workout. Tap Save changes. Today, the rest days of the streak and the Muscles trained rings follow it.
+
+DOBBY'S MEMORY: chats are not saved. Dobby keeps short facts he learns from the chats, such as a goal or an exercise the user wants to improve, and uses them in later chats. Ask him what he remembers, or tell him to remember or forget something. He does not keep health details.
 
 EXPLORE: finds gyms on a map. Type a town and tap Search, or tap Use my location. The map is Google Maps; tap a pin to see the gym. Dobby cannot see the map.
 
@@ -42,6 +44,6 @@ PROBLEMS
 - No voice: turn on Voice coaching in Profile, turn up the volume, and check that the phone is not on silent.
 - Slow first opening: the free server sleeps when nobody uses it. Wait about a minute.
 - "Cannot reach the server": check the internet connection and try again.
-- Not possible: changing the weekly schedule, adding own exercises, comparing with friends, or using the app without internet.
+- Not possible: adding own exercises, comparing with friends, or using the app without internet.
 The coach cannot see locked elbows or judge pain. It gives form tips, not medical advice.
 `;

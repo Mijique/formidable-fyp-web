@@ -101,7 +101,7 @@ export function SetSummary({
 
   if (showReps) {
     return (
-      <div className="flex flex-1 flex-col gap-5">
+      <div className={cn('flex flex-1 flex-col gap-5', !saved && 'keep-set')}>
         <PageHeader title="Each rep" subtitle={`${name}, ${repCount}`} back={{ label: 'Back to summary', onClick: () => setShowReps(false) }} />
         <RowCard>
           {outcome.reps.map((r) => (
@@ -120,7 +120,7 @@ export function SetSummary({
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-[18px]">
+    <div className={cn('flex flex-1 flex-col gap-[18px]', !saved && 'keep-set')}>
       <PageHeader title={saved ? 'Set saved' : 'Set finished'} subtitle={name} right={saved ? <CircleCheck aria-hidden="true" className="h-9 w-9 shrink-0 text-lime" /> : undefined} />
 
       <Card className="flex gap-4">
